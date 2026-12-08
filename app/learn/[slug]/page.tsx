@@ -24,15 +24,10 @@ import { collectionParts, collections } from "@/lib/collections";
 import { tracks } from "@/lib/types";
 import { isExperiment } from "@/lib/experiments";
 import { BookmarkButton } from "@/components/bookmarks";
-import { TopicDiagram } from "@/components/diagrams";
+import { LessonScene, lessonFrames } from "@/components/scenes";
 import { ReplicationPlate } from "@/components/replication-plate";
 import { Lab } from "@/components/labs";
-import {
-  SourceOutline,
-  Walkthrough,
-  type Trace,
-} from "@/components/walkthrough";
-import traceData from "@/data/traces.json";
+import { SourceOutline, Walkthrough } from "@/components/walkthrough";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -50,7 +45,6 @@ export default async function LessonPage({ params }: Props) {
   const { slug, title, track, sections, guide } = lesson;
   const source = sources[track];
   const experiment = isExperiment(slug);
-  const trace = (traceData as Record<string, Trace>)[slug];
   const related = orderedLessons
     .filter((l) => l.track === track && l.slug !== slug)
     .sort(
@@ -102,9 +96,16 @@ export default async function LessonPage({ params }: Props) {
         {slug === "leader-and-followers" ? (
           <ReplicationPlate />
         ) : (
-          <div className="reader-plate" aria-hidden="true">
-            <TopicDiagram kind={lesson.illustration} track={track} />
-          </div>
+          <a
+            className="reader-plate scene-preview"
+            href="#example"
+            aria-label={"View worked example, " + lesson.scenario}
+          >
+            <LessonScene lesson={lesson} step={1} preview />
+            <span>
+              View worked example <ArrowRight size={12} />
+            </span>
+          </a>
         )}
       </header>
       <details className="mobile-contents">
@@ -155,9 +156,8 @@ export default async function LessonPage({ params }: Props) {
             <Walkthrough
               steps={lesson.steps}
               scenario={lesson.scenario}
-              kind={lesson.illustration}
               track={track}
-              trace={trace}
+              frames={lessonFrames(lesson)}
             />
           </section>
           {experiment && <Lab slug={slug} />}

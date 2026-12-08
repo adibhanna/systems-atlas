@@ -165,15 +165,15 @@
     "steps": [
       {
         "label": "Fill the active file",
-        "detail": "Events 1 through 100 use the first segment. Each record carries enough information to recover its boundary."
+        "detail": "The writer appends events 1 through 100 to 001.log. The filename gives the first offset. Inside the file, record boundaries tell the reader where one event ends and the next begins."
       },
       {
         "label": "Start a new file",
-        "detail": "The next event goes into a segment named for its starting offset, 101."
+        "detail": "When the first file fills, the writer seals it and opens 101.log. Event 101 is the first record in that file. Offsets keep increasing across the file boundary."
       },
       {
-        "label": "Maintain old files",
-        "detail": "A reader can locate the segment covering its offset. Retention can reclaim complete segments after they become safe to remove."
+        "label": "Read an older event while writes continue",
+        "detail": "A reader looking for event 74 opens 001.log because its offsets run from 1 through 100. At the same time, the writer appends event 102 to 101.log. The sealed file can be reclaimed once retention rules allow it."
       }
     ],
     "tradeoff": "Crash recovery must recognize a partial final record. Segment size trades file-management overhead against how precisely storage can be reclaimed.",

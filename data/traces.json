@@ -529,25 +529,25 @@
   },
   "segmented-log": {
     "labels": [
-      "Segment 1",
-      "Segment 101",
-      "Active target"
+      "001.log",
+      "101.log",
+      "Append target"
     ],
     "states": [
       [
-        "1–100",
-        "Absent",
-        "First file"
+        "Events 1–100",
+        "Unopened",
+        "001.log"
       ],
       [
-        "Sealed",
-        "Open",
-        "Second file"
+        "Sealed at 100",
+        "Event 101",
+        "101.log"
       ],
       [
-        "Retain or reclaim",
-        "Appending",
-        "Second file"
+        "Reading event 74",
+        "Appending event 102",
+        "101.log"
       ]
     ]
   },

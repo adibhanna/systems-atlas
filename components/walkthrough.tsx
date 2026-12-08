@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
   ChevronDown,
   ChevronLeft,
@@ -10,22 +10,17 @@ import {
   RotateCcw,
   Workflow,
 } from "lucide-react";
-import { TraceGlyph } from "./diagrams";
-import type { ExampleStep, Illustration, Section, Track } from "@/lib/types";
-
-export type Trace = { labels: string[]; states: string[][] };
+import type { ExampleStep, Section, Track } from "@/lib/types";
 
 export function Walkthrough({
   scenario,
   steps,
-  trace,
-  kind,
+  frames,
   track,
 }: {
   scenario: string;
   steps: ExampleStep[];
-  trace: Trace;
-  kind: Illustration;
+  frames: ReactNode[];
   track: Track;
 }) {
   const [index, setIndex] = useState(0);
@@ -79,24 +74,10 @@ export function Walkthrough({
         </button>
       </div>
       <h3>{scenario}</h3>
-      <div
-        className="trace-diagram"
-        aria-label={"Model at step " + (index + 1)}
-      >
-        {trace.labels.map((label, i) => {
-          const value = trace.states[index][i],
-            changed = index === 0 || value !== trace.states[index - 1][i];
-          return (
-            <div
-              className={"trace-node " + (changed ? "changed" : "")}
-              key={label}
-            >
-              <TraceGlyph track={track} kind={kind} index={i} />
-              <span>{label}</span>
-              <strong key={value}>{value}</strong>
-            </div>
-          );
-        })}
+      <div className="example-illustration">
+        <div key={index} className="example-frame">
+          {frames[index]}
+        </div>
       </div>
       <div className="walk-detail" aria-live="polite" aria-atomic="true">
         <span className="step-no">0{index + 1}</span>
