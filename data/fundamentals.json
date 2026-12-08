@@ -1,0 +1,1304 @@
+[
+  {
+    "slug": "load-balancing",
+    "title": "Load Balancing",
+    "illustration": "balance",
+    "summary": "Spread incoming work across servers and see how routing changes when one gets busy.",
+    "idea": "A load balancer chooses a destination for each request. Taking turns works when servers and jobs are similar. If one job takes ten times longer than the others, equal request counts can produce very unequal waiting times. The routing policy decides which signal to trust.",
+    "scenario": "Route a burst of requests",
+    "steps": [
+      {
+        "label": "Watch the workers",
+        "detail": "Three servers currently have 3, 1, and 0 requests in flight. The next request is ready to route."
+      },
+      {
+        "label": "Choose a policy",
+        "detail": "Round robin follows its next position. Least connections chooses the worker with zero active requests."
+      },
+      {
+        "label": "Measure the result",
+        "detail": "Compare completed work, rejections, and slow-tail latency over many requests to see who benefits."
+      }
+    ],
+    "tradeoff": "Connection counts are an imperfect measure of work. A worker with one expensive job may be busier than a worker serving three cheap ones. Use a workload that resembles production.",
+    "track": "fundamentals",
+    "order": 1,
+    "source": "https://samwho.dev/load-balancing/",
+    "sourceTitle": "Load Balancing",
+    "sections": [
+      {
+        "title": "Visualising the problem",
+        "note": "Observe arrivals, active work, queue sizes, and completed requests on each machine. Equal arrivals do not imply equal waiting time.",
+        "url": "https://samwho.dev/load-balancing/#visualising-the-problem"
+      },
+      {
+        "title": "When round robin doesn't cut it",
+        "note": "Workers can differ in capacity and requests can differ in cost. A fixed rotation ignores both.",
+        "url": "https://samwho.dev/load-balancing/#when-round-robin-doesn-t-cut-it"
+      },
+      {
+        "title": "Improving on round robin",
+        "note": "Weighted round robin sends more work to known faster servers. Dynamic weighting estimates capacity from observations and must react to change.",
+        "url": "https://samwho.dev/load-balancing/#improving-on-round-robin"
+      },
+      {
+        "title": "Moving away from round robin",
+        "note": "Least connections uses outstanding work as a cheap signal. Comparing a small random sample of workers can reduce selection overhead at scale.",
+        "url": "https://samwho.dev/load-balancing/#moving-away-from-round-robin"
+      },
+      {
+        "title": "Optimizing for latency",
+        "note": "Choose a latency objective and inspect the full distribution. Median and tail latency can favor different routing choices.",
+        "url": "https://samwho.dev/load-balancing/#optimizing-for-latency"
+      },
+      {
+        "title": "One last algorithm",
+        "note": "Peak exponentially weighted moving averages react to slow responses and decay older observations. Consider how a worker gets sampled again after a bad period.",
+        "url": "https://samwho.dev/load-balancing/#one-last-algorithm"
+      },
+      {
+        "title": "Playground",
+        "note": "Compare policies on the same server capacities, request costs, and network delays. Repeated runs help distinguish a consistent effect from one lucky sample.",
+        "url": "https://samwho.dev/load-balancing/#playground"
+      }
+    ],
+    "guide": {
+      "heading": "Why does equal traffic produce unequal queues?",
+      "paragraphs": [
+        "Send six requests in turn to two workers. If every request takes one millisecond, alternating workers is a sensible starting point. Now let the first request on worker A take a full second while the other five are tiny. Round robin still sends half the requests to A, where short work can pile up behind the long job. The number dispatched and the amount of unfinished work are different measurements.",
+        "Least-connections routing uses outstanding work as a rough load signal, though connections can carry different amounts of work. Sampling two potential workers and choosing the less busy one can reduce imbalance without inspecting the entire fleet for every decision. Measurements age while requests travel, and a central balancer may see only part of the load. Compare policies using latency distributions and completed work for a representative mix of requests."
+      ],
+      "question": "Two workers have handled the same number of requests today. One has ten unfinished jobs and the other has none. Which measurement is more relevant to routing the next similar job?",
+      "answer": "The current unfinished work better describes the next request’s likely wait. Historical totals can be perfectly equal even when the present queues are badly imbalanced.",
+      "terms": [
+        "Latency",
+        "Throughput"
+      ]
+    }
+  },
+  {
+    "slug": "big-o",
+    "title": "Big O",
+    "illustration": "curve",
+    "summary": "Predict how the work grows when the input gets bigger.",
+    "idea": "Big O describes an asymptotic upper bound on growth. In everyday algorithm discussions people often use it for a tight growth class. A full scan of n items needs up to n checks, while binary search roughly halves the remaining sorted range at each step.",
+    "scenario": "Find a book on a sorted shelf",
+    "steps": [
+      {
+        "label": "Start with 64 titles",
+        "detail": "An unsorted scan might inspect every title. Knowing the shelf is sorted allows a different strategy."
+      },
+      {
+        "label": "Halve the interval",
+        "detail": "Compare with the middle title and discard the half that cannot contain the answer."
+      },
+      {
+        "label": "Double the input",
+        "detail": "A full scan now has up to 128 titles to check. Binary search needs at most one additional comparison."
+      }
+    ],
+    "tradeoff": "Constants, cache behavior, preprocessing, and actual input sizes matter. A theoretically faster lookup can lose overall if building the index costs more than it saves.",
+    "track": "fundamentals",
+    "order": 2,
+    "source": "https://samwho.dev/big-o/",
+    "sourceTitle": "Big O",
+    "sections": [
+      {
+        "title": "Iterating",
+        "note": "Scanning a collection takes work proportional to its length. Two consecutive scans still grow linearly.",
+        "url": "https://samwho.dev/big-o/#iterating"
+      },
+      {
+        "title": "Sorting",
+        "note": "Comparison sorting generally needs order n log n comparisons in the worst case for efficient algorithms. The choice of routine and input order matters.",
+        "url": "https://samwho.dev/big-o/#sorting"
+      },
+      {
+        "title": "Searching",
+        "note": "Binary search needs a sorted range and repeatedly halves it. Direct indexing and hash-table lookup have different assumptions.",
+        "url": "https://samwho.dev/big-o/#searching"
+      },
+      {
+        "title": "Putting this knowledge to work",
+        "note": "Count the operations hidden inside collection APIs. A linear search inside a loop can turn an innocent-looking program quadratic.",
+        "url": "https://samwho.dev/big-o/#putting-this-knowledge-to-work",
+        "children": [
+          {
+            "title": "Finding an item in a list",
+            "note": "A membership test on an ordinary array may scan every element. Repeated membership queries can justify building a set or an index.",
+            "url": "https://samwho.dev/big-o/#finding-an-item-in-a-list"
+          },
+          {
+            "title": "Loop an array with indexes",
+            "note": "When the loop already has the current position, carry the index along instead of searching the array again on every iteration.",
+            "url": "https://samwho.dev/big-o/#loop-an-array-with-indexes"
+          },
+          {
+            "title": "Caching intermediate results",
+            "note": "An index or cache trades construction time and memory for faster repeated work. Include both costs when comparing approaches.",
+            "url": "https://samwho.dev/big-o/#caching-intermediate-results"
+          }
+        ]
+      }
+    ],
+    "guide": {
+      "heading": "What changes when the input doubles?",
+      "paragraphs": [
+        "Suppose an unsorted list has 1,024 entries and the item you need is last. A scan may inspect all 1,024. Double the list and the worst-case scan doubles. A binary search on sorted, efficiently indexable data discards roughly half the remaining range each time. Doubling the list adds about one comparison. The growth pattern explains why the choice matters more as the collection becomes large.",
+        "Choosing a bound means stating which input grows and what operation you count. Sorting solely to do a single lookup can cost more than scanning. Keeping data sorted for thousands of future lookups may repay that cost. Also distinguish worst-case, average-case, and amortized claims. A dynamic array can have an occasionally expensive append while the average cost across a sequence of appends remains bounded per operation."
+      ],
+      "question": "You time two algorithms on 20 items and the quadratic algorithm wins. Does that contradict an asymptotic comparison favoring the linear algorithm?",
+      "answer": "No. Fixed costs and implementation details can dominate at a particular size. The growth classes describe behavior as the input grows. Measurements reveal where that distinction matters for your workload.",
+      "terms": [
+        "Asymptotic bound",
+        "Amortized cost"
+      ]
+    }
+  },
+  {
+    "slug": "reservoir-sampling",
+    "title": "Reservoir Sampling",
+    "illustration": "sample",
+    "summary": "Choose a fair sample from a stream whose final length is unknown.",
+    "idea": "Imagine keeping one line from a log that never tells you its size. Keep the first line. When line i arrives, replace your choice with probability 1/i. The falling replacement probability exactly balances the extra chances earlier lines have had to be replaced.",
+    "scenario": "Keep one of three events",
+    "steps": [
+      {
+        "label": "Keep the first",
+        "detail": "Event A fills the only slot. After one event, its chance of being selected is one."
+      },
+      {
+        "label": "Consider the second",
+        "detail": "B replaces A with probability one half. Each now has a one-half chance."
+      },
+      {
+        "label": "Consider the third",
+        "detail": "C replaces the current event with probability one third. A and B each survive with probability one half times two thirds, also one third."
+      }
+    ],
+    "tradeoff": "A uniform sample represents events, so frequent event types dominate. Rare failures may need deliberate stratification or a separate retention policy.",
+    "track": "fundamentals",
+    "order": 3,
+    "source": "https://samwho.dev/reservoir-sampling/",
+    "sourceTitle": "Reservoir Sampling",
+    "sections": [
+      {
+        "title": "Sampling when you know the size",
+        "note": "A uniform randomly chosen index works when the final length and a way to access that index are available.",
+        "url": "https://samwho.dev/reservoir-sampling/#sampling-when-you-know-the-size"
+      },
+      {
+        "title": "Sampling when you don't know the size",
+        "note": "For one slot, give item i a 1/i chance to replace the current item. Earlier items survive with exactly the probability needed for fairness.",
+        "url": "https://samwho.dev/reservoir-sampling/#sampling-when-you-don-t-know-the-size",
+        "children": [
+          {
+            "title": "Card 1",
+            "note": "An initially empty reservoir must keep the first item, giving it a selection probability of one.",
+            "url": "https://samwho.dev/reservoir-sampling/#card-1"
+          },
+          {
+            "title": "Card 2",
+            "note": "Replace the first item with probability one half. Both arrivals then have the same chance of occupying the slot.",
+            "url": "https://samwho.dev/reservoir-sampling/#card-2"
+          },
+          {
+            "title": "Card 3",
+            "note": "Keep the third item one third of the time. Each previous item survives with probability one half multiplied by two thirds.",
+            "url": "https://samwho.dev/reservoir-sampling/#card-3"
+          },
+          {
+            "title": "Card N",
+            "note": "An item with probability 1/(n−1) before arrival n survives with probability (n−1)/n. Their product is exactly 1/n.",
+            "url": "https://samwho.dev/reservoir-sampling/#card-n"
+          }
+        ]
+      },
+      {
+        "title": "Choosing multiple cards",
+        "note": "Fill k slots initially. For item i beyond k, pick a uniform integer from 1 through i and replace that slot only if the integer is at most k.",
+        "url": "https://samwho.dev/reservoir-sampling/#choosing-multiple-cards"
+      },
+      {
+        "title": "Applying this to log collection",
+        "note": "A fixed-size reservoir bounds memory while retaining a uniform sample of arrivals. Separate rare event classes if each needs representation.",
+        "url": "https://samwho.dev/reservoir-sampling/#applying-this-to-log-collection"
+      }
+    ],
+    "guide": {
+      "heading": "Why is the first item still treated fairly?",
+      "paragraphs": [
+        "Keep one item from a stream of three. The first begins in the reservoir. On item two, replace it with probability one half. On item three, replace the current choice with probability one third. The first survives with probability one half times two thirds, or one third. The second is initially selected with probability one half and survives the same final step, also one third. The third enters directly with probability one third.",
+        "For a reservoir of size k, keep the first k items. When item i arrives after that, admit it with probability k divided by i, replacing a uniformly selected slot if admitted. This requires memory for only k items and a counter. The randomness has a definite unit. If duplicate values appear at different stream positions, each occurrence gets a chance, so a frequent value is more likely to appear in the sample."
+      ],
+      "question": "A stream has ten entries. After uniform reservoir sampling of one entry, five of the entries have the same value. What is the probability the sample shows that value?",
+      "answer": "One half. Each position has probability one tenth. The five matching positions are separate eligible outcomes, so their probabilities add.",
+      "terms": [
+        "Uniform sample",
+        "Replacement probability"
+      ]
+    }
+  },
+  {
+    "slug": "turing-machines",
+    "title": "Turing Machines",
+    "illustration": "tape",
+    "summary": "Watch a tiny set of rules turn a tape, a head, and a state into a computation.",
+    "idea": "A Turing machine reads one symbol at its head. Its current state and that symbol select a rule that writes a symbol, moves the head, and chooses the next state. An unbounded tape gives this simple model surprising expressive power.",
+    "scenario": "Add one mark to a unary number",
+    "steps": [
+      {
+        "label": "Read a mark",
+        "detail": "The tape begins with three adjacent marks. In the scanning state, a mark means keep it and move right."
+      },
+      {
+        "label": "Find the blank",
+        "detail": "Repeating that rule brings the head to the first empty cell after the number."
+      },
+      {
+        "label": "Write and halt",
+        "detail": "The blank rule writes one mark and enters the halt state. The tape now represents four."
+      }
+    ],
+    "tradeoff": "Computational universality assumes unbounded resources in the model. It does not give an efficient algorithm for every task or a general way to decide whether every program halts.",
+    "track": "fundamentals",
+    "order": 4,
+    "source": "https://samwho.dev/turing-machines/",
+    "sourceTitle": "Turing Machines",
+    "sections": [
+      {
+        "title": "What is a Turing machine?",
+        "note": "A finite transition table controls one head over a tape. The machine’s configuration consists of tape contents, head position, and current state.",
+        "url": "https://samwho.dev/turing-machines/#what-is-a-turing-machine"
+      },
+      {
+        "title": "What does it mean to compute?",
+        "note": "Specify an encoding for the input, a sequence of mechanical rules, and how a halted tape represents the result. Repeated unary marks and binary digits encode the same quantities differently.",
+        "url": "https://samwho.dev/turing-machines/#what-does-it-mean-to-compute",
+        "children": [
+          {
+            "title": "Binary vs Decimal",
+            "note": "The same number has different symbol encodings. A program must know which encoding the marks on its tape represent.",
+            "url": "https://samwho.dev/turing-machines/#binary-vs-decimal"
+          }
+        ]
+      },
+      {
+        "title": "What can't be computed?",
+        "note": "The halting problem shows there can be no universal decision procedure for whether every machine finishes on every input.",
+        "url": "https://samwho.dev/turing-machines/#what-can-t-be-computed"
+      },
+      {
+        "title": "What does it mean to be Turing complete?",
+        "note": "A universal model can simulate other Turing machines with suitable encodings and sufficient resources.",
+        "url": "https://samwho.dev/turing-machines/#what-does-it-mean-to-be-turing-complete"
+      },
+      {
+        "title": "How does this all relate to modern computers?",
+        "note": "Real computers add bounded memory, clocks, and practical costs. Computability and efficient execution answer different questions.",
+        "url": "https://samwho.dev/turing-machines/#how-does-this-all-relate-to-modern-computers"
+      },
+      {
+        "title": "Writing and running your own programs",
+        "note": "Trace one transition at a time and check the read symbol, write symbol, next state, and head movement.",
+        "url": "https://samwho.dev/turing-machines/#writing-and-running-your-own-programs"
+      }
+    ],
+    "guide": {
+      "heading": "How can a short rule table describe a long computation?",
+      "paragraphs": [
+        "Represent the number three by three adjacent marks on a tape. To add one, a machine can have a state that scans right past each existing mark. When it encounters the first blank, it writes a mark and halts. The rule table stays the same whether the input contains three marks or three thousand. The tape supplies growing working memory, and the state records which part of the procedure the head is performing.",
+        "A different rule table can reuse the same tape and head for a different computation. Every individual step is local, yet an arbitrary number of steps can build complex behavior. Some rule tables never halt on some inputs. Watching one run for a million steps establishes only that it has run that long. In general there is no single algorithm that correctly decides termination for every machine and input."
+      ],
+      "question": "In the unary increment example, the head starts on the first of four marks. What tells it where to write the fifth mark?",
+      "answer": "The first blank after the consecutive marks triggers the writing rule. The machine can find the end by scanning and does not need the number four stored in its finite control.",
+      "terms": [
+        "Machine state",
+        "State transition"
+      ]
+    }
+  },
+  {
+    "slug": "bloom-filters",
+    "title": "Bloom Filters",
+    "illustration": "hash",
+    "summary": "Trade a little certainty for a compact, fast membership check.",
+    "idea": "A Bloom filter keeps a row of bits and several hash functions. Adding a key sets the positions selected by its hashes. On lookup, any zero among those positions proves absence. If all are set, a more expensive exact lookup may still be needed.",
+    "scenario": "Check a small membership filter",
+    "steps": [
+      {
+        "label": "Add a key",
+        "detail": "In an eight-bit example, fern maps to positions 1 and 5. Set both bits to one."
+      },
+      {
+        "label": "Add another key",
+        "detail": "Moss maps to 3 and 5. Position 5 was already set, so the stored pattern now contains three ones."
+      },
+      {
+        "label": "Query a stranger",
+        "detail": "A new key mapping to 1 and 3 would pass the filter even though it was never added. Verify it in the exact store."
+      }
+    ],
+    "tradeoff": "The no-false-negative property assumes insert-only operation and consistent hashing. Clearing a shared bit to delete one key can hide another key.",
+    "track": "fundamentals",
+    "order": 5,
+    "source": "https://samwho.dev/bloom-filters/",
+    "sourceTitle": "Bloom Filters",
+    "sections": [
+      {
+        "title": "What bloom filters can do",
+        "note": "A negative result rules out a key under the insertion-only assumptions. A positive result is a reason to ask an exact data structure.",
+        "url": "https://samwho.dev/bloom-filters/#what-bloom-filters-can-do"
+      },
+      {
+        "title": "When bloom filters are useful",
+        "note": "A small filter can save expensive disk or network lookups when many queried keys are absent.",
+        "url": "https://samwho.dev/bloom-filters/#when-bloom-filters-are-useful"
+      },
+      {
+        "title": "How bloom filters work",
+        "note": "Apply the same k hash functions on insertion and lookup. Insert sets all selected bits. Lookup tests whether every selected bit is already one.",
+        "url": "https://samwho.dev/bloom-filters/#how-bloom-filters-work"
+      },
+      {
+        "title": "False-positive rates",
+        "note": "As more positions become set, an absent key is more likely to find all its positions occupied.",
+        "url": "https://samwho.dev/bloom-filters/#false-positive-rates"
+      },
+      {
+        "title": "Tuning a bloom filter",
+        "note": "Size the bit array and choose the hash count for an expected number of insertions and a target false-positive rate. Beyond the design capacity, errors rise.",
+        "url": "https://samwho.dev/bloom-filters/#tuning-a-bloom-filter",
+        "children": [
+          {
+            "title": "Optimal number of bits",
+            "note": "For n expected keys and target false-positive probability p, the usual random-hash approximation gives m ≈ −n ln(p)/(ln 2)² bits.",
+            "url": "https://samwho.dev/bloom-filters/#optimal-number-of-bits"
+          },
+          {
+            "title": "Optimal number of hash functions",
+            "note": "For a given bit count m and expected insertion count n, k ≈ (m/n) ln 2 balances collisions and saturation. Choose a practical positive integer.",
+            "url": "https://samwho.dev/bloom-filters/#optimal-number-of-hash-functions"
+          },
+          {
+            "title": "Caution",
+            "note": "The sizing estimates assume well-distributed hashes and a realistic upper bound on insertions. Test the rate on actual keys as the filter fills.",
+            "url": "https://samwho.dev/bloom-filters/#caution"
+          }
+        ]
+      },
+      {
+        "title": "Removing items from a bloom filter",
+        "note": "Bits have shared ownership. An ordinary deletion that clears one shared bit can wrongly exclude another inserted key.",
+        "url": "https://samwho.dev/bloom-filters/#removing-items-from-a-bloom-filter",
+        "children": [
+          {
+            "title": "Counting bloom filters",
+            "note": "Counters can support deletion when the item really was inserted. Counter saturation or deleting absent keys invalidates guarantees.",
+            "url": "https://samwho.dev/bloom-filters/#counting-bloom-filters"
+          }
+        ]
+      },
+      {
+        "title": "Bloom filters in the real-world",
+        "note": "An exact data store can consult a compact filter before opening a disk table. A positive result still needs verification.",
+        "url": "https://samwho.dev/bloom-filters/#bloom-filters-in-the-real-world"
+      }
+    ],
+    "guide": {
+      "heading": "Where does a false positive come from?",
+      "paragraphs": [
+        "Use eight bits numbered 0 through 7 and two hash positions per word. Adding pear sets bits 1 and 4. Adding plum sets 4 and 6. Now an unfamiliar word maps to 1 and 6. Both are set even though the word was never added. The filter remembers occupied positions and loses the information about which item set each one.",
+        "That asymmetry can save expensive disk reads. A lookup that finds a zero skips the disk. A lookup with all positions set consults exact storage before returning a final answer. As more bits fill up, fewer requests can be rejected cheaply. Ordinary deletion by clearing a bit is unsafe because several keys can share it. Rebuilding, using a suitable counting variant, or choosing a different structure changes that tradeoff."
+      ],
+      "question": "Pear uses bits 1 and 4, while plum uses 4 and 6. If you delete pear by clearing its bits, what goes wrong with a lookup for plum?",
+      "answer": "Bit 4 becomes zero even though plum still belongs to the set. A lookup could now report a false absence. A standard insert-only Bloom filter relies on leaving shared bits set.",
+      "terms": [
+        "False positive",
+        "Collision"
+      ]
+    }
+  },
+  {
+    "slug": "hashing",
+    "title": "Hashing",
+    "illustration": "hash",
+    "summary": "Turn a key into a repeatable value that can select a bucket or identify data.",
+    "idea": "A hash function maps a large possible input space into a smaller output space. Equal inputs must produce equal results for a given function and configuration. Different inputs can collide. Distribution and the cost of collisions matter more than whether the numbers look random.",
+    "scenario": "Place a key in a hash table",
+    "steps": [
+      {
+        "label": "Encode the key",
+        "detail": "Convert the key to a consistent byte representation. A change in representation can change the hash."
+      },
+      {
+        "label": "Choose a bucket",
+        "detail": "Reduce the hash value to a bucket index and store the key with its value."
+      },
+      {
+        "label": "Resolve a collision",
+        "detail": "If another key lands in that bucket, compare the actual keys or use the table’s collision-resolution scheme."
+      }
+    ],
+    "tradeoff": "A well-distributed fast hash can be unsuitable for adversarial or cryptographic use. Select the function against the guarantees the application requires.",
+    "track": "fundamentals",
+    "order": 6,
+    "source": "https://samwho.dev/hashing/",
+    "sourceTitle": "Hashing",
+    "sections": [
+      {
+        "title": "What is a hash function?",
+        "note": "A deterministic function maps an input to an output in a fixed range. Equality of hashes alone cannot establish equality of inputs.",
+        "url": "https://samwho.dev/hashing/#what-is-a-hash-function"
+      },
+      {
+        "title": "What makes a hash function good?",
+        "note": "Look for repeatability, reasonable cost, and a distribution appropriate for the intended key population.",
+        "url": "https://samwho.dev/hashing/#what-makes-a-hash-function-good",
+        "children": [
+          {
+            "title": "The avalanche effect",
+            "note": "A small input change should affect many output bits for a hash designed for strong mixing. A visual change alone proves little about security.",
+            "url": "https://samwho.dev/hashing/#the-avalanche-effect"
+          }
+        ]
+      },
+      {
+        "title": "Why all of this matters",
+        "note": "Uneven buckets concentrate lookup cost. A table needs both a good distribution and an explicit collision policy.",
+        "url": "https://samwho.dev/hashing/#why-all-of-this-matters"
+      },
+      {
+        "title": "Manufactured collisions",
+        "note": "A service accepting untrusted keys should select a hash-table strategy appropriate to its threat model and bound worst-case resource use.",
+        "url": "https://samwho.dev/hashing/#manufactured-collisions"
+      },
+      {
+        "title": "What does a hash function look like",
+        "note": "Hash functions combine input bytes through a sequence of transformations. Evaluate the full construction against the application’s needs.",
+        "url": "https://samwho.dev/hashing/#what-does-a-hash-function-look-like"
+      },
+      {
+        "title": "Playground",
+        "note": "Use the original interactive table to compare nearby inputs, inspect bucket occupancy, and see how small changes affect the output.",
+        "url": "https://samwho.dev/hashing/#playground"
+      }
+    ],
+    "guide": {
+      "heading": "What does a hash table do after a collision?",
+      "paragraphs": [
+        "Imagine labeling eight drawers with the numbers 0 through 7. A hash turns a key into a number, then the table uses part of that number to choose a drawer. With more than eight possible keys, some keys inevitably share drawers. A lookup must still compare the actual keys, either among entries in a bucket or along the probing sequence used by the table.",
+        "As the table gets crowded, collisions require more comparisons and memory accesses. Resizing can spread entries across a larger structure, at the cost of moving or reindexing existing entries. A fast table hash, a stable partition hash, and a cryptographic digest have different contracts. For a persistent partition layout, changing the hash algorithm or its seed changes where readers look for existing keys."
+      ],
+      "question": "Two distinct keys have the same hash in a map. Should updating one replace the value of the other?",
+      "answer": "No. A correct map uses key equality to distinguish entries after locating candidate positions by hash. A hash match alone is insufficient evidence that the keys are equal.",
+      "terms": [
+        "Collision",
+        "Bucket"
+      ]
+    }
+  },
+  {
+    "slug": "memory-allocation",
+    "title": "Memory Allocation",
+    "illustration": "memory",
+    "summary": "Fit variable-sized requests into a finite stretch of memory.",
+    "idea": "An allocator tracks which regions of a heap are free. An allocation finds a large enough contiguous block, possibly splitting it. Freeing a block returns it to the pool. Neighboring free blocks can be joined to serve larger future requests.",
+    "scenario": "Find space for four cells",
+    "steps": [
+      {
+        "label": "Allocate three blocks",
+        "detail": "Ten cells hold blocks of three, four, and three cells. All cells are occupied."
+      },
+      {
+        "label": "Free the outside blocks",
+        "detail": "Six cells are now free, but they form two separate stretches of three cells each."
+      },
+      {
+        "label": "Request four cells",
+        "detail": "There is enough free space in total but no contiguous stretch of four. Freeing the middle block would allow coalescing."
+      }
+    ],
+    "tradeoff": "Extra bookkeeping consumes space. Placement and alignment affect fragmentation, speed, and whether an allocation can use the remaining memory.",
+    "track": "fundamentals",
+    "order": 7,
+    "source": "https://samwho.dev/memory-allocation/",
+    "sourceTitle": "Memory Allocation",
+    "sections": [
+      {
+        "title": "malloc and free",
+        "note": "Allocation returns space of the requested size when possible. Ownership rules determine who releases it and when the pointer becomes invalid.",
+        "url": "https://samwho.dev/memory-allocation/#malloc-and-free"
+      },
+      {
+        "title": "What is memory?",
+        "note": "An address selects a location in a process’s address space. An allocator hands out ranges within the memory it manages and tracks which are available.",
+        "url": "https://samwho.dev/memory-allocation/#what-is-memory"
+      },
+      {
+        "title": "The simplest malloc",
+        "note": "A bump pointer can allocate by advancing once, but reclaiming arbitrary individual blocks requires more machinery.",
+        "url": "https://samwho.dev/memory-allocation/#the-simplest-malloc"
+      },
+      {
+        "title": "The simplest general-purpose malloc",
+        "note": "A free list tracks reusable spans. Split a large span for an allocation, and join adjacent free spans on release.",
+        "url": "https://samwho.dev/memory-allocation/#the-simplest-general-purpose-malloc"
+      },
+      {
+        "title": "Fragmentation",
+        "note": "External fragmentation leaves usable bytes scattered in small holes. Internal fragmentation wastes space inside allocated blocks.",
+        "url": "https://samwho.dev/memory-allocation/#fragmentation"
+      },
+      {
+        "title": "A quick malloc puzzle",
+        "note": "Try placing requests of different sizes into the same sequence of holes. Allocation order and the placement strategy can determine whether a later request fits.",
+        "url": "https://samwho.dev/memory-allocation/#a-quick-malloc-puzzle"
+      },
+      {
+        "title": "In-line bookkeeping",
+        "note": "A header next to each block can store size and state. Alignment and metadata reduce the bytes available for user data.",
+        "url": "https://samwho.dev/memory-allocation/#in-line-bookkeeping"
+      },
+      {
+        "title": "Playground",
+        "note": "The original allocator playground lets you try allocation and release sequences and inspect how free space changes after each operation.",
+        "url": "https://samwho.dev/memory-allocation/#playground"
+      }
+    ],
+    "guide": {
+      "heading": "Why can an allocation fail when space is free?",
+      "paragraphs": [
+        "Imagine eight cells laid out in one row. Cells 1–2 and 5–6 are free, while the others are occupied. There are four free cells in total, but a request for a contiguous four-cell block fits nowhere. This is external fragmentation. An allocator can merge adjacent free blocks when their intervening allocation is released, but it cannot merge across a live object.",
+        "Internal fragmentation is the unused space inside an allocated block, for example when a five-byte request is rounded up to an eight-byte size class. Different allocation strategies trade search time, bookkeeping, locality, and wasted space. Moving live objects can compact memory in runtimes that can update references. A general allocator serving ordinary raw pointers cannot freely relocate a live object because callers still hold its address."
+      ],
+      "question": "Two separate four-cell free blocks are divided by a live object. Can a request for six contiguous cells use those blocks as they stand?",
+      "answer": "No. The single object needs one continuous region. The allocator needs a larger free region or a memory model that permits relocation or a different representation.",
+      "terms": [
+        "Fragmentation",
+        "Size class"
+      ]
+    }
+  },
+  {
+    "slug": "queueing",
+    "title": "Queueing",
+    "illustration": "flow",
+    "summary": "Use a waiting line to absorb bursts, then decide which work is still worth doing.",
+    "idea": "A queue stores work when arrivals temporarily exceed service capacity. It cannot supply capacity by itself. As a backlog grows, work can expire before a worker starts it. Queue order, admission limits, and deadlines determine whose requests remain useful.",
+    "scenario": "Handle a burst at one worker",
+    "steps": [
+      {
+        "label": "Build a short queue",
+        "detail": "A worker is busy for 50 milliseconds while four more requests arrive with different deadlines."
+      },
+      {
+        "label": "Choose the next job",
+        "detail": "FIFO serves the oldest. A priority rule might choose an urgent job, while LIFO favors newer arrivals."
+      },
+      {
+        "label": "Discard expired work",
+        "detail": "Compare the deadline with the current time before spending capacity. Count useful completions and wait times."
+      }
+    ],
+    "tradeoff": "A policy that improves median latency can starve old or low-priority work. Define fairness and overload behavior for the actual users of the service.",
+    "track": "fundamentals",
+    "order": 8,
+    "source": "https://encore.dev/blog/queueing",
+    "sourceTitle": "Queueing",
+    "sections": [
+      {
+        "title": "Why do we need queues?",
+        "note": "A bounded buffer absorbs short bursts when service catches up later. Persistent excess arrivals eventually fill any finite buffer.",
+        "url": "https://encore.dev/blog/queueing#why-do-we-need-queues"
+      },
+      {
+        "title": "FIFO",
+        "note": "First-in, first-out is easy to reason about, but an expensive request can delay everyone queued behind it.",
+        "url": "https://encore.dev/blog/queueing#fifo"
+      },
+      {
+        "title": "LIFO",
+        "note": "Serving recent arrivals can rescue fresh work during overload while leaving older requests waiting indefinitely.",
+        "url": "https://encore.dev/blog/queueing#lifo"
+      },
+      {
+        "title": "Priority queues",
+        "note": "Explicit priority favors essential work. Reserve capacity or age waiting requests to address starvation.",
+        "url": "https://encore.dev/blog/queueing#priority-queues"
+      },
+      {
+        "title": "Active queue management",
+        "note": "Track time spent waiting and discard work that is unlikely to be useful. Queue delay often tells more than queue length alone.",
+        "url": "https://encore.dev/blog/queueing#active-queue-management"
+      },
+      {
+        "title": "Comparing queues",
+        "note": "Compare wait times, dropped requests, and responses that finish after the caller times out under the same arrivals.",
+        "url": "https://encore.dev/blog/queueing#comparing-queues",
+        "children": [
+          {
+            "title": "Wait time",
+            "note": "Measure how long a request spends before service begins and examine high percentiles alongside the average.",
+            "url": "https://encore.dev/blog/queueing#wait-time"
+          },
+          {
+            "title": "Dropped requests",
+            "note": "A rejection sacrifices one request but can protect useful capacity. Count who gets rejected and whether clients retry.",
+            "url": "https://encore.dev/blog/queueing#dropped-requests"
+          },
+          {
+            "title": "Processed time outs",
+            "note": "Finishing a request after its caller has abandoned it consumes work without delivering a result. Carry deadlines and cancel obsolete work where possible.",
+            "url": "https://encore.dev/blog/queueing#processed-time-outs"
+          }
+        ]
+      }
+    ],
+    "guide": {
+      "heading": "What does a burst leave behind?",
+      "paragraphs": [
+        "One worker completes ten jobs a second. For three seconds it receives fifteen a second. Starting empty, it accumulates roughly fifteen unfinished jobs by the end of that interval, ignoring timing within a second. If arrivals then drop to five a second, the worker has room to remove five backlog jobs per second. It takes another three seconds to catch up even though overload has already ended.",
+        "Variable service times add another effect. A long job at the front makes short jobs wait behind it. Separate queues or priority classes can help protect short or urgent operations, but can starve other work without a fairness policy. A useful queue limit relates to deadlines and service rates. Holding thousands of jobs that will expire before reaching a worker is often worse for users than declining some at admission."
+      ],
+      "question": "A queue already contains 50 jobs ahead of yours and a single worker steadily finishes ten jobs a second. What is the approximate wait before your job starts?",
+      "answer": "About five seconds if the jobs are comparable and there are no interruptions or priority changes. A two-second caller deadline would expire in the queue under those assumptions.",
+      "terms": [
+        "Backpressure",
+        "Deadline"
+      ]
+    }
+  },
+  {
+    "slug": "retries",
+    "title": "Retries",
+    "illustration": "signal",
+    "summary": "Give transient failures another chance without overwhelming a recovering service.",
+    "idea": "A timeout means the caller did not see a timely result. Some requests have already succeeded at the server. Safe retries combine operation identity with a deadline, an attempt limit, and a delay that spreads clients across time.",
+    "scenario": "Retry an interrupted request",
+    "steps": [
+      {
+        "label": "Classify the result",
+        "detail": "An operation with a stable idempotency key times out. The caller has enough deadline left for another attempt."
+      },
+      {
+        "label": "Choose a delay",
+        "detail": "The caller samples a randomized delay inside a bounded backoff window and respects any server retry guidance."
+      },
+      {
+        "label": "Stop deliberately",
+        "detail": "A successful response, nonretryable error, exhausted budget, or expired deadline ends the retry loop."
+      }
+    ],
+    "tradeoff": "Retries at multiple layers multiply total work. Coordinate budgets and measure attempted work alongside original user requests.",
+    "track": "fundamentals",
+    "order": 9,
+    "source": "https://encore.dev/blog/retries",
+    "sourceTitle": "Retries",
+    "sections": [
+      {
+        "title": "Setting the stage",
+        "note": "A client times out while a dependency is unhealthy. Its next decision affects how much spare capacity the dependency has to recover.",
+        "url": "https://encore.dev/blog/retries#setting-the-stage"
+      },
+      {
+        "title": "Basic retry handling",
+        "note": "Retry only an eligible failure and account for the possibility that the original operation already succeeded.",
+        "url": "https://encore.dev/blog/retries#basic-retry-handling"
+      },
+      {
+        "title": "Retrying with a delay",
+        "note": "A fixed delay gives a service breathing room but synchronized clients can return at exactly the same time.",
+        "url": "https://encore.dev/blog/retries#retrying-with-a-delay"
+      },
+      {
+        "title": "So what's the answer?",
+        "note": "Increase the backoff window across attempts, cap the delay, and respect the overall deadline.",
+        "url": "https://encore.dev/blog/retries#so-whats-the-answer"
+      },
+      {
+        "title": "Jitter",
+        "note": "Sample a delay within the chosen window to distribute work from clients that failed together.",
+        "url": "https://encore.dev/blog/retries#jitter"
+      },
+      {
+        "title": "Putting this in to code",
+        "note": "Carry attempt count, deadline, and operation identity across the loop. Decide which layer owns retry behavior.",
+        "url": "https://encore.dev/blog/retries#putting-this-in-to-code"
+      },
+      {
+        "title": "Playground",
+        "note": "Vary arrival rates, failure duration, and retry timing together in the source simulation to observe synchronized bursts and recovery.",
+        "url": "https://encore.dev/blog/retries#playground"
+      }
+    ],
+    "guide": {
+      "heading": "How do harmless retries multiply?",
+      "paragraphs": [
+        "Suppose a frontend can make up to three attempts to a middle service, including the first attempt. The middle service can make up to three attempts to storage for each frontend attempt. One original request can therefore cause up to nine storage attempts. Add a third independent three-attempt layer and the upper bound becomes 27. When storage is already struggling, the extra work can lengthen the condition that triggered the retries.",
+        "Choose a layer that understands the operation and its remaining deadline. A retry budget limits extra work, a delay gives the dependency time to recover, and jitter spreads clients that failed together. Check whether the operation can safely be repeated. A timeout leaves the outcome unknown, so a stable operation key or a way to query the earlier result matters for side effects."
+      ],
+      "question": "A caller has 80 milliseconds left before its deadline, and the next planned backoff is 100 milliseconds. What would another scheduled attempt accomplish?",
+      "answer": "It would begin after the caller’s deadline. Stop under this deadline policy and report the outcome as known or uncertain according to the operation’s contract.",
+      "terms": [
+        "Jitter",
+        "Idempotency key"
+      ]
+    }
+  },
+  {
+    "slug": "prompt-caching",
+    "title": "Prompt Caching",
+    "illustration": "memory",
+    "summary": "Reuse the processing already done for an identical sequence of opening tokens.",
+    "idea": "During prompt processing, transformer layers compute attention keys and values for earlier tokens. A compatible cached prefix lets a later request reuse those intermediate results. The model still processes the new suffix and generates the answer.",
+    "scenario": "Reuse instructions across two requests",
+    "steps": [
+      {
+        "label": "Process the first prompt",
+        "detail": "A request begins with a shared instruction block. The serving system retains compatible prefix state."
+      },
+      {
+        "label": "Match the prefix",
+        "detail": "A later request begins with the same tokens under the same relevant model configuration. Its different question follows the shared block."
+      },
+      {
+        "label": "Continue computation",
+        "detail": "Reuse the available prefix state and compute the new suffix. Sampling still produces an independent response."
+      }
+    ],
+    "tradeoff": "An early token change can eliminate most reuse. Cache eligibility, isolation, price, and retention are provider-specific, so measure actual hits on your workload.",
+    "track": "fundamentals",
+    "order": 10,
+    "source": "https://ngrok.com/blog/prompt-caching",
+    "sourceTitle": "Prompt Caching",
+    "sections": [
+      {
+        "title": "LLM architecture",
+        "note": "A language model converts token IDs to vectors, transforms them through layers, and produces a distribution over the next token.",
+        "url": "https://ngrok.com/blog/prompt-caching#llm-architecture",
+        "children": [
+          {
+            "title": "LLMs are surprisingly small",
+            "note": "Learned numerical weights and the code that runs a model play different roles. Counting parameters helps estimate storage before accounting for temporary inference state.",
+            "url": "https://ngrok.com/blog/prompt-caching#llm-architecture"
+          }
+        ]
+      },
+      {
+        "title": "Tokenizer",
+        "note": "A tokenizer maps pieces of text and special markers to IDs. Equal-looking text must produce a compatible token prefix for reuse.",
+        "url": "https://ngrok.com/blog/prompt-caching#tokenizer",
+        "children": [
+          {
+            "title": "Why not just split on spaces? Or characters?",
+            "note": "Subword pieces balance vocabulary size against sequence length. Token boundaries depend on the tokenizer, whitespace, and the text itself.",
+            "url": "https://ngrok.com/blog/prompt-caching#tokenizer"
+          },
+          {
+            "title": "What's that 199999 <END> token all about?",
+            "note": "A tokenizer can reserve IDs for control markers such as an end token. Their identities and meanings belong to that model’s vocabulary.",
+            "url": "https://ngrok.com/blog/prompt-caching#tokenizer"
+          }
+        ]
+      },
+      {
+        "title": "Embedding",
+        "note": "An embedding table turns each discrete token ID into a learned vector that subsequent layers transform.",
+        "url": "https://ngrok.com/blog/prompt-caching#embedding"
+      },
+      {
+        "title": "Transformer",
+        "note": "Attention projects representations into queries, keys, and values. Later tokens can reuse the stored keys and values of earlier tokens.",
+        "url": "https://ngrok.com/blog/prompt-caching#transformer",
+        "children": [
+          {
+            "title": "Hold up, what're these WQ and WK variables?",
+            "note": "Learned projection matrices turn token representations into queries and keys. Their similarity helps attention decide which previous positions matter.",
+            "url": "https://ngrok.com/blog/prompt-caching#transformer"
+          },
+          {
+            "title": "Why not mix the embeddings directly?",
+            "note": "Separate projections let the model learn which features determine relevance and which features are passed forward as values.",
+            "url": "https://ngrok.com/blog/prompt-caching#transformer"
+          },
+          {
+            "title": "There is more to attention",
+            "note": "Multiple heads and stacked layers build different contextual representations. A causal model limits each position to information available up to that position.",
+            "url": "https://ngrok.com/blog/prompt-caching#transformer"
+          }
+        ]
+      },
+      {
+        "title": "Prompt caching",
+        "note": "A serving system can reuse prefix computations across requests under compatible isolation and model settings, saving repeated prefill work.",
+        "url": "https://ngrok.com/blog/prompt-caching#prompt-caching",
+        "children": [
+          {
+            "title": "Cache",
+            "note": "Changing an early token changes the computation that follows. Temperature affects sampling from output scores and does not itself change earlier prefix representations.",
+            "url": "https://ngrok.com/blog/prompt-caching#prompt-caching"
+          },
+          {
+            "title": "Wait, what about temperature?",
+            "note": "Temperature changes how output scores are sampled. The model can still reuse compatible prefix keys and values and generate different continuations.",
+            "url": "https://ngrok.com/blog/prompt-caching#prompt-caching"
+          }
+        ]
+      },
+      {
+        "title": "Frequently asked questions",
+        "note": "Cache economics and eligibility depend on how much prefix work is reused and on the provider’s retention and pricing rules.",
+        "url": "https://ngrok.com/blog/prompt-caching",
+        "children": [
+          {
+            "title": "What is prompt caching?",
+            "note": "The serving system can reuse computation for compatible opening tokens shared by more than one request.",
+            "url": "https://ngrok.com/blog/prompt-caching"
+          },
+          {
+            "title": "What exactly gets cached in prompt caching?",
+            "note": "For a typical transformer, retained state includes attention keys and values for processed prefix tokens.",
+            "url": "https://ngrok.com/blog/prompt-caching"
+          },
+          {
+            "title": "How much cheaper are cached tokens?",
+            "note": "Compare the provider’s current prices for cache writes, cache reads, and uncached input against the measured hit rate for the application.",
+            "url": "https://ngrok.com/blog/prompt-caching"
+          },
+          {
+            "title": "How long do prompt caches last?",
+            "note": "An entry can be evicted or expire. An application should remain correct on a cache miss and use measured hit rates to estimate benefit.",
+            "url": "https://ngrok.com/blog/prompt-caching"
+          },
+          {
+            "title": "Is prompt caching automatic, or do I need to set it up?",
+            "note": "Some services perform eligible prefix matching automatically. Others expose explicit cache controls. Check the selected model and provider contract.",
+            "url": "https://ngrok.com/blog/prompt-caching"
+          }
+        ]
+      }
+    ],
+    "guide": {
+      "heading": "Which computation can two requests share?",
+      "paragraphs": [
+        "Imagine two prompts that begin with the same long handbook and end with different questions. During the first prompt’s prefill, the model computes attention keys and values for the earlier tokens. Under a compatible model and serving configuration, a cache can retain that state for the common prefix. The second request can start its new work at the first differing token instead of repeating the entire prefix computation.",
+        "An edit near the beginning shortens the reusable prefix even if the remaining text looks familiar to a person. Compare token sequences and the serving system’s cache rules when evaluating a change. Reuse also consumes memory and depends on placement, access boundaries, and eviction. A cache hit can reduce time to the first output token. Generating each new output token still requires inference, and different suffixes can produce different answers."
+      ],
+      "question": "Two prompts share a long middle section but begin with different instructions. Can an ordinary causal prefix cache reuse that entire middle section simply because its text matches?",
+      "answer": "No. The intermediate state for those tokens depends on the preceding context. Standard prefix reuse requires a matching eligible prefix under the same computation conditions.",
+      "terms": [
+        "Prefill",
+        "Token"
+      ]
+    }
+  },
+  {
+    "slug": "quantization",
+    "title": "Quantization",
+    "illustration": "layers",
+    "summary": "Represent model weights with fewer bits and measure what precision costs.",
+    "idea": "Floating-point weights can occupy far more memory than a deployment can spare. Quantization maps a group of values to a smaller set of representable levels. A scale, and sometimes a zero point, maps between the compact integers and approximate real values.",
+    "scenario": "Compress a small weight group",
+    "steps": [
+      {
+        "label": "Inspect the range",
+        "detail": "A group of weights lies between −1 and 1. A large outlier would stretch the range available to all the other values."
+      },
+      {
+        "label": "Choose levels",
+        "detail": "With an illustrative scale of 0.25, a weight of 0.62 rounds to integer 2 and reconstructs as 0.50."
+      },
+      {
+        "label": "Evaluate the model",
+        "detail": "Compare task quality, memory footprint, and actual inference speed on the target hardware."
+      }
+    ],
+    "tradeoff": "Fewer bits save storage but can increase approximation error and conversion work. Outliers, grouping, kernels, and the device all influence the outcome.",
+    "track": "fundamentals",
+    "order": 11,
+    "source": "https://ngrok.com/blog/quantization",
+    "sourceTitle": "Quantization",
+    "sections": [
+      {
+        "title": "What makes large language models so large?",
+        "note": "Multiply parameter count by bytes per stored weight for a first estimate. Inference also needs activations, cache state, and runtime workspace.",
+        "url": "https://ngrok.com/blog/quantization#what-makes-large-language-models-so-large"
+      },
+      {
+        "title": "How do computers store numbers?",
+        "note": "Integers have evenly spaced steps. Floating-point exponent and fraction fields trade precision and range differently across float32, float16, bfloat16, float8, and smaller formats.",
+        "url": "https://ngrok.com/blog/quantization#how-do-computers-store-numbers",
+        "children": [
+          {
+            "title": "unsigned int8",
+            "note": "Eight unsigned bits encode the integers 0 through 255 at equal spacing. A scale can give those integers a different numerical interpretation.",
+            "url": "https://ngrok.com/blog/quantization#how-do-computers-store-numbers"
+          },
+          {
+            "title": "float32",
+            "note": "A sign, exponent, and fraction encode a broad range of magnitudes. The representable spacing grows with magnitude.",
+            "url": "https://ngrok.com/blog/quantization#how-do-computers-store-numbers"
+          },
+          {
+            "title": "Distribution of 32-bit float values",
+            "note": "Floating-point values are denser near zero. A fixed absolute step does not describe precision over the whole range.",
+            "url": "https://ngrok.com/blog/quantization#how-do-computers-store-numbers"
+          },
+          {
+            "title": "Distribution of model parameter values",
+            "note": "Inspect weight histograms and extreme values before picking a scale. Two groups can have very different spreads.",
+            "url": "https://ngrok.com/blog/quantization#how-do-computers-store-numbers"
+          }
+        ]
+      },
+      {
+        "title": "Can we use smaller floats?",
+        "note": "Reducing exponent bits constrains range and reducing fraction bits coarsens precision. The two losses affect a model differently.",
+        "url": "https://ngrok.com/blog/quantization#can-we-use-smaller-floats",
+        "children": [
+          {
+            "title": "float16",
+            "note": "Binary16 allocates fewer exponent and fraction bits than float32. It saves storage but increases rounding and overflow risk.",
+            "url": "https://ngrok.com/blog/quantization#can-we-use-smaller-floats"
+          },
+          {
+            "title": "bfloat16",
+            "note": "Bfloat16 preserves float32’s exponent width with a shorter fraction, retaining a similar range with lower precision.",
+            "url": "https://ngrok.com/blog/quantization#can-we-use-smaller-floats"
+          },
+          {
+            "title": "float8",
+            "note": "Eight-bit floating-point formats choose different exponent and significand widths. Hardware support and scaling influence whether they are useful.",
+            "url": "https://ngrok.com/blog/quantization#can-we-use-smaller-floats"
+          },
+          {
+            "title": "float4",
+            "note": "With only sixteen possible bit patterns, scaling and grouping choices matter greatly. Nearby weights can collapse to the same represented value.",
+            "url": "https://ngrok.com/blog/quantization#can-we-use-smaller-floats"
+          },
+          {
+            "title": "Different floats approximating sine",
+            "note": "Plotting a smooth curve after rounding exposes flat steps near its peaks and varying spacing across its range.",
+            "url": "https://ngrok.com/blog/quantization#can-we-use-smaller-floats"
+          }
+        ]
+      },
+      {
+        "title": "What is quantization?",
+        "note": "Choose a small set of levels, map weights to them, and use a scale to approximate the originals. Rounding causes measurable error.",
+        "url": "https://ngrok.com/blog/quantization#what-is-quantization",
+        "children": [
+          {
+            "title": "Quantization by rounding",
+            "note": "Round a scaled real weight to an available integer code, then reconstruct the approximation. Clipping occurs when the value exceeds the chosen range.",
+            "url": "https://ngrok.com/blog/quantization#what-is-quantization"
+          },
+          {
+            "title": "Symmetric quantization",
+            "note": "A scale centered at zero is simple for roughly symmetric values. Asymmetric quantization adds an offset to better cover a shifted range.",
+            "url": "https://ngrok.com/blog/quantization#symmetric-quantization"
+          },
+          {
+            "title": "Symmetrically quantized model",
+            "note": "A symmetric scale uses equal positive and negative steps around zero. Compare reconstructed values with the original distribution.",
+            "url": "https://ngrok.com/blog/quantization#what-is-quantization"
+          },
+          {
+            "title": "Asymmetric quantization",
+            "note": "An additional zero point shifts integer levels to cover a range whose minimum and maximum are unevenly distributed around zero.",
+            "url": "https://ngrok.com/blog/quantization#asymmetric-quantization"
+          },
+          {
+            "title": "Asymmetrically quantized model",
+            "note": "Compare error after both scaling and offsetting. A group with a shifted range can use more of its available codes.",
+            "url": "https://ngrok.com/blog/quantization#what-is-quantization"
+          }
+        ]
+      },
+      {
+        "title": "How is quantization applied in practice?",
+        "note": "Different weight groups may need different scales. Outliers can waste most of a group’s available precision.",
+        "url": "https://ngrok.com/blog/quantization#how-is-quantization-applied-in-practice",
+        "children": [
+          {
+            "title": "Outlier parameters",
+            "note": "One extreme value can force a large step size across a whole tensor. Smaller groups or mixed precision can preserve the rest more accurately.",
+            "url": "https://ngrok.com/blog/quantization#how-is-quantization-applied-in-practice"
+          },
+          {
+            "title": "\"Why do these outliers exist?\"",
+            "note": "Learned parameters can have uneven magnitudes across channels. Measure their influence and distribution before discarding or clipping them.",
+            "url": "https://ngrok.com/blog/quantization#how-is-quantization-applied-in-practice"
+          }
+        ]
+      },
+      {
+        "title": "How much does quantization affect model accuracy?",
+        "note": "Use representative tasks. Perplexity measures predictive fit, divergence compares distributions, and task benchmarks check behavior users care about.",
+        "url": "https://ngrok.com/blog/quantization#how-much-does-quantization-affect-model-accuracy",
+        "children": [
+          {
+            "title": "Perplexity",
+            "note": "Perplexity exponentiates mean negative log likelihood. Compare models on identical tokenization and evaluation text to interpret changes.",
+            "url": "https://ngrok.com/blog/quantization#perplexity"
+          },
+          {
+            "title": "Sliding prompt window",
+            "note": "Evaluate long text in overlapping windows and score each target token once. Window length determines how much previous context the model sees.",
+            "url": "https://ngrok.com/blog/quantization#how-much-does-quantization-affect-model-accuracy"
+          },
+          {
+            "title": "KL divergence",
+            "note": "Compare the original and compressed model’s token distributions at the same positions. Direction matters because KL divergence is asymmetric.",
+            "url": "https://ngrok.com/blog/quantization#kl-divergence"
+          },
+          {
+            "title": "Benchmarking",
+            "note": "Choose tasks that represent intended use, keep settings fixed, and examine variance along with the final score.",
+            "url": "https://ngrok.com/blog/quantization#benchmarking"
+          },
+          {
+            "title": "Just talk to it",
+            "note": "Qualitative prompts reveal failures that aggregate scores can hide. A few favorable conversations cannot establish overall quality.",
+            "url": "https://ngrok.com/blog/quantization#just-talk-to-it"
+          }
+        ]
+      },
+      {
+        "title": "How much does quantization affect model speed?",
+        "note": "Smaller weights reduce memory traffic, but conversion and kernel support determine realized inference speed on a particular device.",
+        "url": "https://ngrok.com/blog/quantization#how-much-does-quantization-affect-model-speed"
+      },
+      {
+        "title": "Appendix",
+        "note": "The original essay provides a reproducible local comparison, from obtaining a model to measuring accuracy and throughput.",
+        "url": "https://ngrok.com/blog/quantization#appendix",
+        "children": [
+          {
+            "title": "Installing llama.cpp",
+            "note": "Record the inference engine version and the available hardware backend so a later run uses comparable kernels.",
+            "url": "https://ngrok.com/blog/quantization#installing-llamacpp"
+          },
+          {
+            "title": "Downloading Qwen 3.5 9B",
+            "note": "Keep the exact model revision, tokenizer, and base precision fixed across comparisons.",
+            "url": "https://ngrok.com/blog/quantization#downloading-qwen-35-9b"
+          },
+          {
+            "title": "Running the GPQA benchmark",
+            "note": "Use the same questions and scoring setup for each precision level and record uncertainty on a finite evaluation set.",
+            "url": "https://ngrok.com/blog/quantization#running-the-gpqa-benchmark"
+          },
+          {
+            "title": "Quantizing the model",
+            "note": "Produce several compact variants from the same baseline and record the quantization format and resulting file size.",
+            "url": "https://ngrok.com/blog/quantization#quantizing-the-model"
+          },
+          {
+            "title": "Measuring perplexity and KL divergence",
+            "note": "Score the same text and contexts under each variant and compare numerical distributions alongside task accuracy.",
+            "url": "https://ngrok.com/blog/quantization#measuring-perplexity-and-kl-divergence"
+          },
+          {
+            "title": "Talking to models locally",
+            "note": "Use identical prompts and sampling settings for qualitative tests and inspect representative failures.",
+            "url": "https://ngrok.com/blog/quantization#talking-to-models-locally"
+          },
+          {
+            "title": "Measuring performance",
+            "note": "Time prompt processing and generated tokens separately after warmup. Report hardware, context length, memory use, and throughput.",
+            "url": "https://ngrok.com/blog/quantization#measuring-performance"
+          }
+        ]
+      }
+    ],
+    "guide": {
+      "heading": "Which differences disappear when numbers are rounded?",
+      "paragraphs": [
+        "Suppose a group of model weights uses a simple symmetric quantizer with scale 0.1. A value of 0.26 maps to the integer 3 by rounding and reconstructs as approximately 0.3. A value of 0.31 can map to that same integer. The compact representation saves bits by discarding distinctions smaller than its available steps. Values outside the allowed integer range need clipping or a different scale.",
+        "An unusually large weight can force a group-wide scale to cover a wide range, leaving few useful levels for the smaller weights. Smaller groups or per-channel scales may preserve them more accurately, while consuming additional metadata and sometimes more computation. Measure quality on the intended tasks and measure speed on the intended hardware. Fewer weight bits reduce storage, but elapsed inference time also depends on memory movement and available kernels."
+      ],
+      "question": "With a scale of 0.1 and nearest-integer rounding, 0.26 and 0.31 both encode as 3. Can the decoder recover which value was originally stored?",
+      "answer": "No. Both reconstruct to approximately 0.3 in this example. The lost distinction is quantization error and cannot be recovered from the integer and scale alone.",
+      "terms": [
+        "Scale",
+        "Rounding error"
+      ]
+    }
+  },
+  {
+    "slug": "kubernetes-probes",
+    "title": "Kubernetes Probes",
+    "illustration": "signal",
+    "summary": "Give startup, traffic routing, and restart decisions separate health signals.",
+    "idea": "A slow-starting application, a saturated application, and a stuck application need different responses. The kubelet can use a startup probe to allow initialization, a readiness probe to influence traffic eligibility, and a liveness probe to trigger container restart after configured failures.",
+    "scenario": "Bring a new container into service",
+    "steps": [
+      {
+        "label": "Allow startup",
+        "detail": "While a configured startup probe has yet to succeed, the kubelet postpones readiness and liveness probes."
+      },
+      {
+        "label": "Admit traffic",
+        "detail": "Once startup succeeds, a passing readiness check makes the pod eligible for normal Service traffic as endpoints update."
+      },
+      {
+        "label": "Detect a stuck process",
+        "detail": "Repeated liveness failures trigger a container restart according to its policy. A readiness failure alone withdraws normal traffic."
+      }
+    ],
+    "tradeoff": "Using the health of a shared database as a liveness condition can restart an entire fleet during a database outage. Check whether restarting this container would actually help.",
+    "track": "fundamentals",
+    "order": 12,
+    "source": "https://ngrok.com/blog/probes",
+    "sourceTitle": "Kubernetes Probes",
+    "sections": [
+      {
+        "title": "A pod without probes",
+        "note": "A running container may still be initializing or unable to serve. Process existence and application readiness answer different questions.",
+        "url": "https://ngrok.com/blog/probes#a-pod-without-probes"
+      },
+      {
+        "title": "Startup probes",
+        "note": "Give slow initialization its own failure budget. A configured startup probe gates the beginning of readiness and liveness checks.",
+        "url": "https://ngrok.com/blog/probes#startup-probes",
+        "children": [
+          {
+            "title": "I'm lying a bit about NotReady",
+            "note": "Normal Service routing follows endpoint readiness as updates propagate. Direct traffic to a pod IP can still reach a process that is marked unready.",
+            "url": "https://ngrok.com/blog/probes#startup-probes"
+          },
+          {
+            "title": "replica-set-a.yaml",
+            "note": "A ReplicaSet maintains a desired number of matching pods. Two replicas let an example show how routing changes when one becomes unready.",
+            "url": "https://ngrok.com/blog/probes#startup-probes"
+          },
+          {
+            "title": "service-a.yaml",
+            "note": "A Service selects matching pods and gives callers a stable name. Its endpoint set reflects readiness and routing policy.",
+            "url": "https://ngrok.com/blog/probes#startup-probes"
+          },
+          {
+            "title": "How does this grace period actually work?",
+            "note": "Allow a terminating process time to stop accepting work and finish in-flight requests before forced termination. Measure real drain time.",
+            "url": "https://ngrok.com/blog/probes#startup-probes"
+          },
+          {
+            "title": "How to misconfigure a startup probe",
+            "note": "An overly short startup budget can repeatedly restart a healthy slow-loading application. Compare the failure threshold and period with observed startup times.",
+            "url": "https://ngrok.com/blog/probes#how-to-misconfigure-a-startup-probe"
+          }
+        ]
+      },
+      {
+        "title": "Readiness probes",
+        "note": "A failing readiness result makes a pod ineligible for ordinary Service traffic as endpoint changes propagate. It does not itself restart the container.",
+        "url": "https://ngrok.com/blog/probes#readiness-probes",
+        "children": [
+          {
+            "title": "Out-of-band probing",
+            "note": "An unready container can receive readiness checks sooner than its nominal period so it can start receiving traffic promptly.",
+            "url": "https://ngrok.com/blog/probes#readiness-probes"
+          },
+          {
+            "title": "Why do we need startup probes if we have readiness probes?",
+            "note": "Readiness controls traffic. A startup probe also delays liveness checking during initialization, protecting slow-starting containers from an early restart.",
+            "url": "https://ngrok.com/blog/probes#why-do-we-need-startup-probes-if-we-have-readiness-probes"
+          }
+        ]
+      },
+      {
+        "title": "Liveness probes",
+        "note": "Use liveness to detect local conditions a restart can fix. Thresholds and timeouts should tolerate normal load variation.",
+        "url": "https://ngrok.com/blog/probes#liveness-probes",
+        "children": [
+          {
+            "title": "There's something wrong with the demo above...",
+            "note": "The author observed version-specific behavior inconsistent with the expected startup gating. The original essay documents the versions and observations behind that caveat.",
+            "url": "https://ngrok.com/blog/probes#liveness-probes"
+          },
+          {
+            "title": "How to misconfigure a liveness probe",
+            "note": "A liveness endpoint that fails because a shared dependency is down can restart otherwise healthy containers together. Check local progress and leave routing decisions to readiness.",
+            "url": "https://ngrok.com/blog/probes#how-to-misconfigure-a-liveness-probe"
+          }
+        ]
+      },
+      {
+        "title": "Probes and Deployments",
+        "note": "A rollout depends on knowing when new replicas can serve. Poor probe settings can remove healthy capacity or advance a release too soon.",
+        "url": "https://ngrok.com/blog/probes#probes-and-deployments",
+        "children": [
+          {
+            "title": "deployment-a.yaml",
+            "note": "A Deployment coordinates replica replacement. Availability and surge settings determine how many old and new pods can coexist during a rollout.",
+            "url": "https://ngrok.com/blog/probes#probes-and-deployments"
+          }
+        ]
+      },
+      {
+        "title": "Tips for designing good probe endpoints",
+        "note": "Keep checks cheap, define which dependencies matter to each signal, and test slow startup, overload, and real process failure.",
+        "url": "https://ngrok.com/blog/probes#tips-for-designing-good-probe-endpoints",
+        "children": [
+          {
+            "title": "Startup",
+            "note": "Report completion of one-time initialization. Base the failure budget on the slowest startup time the application should be allowed to recover from.",
+            "url": "https://ngrok.com/blog/probes#startup"
+          },
+          {
+            "title": "Readiness",
+            "note": "Check whether the replica should receive the workload now. Verify that removing one endpoint cannot overwhelm the remaining replicas.",
+            "url": "https://ngrok.com/blog/probes#readiness"
+          },
+          {
+            "title": "Liveness",
+            "note": "Choose a condition for which restarting the local process offers a plausible repair. Keep the check independent of broad shared outages.",
+            "url": "https://ngrok.com/blog/probes#liveness"
+          },
+          {
+            "title": "General advice",
+            "note": "Use small checks with bounded cost and observe transitions as well as the current state. Test under real load and during shutdown.",
+            "url": "https://ngrok.com/blog/probes#general-advice"
+          }
+        ]
+      },
+      {
+        "title": "Probe playground",
+        "note": "Compare startup, readiness, and liveness failures one at a time to see the distinct consequences for traffic and process lifetime.",
+        "url": "https://ngrok.com/blog/probes#probe-playground"
+      },
+      {
+        "title": "Frequently asked questions",
+        "note": "Probe results influence different control loops. Verify the documented settings against the workload and the deployed Kubernetes version.",
+        "url": "https://ngrok.com/blog/probes",
+        "children": [
+          {
+            "title": "What are the default settings for Kubernetes probes?",
+            "note": "The documented defaults include a 10-second period, a 1-second timeout, and three failures to reach the failure threshold. Confirm effective values on the deployed pod.",
+            "url": "https://ngrok.com/blog/probes"
+          },
+          {
+            "title": "How do probes affect Deployment rollouts?",
+            "note": "A new replica must meet readiness and any configured minimum ready time before it counts as available. The rollout budget controls how many old replicas can leave.",
+            "url": "https://ngrok.com/blog/probes"
+          }
+        ]
+      }
+    ],
+    "guide": {
+      "heading": "Which action would actually help this container?",
+      "paragraphs": [
+        "A container that takes ninety seconds to build a local index is doing useful startup work. Repeated restarts at thirty seconds would prevent it from ever becoming ready. A startup probe gives initialization its own allowance. When it succeeds, the regular liveness and readiness checks take over according to their configuration.",
+        "Readiness answers whether this instance should receive service traffic. Liveness asks whether restarting the container is likely to improve its condition. If a shared database is temporarily slow, failing every instance’s liveness check can cause a restart wave that makes the outage worse. Design checks around the action they trigger, allow for measurement noise, and observe both service routing and restart behavior during a dependency failure."
+      ],
+      "question": "An instance is healthy but temporarily cannot serve normal traffic while it finishes loading local state. Once startup has completed, which regular signal should control traffic eligibility?",
+      "answer": "Readiness should reflect whether the instance can serve. Liveness can stay healthy when restarting would only discard progress and prolong the wait.",
+      "terms": [
+        "Readiness",
+        "Liveness"
+      ]
+    }
+  }
+]

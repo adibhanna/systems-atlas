@@ -1,0 +1,55 @@
+import Link from "next/link";
+import Image from "next/image";
+import { ArrowUpRight, BookOpen } from "lucide-react";
+import { collectionIds, collections } from "@/lib/collections";
+import { collectionCounts } from "@/lib/catalog";
+
+export function CollectionShelf() {
+  return (
+    <section
+      className="collection-shelf shell"
+      id="collections"
+      aria-labelledby="collections-title"
+    >
+      <div className="section-head">
+        <h2 id="collections-title">Explore the collections</h2>
+        <span className="collection-total">
+          <BookOpen size={15} />{" "}
+          {collectionIds.reduce((n, id) => n + collectionCounts[id], 0)} lessons
+        </span>
+      </div>
+      <div className="collection-grid">
+        {collectionIds.map((id) => {
+          const collection = collections[id];
+          return (
+            <Link
+              href={"/collections/" + id}
+              className={"collection-card " + id}
+              key={id}
+            >
+              <div className="collection-plate">
+                <Image
+                  src={"/plates/" + id + ".webp"}
+                  alt=""
+                  fill
+                  sizes="(max-width: 590px) 92vw, (max-width: 999px) 32vw, 28vw"
+                />
+              </div>
+              <div className="collection-copy">
+                <div className="collection-meta">
+                  <i aria-hidden="true" />
+                  {collectionCounts[id]} lessons
+                </div>
+                <h3>{collection.title}</h3>
+                <p>{collection.description}</p>
+                <span className="collection-arrow" aria-hidden="true">
+                  <ArrowUpRight size={16} />
+                </span>
+              </div>
+            </Link>
+          );
+        })}
+      </div>
+    </section>
+  );
+}

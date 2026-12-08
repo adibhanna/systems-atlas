@@ -1,0 +1,112 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const read = async (name) =>
+  JSON.parse(
+    await readFile(
+      new URL("../data/" + name + ".json", import.meta.url),
+      "utf8",
+    ),
+  );
+const [patterns, book, essays, archive, blogs, traces] = await Promise.all(
+  ["patterns", "reliability", "fundamentals", "archive", "blogs", "traces"].map(
+    read,
+  ),
+);
+const lessons = [...patterns, ...book, ...essays];
+const vocabulary = await read("vocabulary");
+const lessonSlugs = new Set(lessons.map((lesson) => lesson.slug));
+const usedTerms = new Set();
+
+function allSections(sections) {
+  return sections.flatMap((section) => [
+    section,
+    ...allSections(section.children ?? []),
+  ]);
+}
+function webUrl(value) {
+  assert(
+    ["http:", "https:"].includes(new URL(value).protocol),
+    "Invalid web address: " + value,
+  );
+}
+
+// These totals describe the source snapshot documented in the README.
+assert.deepEqual(
+  [patterns.length, book.length, essays.length, archive.length, blogs.length],
+  [30, 23, 12, 55, 449],
+);
+assert.deepEqual(
+  book
+    .slice(0, 21)
+    .map((lesson) => new URL(lesson.source).pathname.split("/").pop()),
+  Array.from(
+    { length: 21 },
+    (_, i) => "ch" + String(i + 1).padStart(2, "0") + ".html",
+  ),
+);
+assert.equal(
+  book.flatMap((lesson) => allSections(lesson.sections)).length,
+  491,
+);
+assert.equal(
+  new Set(lessons.map((lesson) => lesson.slug)).size,
+  lessons.length,
+);
+assert.deepEqual(
+  Object.keys(traces).sort(),
+  lessons.map((lesson) => lesson.slug).sort(),
+);
+
+for (const lesson of lessons) {
+  webUrl(lesson.source);
+  for (const field of ["title", "summary", "idea", "scenario", "tradeoff"])
+    assert(lesson[field]?.trim(), lesson.slug + " lacks " + field);
+  const trace = traces[lesson.slug];
+  assert(
+    lesson.guide.heading.trim() && lesson.guide.question.endsWith("?"),
+    lesson.slug,
+  );
+  assert.equal(lesson.guide.paragraphs.length, 2, lesson.slug);
+  assert(
+    lesson.guide.paragraphs.every((p) => p.trim().length > 100),
+    lesson.slug,
+  );
+  assert(lesson.guide.answer.trim().length > 50, lesson.slug);
+  assert(lesson.guide.terms.length >= 2, lesson.slug);
+  for (const term of lesson.guide.terms) {
+    assert(vocabulary[term]?.definition?.length > 30, term);
+    assert(lessonSlugs.has(vocabulary[term].lesson), term);
+    usedTerms.add(term);
+  }
+  assert.equal(lesson.steps.length, 3);
+  assert.equal(trace.states.length, lesson.steps.length);
+  assert.equal(trace.labels.length, 3);
+  for (const state of trace.states)
+    assert.equal(state.length, trace.labels.length);
+  for (const section of allSections(lesson.sections)) {
+    webUrl(section.url);
+    assert(
+      section.title?.trim() && section.note?.trim(),
+      "Missing explanation in " + lesson.slug,
+    );
+  }
+}
+assert.equal(
+  new Set(lessons.map((lesson) => lesson.guide.question)).size,
+  lessons.length,
+);
+assert.equal(usedTerms.size, Object.keys(vocabulary).length);
+for (const post of archive) {
+  webUrl(post.url);
+  assert(post.note.trim() && post.date);
+  post.parts.forEach((part) => webUrl(part.url));
+  if (post.study) assert.equal(post.trace.length, 3);
+}
+for (const blog of blogs) {
+  webUrl(blog.url);
+  if (blog.feed) webUrl(blog.feed);
+}
+console.log(
+  `Verified ${lessons.length} lessons and traces, ${archive.length} archive entries, and ${blogs.length} blog listings.`,
+);

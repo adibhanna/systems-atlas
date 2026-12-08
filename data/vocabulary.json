@@ -1,0 +1,322 @@
+{
+  "Replica": {
+    "definition": "A machine or process that maintains a copy of data or state. Its copy can lag while changes are in transit or waiting to be applied.",
+    "lesson": "leader-and-followers"
+  },
+  "Commit": {
+    "definition": "The point at which a protocol treats a change as decided under its stated failure assumptions. Storing the first copy can happen earlier.",
+    "lesson": "high-water-mark"
+  },
+  "Log entry": {
+    "definition": "One numbered record in an ordered history. It may contain an operation to apply, the resulting value, or information needed for recovery.",
+    "lesson": "replicated-log"
+  },
+  "Deterministic replay": {
+    "definition": "Applying the same recorded inputs to the same starting state always produces the same result. Any random choice or time that affects the result must be accounted for.",
+    "lesson": "replicated-log"
+  },
+  "Durable storage": {
+    "definition": "Storage that retains acknowledged data across the failures a design promises to tolerate. A process’s memory alone does not survive a process restart.",
+    "lesson": "write-ahead-log"
+  },
+  "Checkpoint": {
+    "definition": "A recorded recovery position and its corresponding state. Recovery can start from there and apply the later history.",
+    "lesson": "low-water-mark"
+  },
+  "Segment": {
+    "definition": "A file or other bounded piece of a longer log. Its position in the overall history stays meaningful when other segments are created.",
+    "lesson": "segmented-log"
+  },
+  "Offset": {
+    "definition": "A position in a sequence of records or bytes. A protocol must say whether a boundary refers to the last included position or the next one.",
+    "lesson": "high-water-mark"
+  },
+  "Snapshot": {
+    "definition": "A view of state at a specified point. A reader or recovering machine can build on it without reconstructing the entire past.",
+    "lesson": "versioned-value"
+  },
+  "Revision": {
+    "definition": "A version identifier assigned under a particular system’s rules. It can let a reader ask for a state that includes a specific update.",
+    "lesson": "versioned-value"
+  },
+  "Timeout": {
+    "definition": "The end of a local waiting period. Its expiry tells the caller it has no timely answer, while the remote operation may still finish.",
+    "lesson": "retries"
+  },
+  "Failover": {
+    "definition": "Moving responsibility from an unavailable component to a replacement. Data, routing, and authority must all reach a usable state.",
+    "lesson": "leader-and-followers"
+  },
+  "Quorum": {
+    "definition": "A set of participants sufficient for a specific protocol decision. A strict majority of five fixed voters contains at least three.",
+    "lesson": "majority-quorum"
+  },
+  "Term": {
+    "definition": "An increasing generation associated with leadership or a round of decisions. A recipient that knows a later authorized term can reject an older command.",
+    "lesson": "generation-clock"
+  },
+  "Fencing token": {
+    "definition": "An ordered token checked by the resource that receives a write. It lets that resource reject delayed operations from an older owner.",
+    "lesson": "lease"
+  },
+  "Acceptor": {
+    "definition": "In Paxos, a participant that remembers its promises and accepted proposals so decisions can survive competing proposals and restarts.",
+    "lesson": "paxos"
+  },
+  "Control plane": {
+    "definition": "The part of a system that decides how work is assigned or configured. Workers use its decisions to serve application requests.",
+    "lesson": "consistent-core"
+  },
+  "Lease": {
+    "definition": "A grant of authority with an expiration. Renewals extend it under the protocol’s rules, while delayed side effects may need separate fencing.",
+    "lesson": "lease"
+  },
+  "Membership view": {
+    "definition": "The set of participants that a node believes belong to a group at a particular revision. Exclusive decisions depend on how different views are reconciled.",
+    "lesson": "emergent-leader"
+  },
+  "Convergence": {
+    "definition": "Replicas or peers reach compatible state after updates stop and the required exchanges complete. They may disagree while messages are delayed.",
+    "lesson": "gossip-dissemination"
+  },
+  "Partition": {
+    "definition": "In data placement, a unit of keys assigned together to an owner. In networking, the same word can mean a communication break between groups of machines.",
+    "lesson": "fixed-partitions"
+  },
+  "Hotspot": {
+    "definition": "A key, range, or resource receiving a disproportionate share of work. Plenty of unused capacity elsewhere may be unable to help it.",
+    "lesson": "key-range-partitions"
+  },
+  "Causality": {
+    "definition": "An event can influence a later event through a chain of local actions and messages. Two events with no such path may be concurrent.",
+    "lesson": "lamport-clock"
+  },
+  "Logical clock": {
+    "definition": "A counter or structured timestamp that tracks ordering relationships among events according to update rules.",
+    "lesson": "lamport-clock"
+  },
+  "Clock uncertainty": {
+    "definition": "A bound on how far a time reading might be from the actual time. A valid bound can justify waiting until a chosen timestamp has definitely passed.",
+    "lesson": "clock-bound-wait"
+  },
+  "Concurrent versions": {
+    "definition": "Versions for which neither recorded history includes the other. The application may have to combine their changes or ask for a resolution.",
+    "lesson": "version-vector"
+  },
+  "Framing": {
+    "definition": "The rules a program uses to recover complete messages from a stream of bytes, such as a length field before each payload.",
+    "lesson": "single-socket-channel"
+  },
+  "Backpressure": {
+    "definition": "A way for a slower component to make upstream work slow down or stop accumulating. A bounded in-flight window is one example.",
+    "lesson": "request-pipeline"
+  },
+  "Throughput": {
+    "definition": "Useful operations completed per unit of time, such as transactions per second. The observation interval and what counts as success matter.",
+    "lesson": "request-batch"
+  },
+  "Deadline": {
+    "definition": "The latest time at which a caller can still use an operation’s result. Every downstream wait spends some of the remaining budget.",
+    "lesson": "queueing"
+  },
+  "Correlation ID": {
+    "definition": "An identifier that ties an eventual result or trace event back to the request that produced it.",
+    "lesson": "request-waiting-list"
+  },
+  "State transition": {
+    "definition": "A change from the current state to the next one under an operation’s rules. Its ordering matters when two operations read or write the same value.",
+    "lesson": "singular-update-queue"
+  },
+  "Idempotency key": {
+    "definition": "An identifier for one intended business operation. Repeating an attempt with the same key allows the receiver to recognize a retry.",
+    "lesson": "idempotent-receiver"
+  },
+  "Atomicity": {
+    "definition": "A group of changes has one outcome under the transaction contract. For a transfer, the debit and credit must be resolved together.",
+    "lesson": "two-phase-commit"
+  },
+  "Prepared state": {
+    "definition": "A durable state in which a transaction participant has promised to follow a later commit or abort decision.",
+    "lesson": "two-phase-commit"
+  },
+  "Trust boundary": {
+    "definition": "A point where the system changes what it trusts. Crossing it often requires checking identity, authority, or the meaning of incoming data.",
+    "lesson": "understandable-systems"
+  },
+  "Recovery path": {
+    "definition": "The tools, identities, dependencies, and steps that restore a service after a failure. The path itself must be usable under that failure.",
+    "lesson": "design-for-recovery"
+  },
+  "Asset": {
+    "definition": "Something the design needs to protect, such as customer data, service availability, signing authority, or an account’s ownership.",
+    "lesson": "understanding-adversaries"
+  },
+  "Authorization": {
+    "definition": "The decision that a particular identity may perform a particular action on a particular resource.",
+    "lesson": "least-privilege"
+  },
+  "Audit record": {
+    "definition": "Evidence of an action that can later be inspected. Useful fields connect the caller, target, time, decision, and observed outcome.",
+    "lesson": "investigating-systems"
+  },
+  "Invariant": {
+    "definition": "A property that must hold across all permitted states, including failures and transitions. A tenant’s report belonging only to that tenant is one example.",
+    "lesson": "understandable-systems"
+  },
+  "Service objective": {
+    "definition": "A measurable target for behavior people depend on, such as how often a request finishes before a deadline over a defined window.",
+    "lesson": "design-tradeoffs"
+  },
+  "Compatibility": {
+    "definition": "The ability of different versions to interpret the same data or interact correctly while both are in use.",
+    "lesson": "designing-for-change"
+  },
+  "Rollback": {
+    "definition": "Returning to a previously supported serving state. This may require handling durable data and configuration as well as changing the executable.",
+    "lesson": "deploying-code"
+  },
+  "Failure domain": {
+    "definition": "A group of components that can be lost together because they share infrastructure, a dependency, or an administrative action.",
+    "lesson": "design-for-resilience"
+  },
+  "Headroom": {
+    "definition": "Capacity left after serving the current workload. It can absorb traffic spikes or work transferred from failed components.",
+    "lesson": "design-for-resilience"
+  },
+  "Recovery point": {
+    "definition": "The point in persisted history a service must be able to restore. It expresses the amount of recent data loss the service can tolerate.",
+    "lesson": "design-for-recovery"
+  },
+  "Recovery time": {
+    "definition": "The time allowed to restore the required service after disruption. Verification and returning traffic are part of the timeline.",
+    "lesson": "design-for-recovery"
+  },
+  "Admission control": {
+    "definition": "A decision made before committing scarce resources to work. It can bound backlog and protect essential requests during overload.",
+    "lesson": "denial-of-service-defense"
+  },
+  "Certificate": {
+    "definition": "A signed statement binding an identity to a public key under an issuer’s policy. A client also checks the intended identity, validity, and trust path.",
+    "lesson": "operating-a-certificate-authority"
+  },
+  "Provenance": {
+    "definition": "Evidence about an artifact’s origin, including what inputs and build process produced a specific output.",
+    "lesson": "deploying-code"
+  },
+  "Digest": {
+    "definition": "A fixed-size fingerprint calculated from bytes. A trusted record can use a suitable cryptographic digest to identify the exact approved artifact.",
+    "lesson": "deploying-code"
+  },
+  "Output context": {
+    "definition": "The way a destination interprets a value. Plain display text, a URL, and a database parameter each have different handling rules.",
+    "lesson": "writing-secure-code"
+  },
+  "Property test": {
+    "definition": "A test that checks a general claim over a range of generated inputs, such as whether encoding and decoding preserve a valid object’s meaning.",
+    "lesson": "testing-code"
+  },
+  "Canary": {
+    "definition": "A limited rollout used to observe a change in a small, representative population before expanding it.",
+    "lesson": "deploying-code"
+  },
+  "Trace": {
+    "definition": "A record that connects stages of one request across components. It can reveal where time was spent or which dependency returned an error.",
+    "lesson": "investigating-systems"
+  },
+  "Blast radius": {
+    "definition": "The people, data, or services a change or failure can affect. Isolating an exercise to one test population limits its potential reach.",
+    "lesson": "design-for-resilience"
+  },
+  "Handoff": {
+    "definition": "An explicit transfer of ongoing responsibility. The next owner needs the current impact, open decisions, evidence, and next actions.",
+    "lesson": "crisis-management"
+  },
+  "Containment": {
+    "definition": "Actions that limit further impact while responders investigate and restore trust. The operation should preserve evidence needed for recovery.",
+    "lesson": "recovery-and-aftermath"
+  },
+  "Isolation": {
+    "definition": "A boundary that limits how much one component can affect another, even when one fails or behaves unexpectedly.",
+    "lesson": "the-chrome-security-team"
+  },
+  "Near miss": {
+    "definition": "An incident that came close to harming users or data. It offers evidence about a weakness even when no harm was observed.",
+    "lesson": "a-culture-of-security-and-reliability"
+  },
+  "Ordinal scale": {
+    "definition": "Categories with a meaningful order, such as low, medium, and high. Distances between adjacent levels need not be equal.",
+    "lesson": "disaster-risk-assessment-matrix"
+  },
+  "Latency": {
+    "definition": "Elapsed time for one operation, measured between defined start and end points. Queuing time can dominate even when execution itself is fast.",
+    "lesson": "load-balancing"
+  },
+  "Asymptotic bound": {
+    "definition": "A statement about growth for sufficiently large inputs. Constant factors and actual hardware can still determine performance at a given size.",
+    "lesson": "big-o"
+  },
+  "Uniform sample": {
+    "definition": "A sample in which each eligible stream position has the same chance of inclusion under the sampling rule.",
+    "lesson": "reservoir-sampling"
+  },
+  "Machine state": {
+    "definition": "The finite control information used to choose a Turing machine’s next rule together with the symbol under its head.",
+    "lesson": "turing-machines"
+  },
+  "False positive": {
+    "definition": "A positive result for an item that is actually absent. A Bloom filter can produce one when other keys set all the positions that the lookup checks.",
+    "lesson": "bloom-filters"
+  },
+  "Collision": {
+    "definition": "Distinct inputs produce the same hash or land in the same bucket. A map still needs a rule for distinguishing and finding the original keys.",
+    "lesson": "hashing"
+  },
+  "Fragmentation": {
+    "definition": "Free space is split into unusable shapes, or allocated blocks contain unused space. Both can waste memory despite different causes.",
+    "lesson": "memory-allocation"
+  },
+  "Jitter": {
+    "definition": "Random variation in retry delay that spreads attempts from many callers over time.",
+    "lesson": "retries"
+  },
+  "Token": {
+    "definition": "A unit of model input or output after tokenization. A word may consist of several tokens, and prefix reuse depends on the actual token sequence.",
+    "lesson": "prompt-caching"
+  },
+  "Prefill": {
+    "definition": "The part of inference that processes prompt tokens and builds intermediate attention state before generating new output tokens.",
+    "lesson": "prompt-caching"
+  },
+  "Scale": {
+    "definition": "In a simple quantizer, the factor that converts between compact integer levels and approximate real values.",
+    "lesson": "quantization"
+  },
+  "Rounding error": {
+    "definition": "The difference introduced when a value is mapped to a representable level. Multiple original values may reconstruct to the same approximation.",
+    "lesson": "quantization"
+  },
+  "Readiness": {
+    "definition": "A container signal used in deciding whether a pod is ready to receive service traffic.",
+    "lesson": "kubernetes-probes"
+  },
+  "Liveness": {
+    "definition": "A container signal used to decide whether a restart is warranted after the configured failure threshold.",
+    "lesson": "kubernetes-probes"
+  },
+  "Replacement probability": {
+    "definition": "The chance that an incoming item replaces a current selection. With a one-item reservoir, the ith arrival replaces the current item with probability 1/i.",
+    "lesson": "reservoir-sampling"
+  },
+  "Size class": {
+    "definition": "One of the block sizes an allocator offers. Rounding requests up to these sizes can make allocation faster while leaving unused bytes inside a block.",
+    "lesson": "memory-allocation"
+  },
+  "Amortized cost": {
+    "definition": "The cost of a sequence of operations spread across that sequence. An occasional expensive resize can coexist with constant amortized cost per append.",
+    "lesson": "big-o"
+  },
+  "Bucket": {
+    "definition": "A candidate location or group of locations selected from a key’s hash. The table still compares keys within its collision-resolution scheme.",
+    "lesson": "hashing"
+  }
+}

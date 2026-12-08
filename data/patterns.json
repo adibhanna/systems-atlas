@@ -1,0 +1,1562 @@
+[
+  {
+    "slug": "leader-and-followers",
+    "title": "Leader and Followers",
+    "illustration": "replication",
+    "summary": "Give writes one place to go, then let the other machines copy them in order.",
+    "idea": "Imagine three copies of a booking calendar. If every copy can assign the last seat independently, two people can leave with the same reservation. A leader chooses the order of changes. Followers replay that order, so applying the same entries produces the same calendar.",
+    "scenario": "Book the last seat",
+    "steps": [
+      {
+        "label": "Receive a write",
+        "detail": "A customer asks for seat 12. The leader checks the seat and appends the reservation to its log."
+      },
+      {
+        "label": "Copy the entry",
+        "detail": "The leader sends the numbered entry to two followers. Each stores it after the preceding entry."
+      },
+      {
+        "label": "Confirm the booking",
+        "detail": "In this example the leader waits for a majority to store the entry before confirming. A slower follower can catch up later."
+      }
+    ],
+    "tradeoff": "A leader simplifies ordering but concentrates write traffic. Failover needs a protocol that preserves committed entries and prevents an old leader from accepting conflicting writes.",
+    "track": "patterns",
+    "order": 1,
+    "source": "https://martinfowler.com/articles/patterns-of-distributed-systems/leader-follower.html",
+    "sourceTitle": "Leader and Followers",
+    "sections": [
+      {
+        "title": "Who chooses the order?",
+        "note": "Concurrent clients can submit at nearly the same instant. The leader assigns distinct log positions and evaluates each change against the state produced by earlier committed entries.",
+        "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/leader-follower.html"
+      },
+      {
+        "title": "What survives a leader change?",
+        "note": "Suppose a leader replies immediately after a local write and then loses its disk. A follower without that entry cannot reconstruct it. Choose an acknowledgment rule and election protocol consistent with the durability promise.",
+        "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/leader-follower.html"
+      }
+    ],
+    "guide": {
+      "heading": "What does a successful booking promise?",
+      "paragraphs": [
+        "Two customers press Reserve at the same moment. Both requests looked valid when they left the browsers. The leader gives each request a place in line and checks the seat when that request reaches the front. The first can reserve it. By the time the second gets a turn, the seat is taken. A follower can show the seating chart locally, but a delayed follower may still display an empty seat.",
+        "There are three distinct moments in a booking. The leader records it, the replication protocol decides it will survive a change of leader, and a particular follower applies it to the chart it serves. A customer who receives a receipt between the last two moments can refresh a nearby follower and still see the seat as empty. Serving that refresh from the leader under a suitable read protocol, or waiting for the follower to reach the receipt’s revision, gives the customer a consistent experience."
+      ],
+      "question": "A booking is committed at entry 42. A nearby follower has applied through 41. Which entry must it reach before it can show this customer the result?",
+      "answer": "It must apply through 42. Having the bytes on disk is only part of the journey. Until its serving state includes that entry, the follower’s seating chart still reflects entry 41.",
+      "terms": [
+        "Replica",
+        "Commit"
+      ]
+    }
+  },
+  {
+    "slug": "replicated-log",
+    "title": "Replicated Log",
+    "illustration": "log",
+    "summary": "Give replicas the same ordered history so they can reconstruct the same state.",
+    "idea": "Sending the same set of operations is insufficient when order changes the result. A replicated log assigns positions, establishes a committed prefix, and applies that prefix in sequence on each replica.",
+    "scenario": "Rebuild a cart on a second machine",
+    "steps": [
+      {
+        "label": "Order operations",
+        "detail": "The leader places “add a mug” at index 11 and “remove a mug” at 12."
+      },
+      {
+        "label": "Replicate the prefix",
+        "detail": "Followers store the entries in the agreed order. The protocol decides when they become committed."
+      },
+      {
+        "label": "Apply entries",
+        "detail": "A replica replays 11 then 12. Starting from the same state with deterministic operations gives the same final cart."
+      }
+    ],
+    "tradeoff": "Random choices, local time, or external side effects can break deterministic replay. Record needed inputs and handle side effects explicitly.",
+    "track": "patterns",
+    "order": 2,
+    "source": "https://martinfowler.com/articles/patterns-of-distributed-systems/replicated-log.html",
+    "sourceTitle": "Replicated Log",
+    "sections": [
+      {
+        "title": "Why does order matter?",
+        "note": "“Set stock to five” followed by “reserve one” leaves four. Applying those requests in reverse leaves five. Replicas require the same sequence as well as the same starting state.",
+        "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/replicated-log.html"
+      },
+      {
+        "title": "How does a restarted follower catch up?",
+        "note": "A follower can request entries after a matching prefix or install a snapshot and replay the remaining suffix. Only the protocol’s committed history is safe to expose to readers.",
+        "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/replicated-log.html"
+      }
+    ],
+    "guide": {
+      "heading": "Why keep the instructions as well as the result?",
+      "paragraphs": [
+        "A log is like the sequence of moves in a chess game. A second board can reach the same position from the starting setup and the moves. Send only the last move to someone who missed three turns and the instruction may make no sense. Each replica therefore tracks both the log positions it possesses and the last position it has applied to its local state.",
+        "Consider a command that grants a customer a randomly selected coupon. If every replica draws its own number while replaying the log, identical instructions can produce different coupons. Choose the coupon once and put its identifier in the entry. When the history grows large, take a snapshot of a known applied position. Recovery loads that board position and plays forward from the next move."
+      ],
+      "question": "A snapshot includes changes through entry 90. The committed log ends at 94. Which four entries should a recovering replica apply?",
+      "answer": "It loads the snapshot and applies 91, 92, 93, and 94 in order. Starting at 90 could repeat a change already in the snapshot, while starting at 92 leaves out part of the agreed history.",
+      "terms": [
+        "Log entry",
+        "Deterministic replay"
+      ]
+    }
+  },
+  {
+    "slug": "write-ahead-log",
+    "title": "Write-Ahead Log",
+    "illustration": "log",
+    "summary": "Record a change durably before relying on the in-memory result.",
+    "idea": "A process can update memory quickly and lose it just as quickly when power fails. A write-ahead log records enough information on durable storage to reconstruct the change. The data pages can be written later.",
+    "scenario": "Recover a counter after a restart",
+    "steps": [
+      {
+        "label": "Append the change",
+        "detail": "The system writes a record for a counter update and forces the required log bytes to durable storage."
+      },
+      {
+        "label": "Update memory",
+        "detail": "It applies the change and can acknowledge according to its durability contract. Data pages may still lag."
+      },
+      {
+        "label": "Replay after restart",
+        "detail": "Recovery loads a checkpoint, validates the log tail, and replays entries that the checkpoint has yet to include."
+      }
+    ],
+    "tradeoff": "An operating-system write alone may only reach a cache. The storage guarantees, flush ordering, and handling of torn records determine what survives a crash.",
+    "track": "patterns",
+    "order": 3,
+    "source": "https://martinfowler.com/articles/patterns-of-distributed-systems/write-ahead-log.html",
+    "sourceTitle": "Write-Ahead Log",
+    "sections": [
+      {
+        "title": "What does the write ordering protect?",
+        "note": "Before a changed data page can reach persistent storage, the corresponding recovery information must be durable. Acknowledging a durability guarantee additionally requires the relevant log commit to reach the promised medium.",
+        "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/write-ahead-log.html"
+      },
+      {
+        "title": "How does replay avoid double application?",
+        "note": "A checkpoint can record the log position already reflected in durable state. Recovery starts from an appropriate boundary and uses record identities or page positions to avoid applying the same effect twice.",
+        "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/write-ahead-log.html"
+      }
+    ],
+    "guide": {
+      "heading": "Which write has to survive a power cut?",
+      "paragraphs": [
+        "Suppose a counter lives on a database page in memory. Adding one changes the memory immediately, but replacing its page on disk may take longer. The database first writes a recovery record describing the change and makes the necessary log records durable before the changed page can reach persistent storage. A transaction that promises durability waits for its commit record to be durable before reporting success.",
+        "After a restart, the disk may hold an old page even though the log contains the committed change. Recovery can replay it. The opposite case matters too. A page may already contain the update. Many engines store the position of the last applied log record on the page so recovery can decide whether to redo it. The precise treatment of unfinished transactions depends on the engine’s recovery design."
+      ],
+      "question": "A database wrote the committed log record to stable storage, but its data page still holds the old counter when power fails. Is the committed increment recoverable?",
+      "answer": "Yes, if the log contains the information the recovery algorithm requires and that storage survives. Recovery can identify that the page is behind and bring it forward before normal service resumes.",
+      "terms": [
+        "Durable storage",
+        "Checkpoint"
+      ]
+    }
+  },
+  {
+    "slug": "segmented-log",
+    "title": "Segmented Log",
+    "illustration": "log",
+    "summary": "Cut a long sequence into numbered files so storage can be managed in pieces.",
+    "idea": "An active segment accepts appends. When it reaches a chosen size, the system seals it and starts another at the next log position. Old segments then become units of transfer, indexing, or deletion.",
+    "scenario": "Roll a segment during writes",
+    "steps": [
+      {
+        "label": "Fill the active file",
+        "detail": "Events 1 through 100 use the first segment. Each record carries enough information to recover its boundary."
+      },
+      {
+        "label": "Start a new file",
+        "detail": "The next event goes into a segment named for its starting offset, 101."
+      },
+      {
+        "label": "Maintain old files",
+        "detail": "A reader can locate the segment covering its offset. Retention can reclaim complete segments after they become safe to remove."
+      }
+    ],
+    "tradeoff": "Crash recovery must recognize a partial final record. Segment size trades file-management overhead against how precisely storage can be reclaimed.",
+    "track": "patterns",
+    "order": 4,
+    "source": "https://martinfowler.com/articles/patterns-of-distributed-systems/segmented-log.html",
+    "sourceTitle": "Segmented Log",
+    "sections": [
+      {
+        "title": "How does a reader locate an entry?",
+        "note": "Identify the segment with the greatest starting position at or below the target, then use a local index or scan within that file. Sealed segments can keep stable indexes.",
+        "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/segmented-log.html"
+      },
+      {
+        "title": "How does a crash affect the final file?",
+        "note": "The last record may be incomplete. Length checks, record integrity checks, and ordered recovery let the system distinguish a valid prefix from a damaged tail.",
+        "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/segmented-log.html"
+      }
+    ],
+    "guide": {
+      "heading": "How do you find an entry across many files?",
+      "paragraphs": [
+        "Picture a shelf of notebooks. The first starts at entry 1, the next at 101, and the next at 201. To find entry 156, choose the notebook whose starting number is the greatest one at or below 156. An index inside that file can narrow the search again. New entries go into the open notebook at the end, so the earlier notebooks can remain closed.",
+        "Small segments let the system reclaim space in finer pieces, but produce more files and indexes to manage. Very large ones reduce that overhead and can keep old bytes around longer. If a consumer still needs entry 199, deleting the entire 101–200 file would discard it. Closing a file and deciding that every entry in it is safe to discard are separate decisions."
+      ],
+      "question": "A log has segments for 1–100, 101–200, and 201 onward. Consumers still need entry 150. Which of the first two segments can be deleted whole, assuming recovery also permits it?",
+      "answer": "Only the 1–100 segment. The second still contains a required entry. Segment deletion works at file granularity even when the logical retention boundary falls in the middle of a file.",
+      "terms": [
+        "Segment",
+        "Offset"
+      ]
+    }
+  },
+  {
+    "slug": "high-water-mark",
+    "title": "High-Water Mark",
+    "illustration": "log",
+    "summary": "Keep a boundary between replicated entries that are committed and an uncertain tail.",
+    "idea": "A log can contain entries that only one machine has seen. A commit boundary tells replicas which continuous prefix is safe to expose under their replication protocol. The prefix grows as the required acknowledgments arrive.",
+    "scenario": "Publish a stream of events",
+    "steps": [
+      {
+        "label": "Append entry 41",
+        "detail": "A leader adds an event after committed entry 40. Readers still see events only through 40."
+      },
+      {
+        "label": "Collect confirmation",
+        "detail": "The protocol receives the required durable acknowledgments for entry 41 and verifies the commit rule."
+      },
+      {
+        "label": "Advance the boundary",
+        "detail": "The high-water mark moves to 41. Consumers can now process that entry as committed."
+      }
+    ],
+    "tradeoff": "Different replication protocols set different commit rules. Treating a locally appended tail as committed can expose data that disappears during failover.",
+    "track": "patterns",
+    "order": 5,
+    "source": "https://martinfowler.com/articles/patterns-of-distributed-systems/high-watermark.html",
+    "sourceTitle": "High-Water Mark",
+    "sections": [
+      {
+        "title": "What does a committed prefix mean?",
+        "note": "If position 41 is safe to expose, all earlier required positions must also be present in order. An acknowledgment for a later isolated entry cannot fill a gap in the prefix.",
+        "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/high-watermark.html"
+      },
+      {
+        "title": "How do replicas learn the boundary?",
+        "note": "A replication leader can include the current commit position in later messages. Each follower applies only entries it has locally and that the commit boundary permits.",
+        "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/high-watermark.html"
+      }
+    ],
+    "guide": {
+      "heading": "Where does a safe prefix end?",
+      "paragraphs": [
+        "Imagine an order feed with space for a hundred events. A follower has physically appended event 81. Its reader is told that the committed prefix ends at 79. It can publish entries through 79, while 80 and 81 remain behind the boundary. If the leader changes, the protocol may have to replace that uncommitted tail.",
+        "Keeping the distinction in the read path makes a practical difference. Once another service sends an email or ships an item, rewriting a log on disk cannot recall that external action. A consumer that acts on committed events avoids acting on speculative history. Different systems name or encode the boundary differently. Check whether the number means the last safe entry or the offset immediately after it."
+      ],
+      "question": "A follower has 105 entries, but the last committed entry is 102. May a billing worker act on event 104 just because it is visible in the file?",
+      "answer": "No. Under this read contract, 104 sits beyond the committed prefix. The worker waits for the boundary to include it before making a business decision based on it.",
+      "terms": [
+        "Commit",
+        "Offset"
+      ]
+    }
+  },
+  {
+    "slug": "low-water-mark",
+    "title": "Low-Water Mark",
+    "illustration": "log",
+    "summary": "Track the oldest position still needed before reclaiming earlier log segments.",
+    "idea": "An append-only history keeps growing. A safe reclamation boundary accounts for checkpoints, replicas, and consumers that still need old entries. Storage can drop segments behind that boundary when recovery remains possible.",
+    "scenario": "Reclaim space after a checkpoint",
+    "steps": [
+      {
+        "label": "Record progress",
+        "detail": "A snapshot covers through position 100. Two required consumers have processed through 92 and 85."
+      },
+      {
+        "label": "Find the boundary",
+        "detail": "In this example the slowest required reader limits reclamation to the completed prefix through 85."
+      },
+      {
+        "label": "Remove old segments",
+        "detail": "A sealed segment ending at 80 can be deleted. A segment spanning 81 through 90 stays."
+      }
+    ],
+    "tradeoff": "A lagging reader can pin storage. Replacing its incremental catch-up with a fresh snapshot can release space, at the cost of a larger transfer.",
+    "track": "patterns",
+    "order": 6,
+    "source": "https://martinfowler.com/articles/patterns-of-distributed-systems/low-watermark.html",
+    "sourceTitle": "Low-Water Mark",
+    "sections": [
+      {
+        "title": "Whose progress counts?",
+        "note": "Checkpoint recovery, retained history, and required downstream consumers may impose different constraints. The oldest outstanding requirement determines how far this system can reclaim.",
+        "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/low-watermark.html"
+      },
+      {
+        "title": "How is a far-behind replica recovered?",
+        "note": "If policy permits, install a complete snapshot and resume from its recorded log position. Validate that the snapshot covers the entries that will be removed.",
+        "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/low-watermark.html"
+      }
+    ],
+    "guide": {
+      "heading": "Who still needs the oldest record?",
+      "paragraphs": [
+        "A snapshot means a server can start from a recent state. That alone says little about a follower disconnected since Tuesday, or a change-feed consumer that last acknowledged a much earlier position. First decide which readers the retention guarantee covers. For each, identify the earliest entry it could still request. The most demanding one limits what can be reclaimed.",
+        "Suppose a healthy replica needs history from 801 and a slower consumer needs history from 620. Retaining from 620 meets both promises. If keeping history forever is too expensive, a service can define a different contract for very slow clients. It can make them download a fresh snapshot, then resume from a revision included in that snapshot. The fallback is part of the recovery design."
+      ],
+      "question": "A consumer resumes at entry 620. Can the system remove a whole segment containing entries 601 through 700 while promising log-only catch-up?",
+      "answer": "No. The segment contains the consumer’s starting point. Deleting it is safe only after the consumer advances or the service provides another supported path to reconstruct the missing state.",
+      "terms": [
+        "Checkpoint",
+        "Snapshot"
+      ]
+    }
+  },
+  {
+    "slug": "follower-reads",
+    "title": "Follower Reads",
+    "illustration": "replication",
+    "summary": "Answer nearby reads from a replica while making its freshness explicit.",
+    "idea": "A follower can serve a catalog page without a trip to a distant leader. Its copy advances whenever replication delivers and applies another entry. The read contract determines how far behind the follower is allowed to be.",
+    "scenario": "Read a recently edited description",
+    "steps": [
+      {
+        "label": "Write at the leader",
+        "detail": "The edit commits at log position 82. The client keeps that position as a freshness token."
+      },
+      {
+        "label": "Check the follower",
+        "detail": "A nearby copy has applied position 80. It can answer an ordinary stale-tolerant read immediately."
+      },
+      {
+        "label": "Meet the guarantee",
+        "detail": "For a read that must include the edit, wait for position 82 or route the request to a sufficiently current server."
+      }
+    ],
+    "tradeoff": "A current-looking wall clock says little about applied data. Read-your-writes and strictly consistent reads require explicit coordination appropriate to the protocol.",
+    "track": "patterns",
+    "order": 7,
+    "source": "https://martinfowler.com/articles/patterns-of-distributed-systems/follower-reads.html",
+    "sourceTitle": "Follower Reads",
+    "sections": [
+      {
+        "title": "Which reads tolerate lag?",
+        "note": "A slightly old product description might be acceptable. A customer refreshing a just-confirmed booking expects the write to be visible. Classify reads by the guarantee the caller needs.",
+        "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/follower-reads.html"
+      },
+      {
+        "title": "How can a replica prove freshness?",
+        "note": "A client may carry its required log position, or a system may coordinate a safe read timestamp. Compare with the replica’s applied position. Receiving bytes and applying their effect are distinct milestones.",
+        "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/follower-reads.html"
+      }
+    ],
+    "guide": {
+      "heading": "What does freshness mean to the reader?",
+      "paragraphs": [
+        "A stale product description may be acceptable for someone browsing a catalog. It is disorienting for the person who just corrected a typo to see the old spelling immediately after pressing Save. One way to express the difference is to return a revision with the write. The next read asks for a version at least that recent.",
+        "A follower compares the requested revision with what it has applied. If it is behind, the service can wait briefly, forward the read, or explain that the requested freshness is unavailable. A time-based freshness guarantee needs its own evidence about replication progress. A quiet machine might have nothing to replicate, or might have lost its connection. Measuring time since the last local write alone cannot distinguish those cases."
+      ],
+      "question": "A customer’s receipt says revision 18. Follower A serves revision 16 and follower B serves 20 from the same committed history. Which can answer a read-your-writes request immediately?",
+      "answer": "B can answer. Its state includes the customer’s revision and possibly later changes. The guarantee sets a minimum revision. It does not freeze the customer’s view forever at exactly 18.",
+      "terms": [
+        "Replica",
+        "Revision"
+      ]
+    }
+  },
+  {
+    "slug": "heartbeat",
+    "title": "HeartBeat",
+    "illustration": "signal",
+    "summary": "Send periodic signs of life so peers can notice when a member goes quiet.",
+    "idea": "A heartbeat is a small recurring message. A receiver tracks when it last heard from a node and raises suspicion after a chosen interval. Silence gives the receiver a reason to investigate or begin a coordinated failover.",
+    "scenario": "Watch a storage worker",
+    "steps": [
+      {
+        "label": "Receive a pulse",
+        "detail": "Worker C reports regularly. Its supervisor refreshes the time of the last observed heartbeat."
+      },
+      {
+        "label": "Miss several pulses",
+        "detail": "The supervisor’s local deadline passes while C is silent. The network and the worker are both possible causes."
+      },
+      {
+        "label": "Coordinate a response",
+        "detail": "The group checks its membership and ownership rules before transferring C’s responsibilities."
+      }
+    ],
+    "tradeoff": "Short timeouts detect trouble sooner but mistake more pauses for failures. A missed pulse cannot prove that a peer has stopped executing.",
+    "track": "patterns",
+    "order": 8,
+    "source": "https://martinfowler.com/articles/patterns-of-distributed-systems/heartbeat.html",
+    "sourceTitle": "HeartBeat",
+    "sections": [
+      {
+        "title": "Which clock measures silence?",
+        "note": "A receiver can use its own monotonic elapsed-time clock to measure the gap between messages. Comparing two machines’ wall clocks introduces uncertainty unrelated to liveness.",
+        "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/heartbeat.html"
+      },
+      {
+        "title": "How should suspicion affect ownership?",
+        "note": "A delayed heartbeat can arrive after an election has already started. Membership, quorums, and fencing decide who may act while the failure detector supplies evidence about availability.",
+        "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/heartbeat.html"
+      }
+    ],
+    "guide": {
+      "heading": "What can silence tell a machine?",
+      "paragraphs": [
+        "A heartbeat receiver has a clock and a stream of messages. After a long gap, it knows that a message did not arrive on time. A crashed sender, a paused process, a congested link, and a busy receiver can all produce that observation. A timeout converts silence into a local suspicion so the rest of the system can decide what to do.",
+        "Short timeouts detect real outages sooner but can cause unnecessary leadership changes during routine pauses. Long timeouts leave customers waiting longer after a real failure. Look at message delays under load and the duration of pauses the system actually experiences. Use a separate membership or election protocol before assigning exclusive responsibility to another node. A delayed original node may still be doing work."
+      ],
+      "question": "Two healthy machines miss three heartbeats while a network link is congested. Has either side proved the other process stopped?",
+      "answer": "No. Each side has evidence of missed contact. It can start a recovery procedure, while exclusive ownership still requires the coordination and fencing rules of the system.",
+      "terms": [
+        "Timeout",
+        "Failover"
+      ]
+    }
+  },
+  {
+    "slug": "majority-quorum",
+    "title": "Majority Quorum",
+    "illustration": "quorum",
+    "summary": "Require overlapping sets of voters so two decisions cannot ignore one another.",
+    "idea": "In a five-member group, any two sets of three share at least one member. A consensus protocol uses this overlap along with durable voting and term rules to carry decisions across failures.",
+    "scenario": "Count the votes in a five-node group",
+    "steps": [
+      {
+        "label": "Ask five replicas",
+        "detail": "The coordinator sends a proposal. One replica is offline and another is slow."
+      },
+      {
+        "label": "Collect three replies",
+        "detail": "Three eligible nodes acknowledge under the protocol’s rules. A majority can make progress."
+      },
+      {
+        "label": "Survive a split",
+        "detail": "If the group splits into three and two, only the side with three members can form a new majority."
+      }
+    ],
+    "tradeoff": "Overlap is a building block. Majority counts alone do not establish linearizable reads, safe elections, or correct membership changes.",
+    "track": "patterns",
+    "order": 9,
+    "source": "https://martinfowler.com/articles/patterns-of-distributed-systems/majority-quorum.html",
+    "sourceTitle": "Majority Quorum",
+    "sections": [
+      {
+        "title": "Why is three enough out of five?",
+        "note": "Two groups of three would need six distinct members to avoid overlap. In a fleet of five they share at least one. The protocol uses the shared member’s durable state when establishing a later decision.",
+        "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/majority-quorum.html"
+      },
+      {
+        "title": "How many failures can the group tolerate?",
+        "note": "With a fixed five-member configuration, two unavailable members still leave three. Changing membership needs its own safe transition so old and new groups cannot establish disjoint authority.",
+        "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/majority-quorum.html"
+      }
+    ],
+    "guide": {
+      "heading": "Why three out of five matters",
+      "paragraphs": [
+        "Write A, B, and C on three cards and imagine them acknowledging one decision. Any later group of three drawn from A through E has to include at least one of these cards. Only D and E are outside the first group. That shared participant gives a protocol a way to carry information across the change.",
+        "Overlap is a property of the sets. Keeping a promise is a property of the protocol. A shared voter that forgets its earlier decision after a restart, or votes for incompatible candidates in the same term, can destroy the guarantee. Conversely a correct minority may know the last decision perfectly and still need to wait. Refusing to act without sufficient votes is how it avoids contradicting a majority elsewhere."
+      ],
+      "question": "Five voters split into groups of two and three. Both groups can still run code. Which group can form a new majority under the original membership?",
+      "answer": "Only the group of three. The pair cannot rule out decisions made on the other side. Changing the membership to make the pair a majority requires its own coordinated procedure.",
+      "terms": [
+        "Quorum",
+        "Term"
+      ]
+    }
+  },
+  {
+    "slug": "generation-clock",
+    "title": "Generation Clock",
+    "illustration": "clock",
+    "summary": "Number each leadership term so replicas can recognize an outdated leader.",
+    "idea": "A paused server can wake up still believing it is in charge. A durable, increasing term gives commands a generation. Recipients remember the latest authorized term and can reject older commands.",
+    "scenario": "A former leader comes back online",
+    "steps": [
+      {
+        "label": "Start in term 6",
+        "detail": "Server A leads and sends writes carrying term 6."
+      },
+      {
+        "label": "Advance the term",
+        "detail": "The group elects B in term 7. A replica records term 7 before accepting B’s commands."
+      },
+      {
+        "label": "Reject stale work",
+        "detail": "A resumes and sends its old term-6 command. The replica compares terms and refuses it."
+      }
+    ],
+    "tradeoff": "A number alone cannot elect a leader. Term allocation and the rules for voting or fencing must prevent competing authorities in the same generation.",
+    "track": "patterns",
+    "order": 10,
+    "source": "https://martinfowler.com/articles/patterns-of-distributed-systems/generation-clock.html",
+    "sourceTitle": "Generation Clock",
+    "sections": [
+      {
+        "title": "Why persist the current term?",
+        "note": "A server that forgets its latest term during restart might accept messages from an obsolete leader. Persisting the relevant term and vote before acknowledging protects the rules across crashes.",
+        "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/generation-clock.html"
+      },
+      {
+        "title": "Where must a stale term be checked?",
+        "note": "Replicas can reject old commands in the log protocol. If a leader also writes to an external resource, that resource needs an equivalent fencing check for the term to protect those side effects.",
+        "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/generation-clock.html"
+      }
+    ],
+    "guide": {
+      "heading": "How do you retire an old leader’s messages?",
+      "paragraphs": [
+        "A message can outlive the role that authorized it. Imagine a storage worker receiving commands from a scheduler elected in term 8. A new scheduler takes over in term 9. Packets from term 8 may reach the worker afterward, even if everyone agreed on the change. Putting a generation on each command gives the worker something it can compare.",
+        "Once the worker has recognized an authorized term 9, it records that fact and refuses commands from older terms. If the worker can restart, that record must survive or be safely recovered before it accepts more work. A term also has a limited job. Two different commands from the same term still need their own ordering and duplicate handling."
+      ],
+      "question": "A resource has already accepted an authorized command from term 12. It then receives a delayed command from term 11. What should happen?",
+      "answer": "It should reject the stale command even if the old sender remains reachable. The resource’s knowledge of term 12 is what makes the comparison decisive.",
+      "terms": [
+        "Term",
+        "Fencing token"
+      ]
+    }
+  },
+  {
+    "slug": "paxos",
+    "title": "Paxos",
+    "illustration": "quorum",
+    "summary": "Use promises and accepted values to make one choice survive competing proposals.",
+    "idea": "For one decision slot, acceptors remember their highest promise and any value they accepted. A proposer collects promises for a numbered round, then carries forward the highest-round accepted value it learned about. Majority overlap keeps a chosen value safe.",
+    "scenario": "Choose one value for a slot",
+    "steps": [
+      {
+        "label": "Prepare a round",
+        "detail": "A proposer requests promises for round 12 from five acceptors. Three promise to reject lower rounds."
+      },
+      {
+        "label": "Select the value",
+        "detail": "One reply reports an earlier accepted value, blue. It is the highest accepted round in the replies, so the proposer must use blue."
+      },
+      {
+        "label": "Accept the choice",
+        "detail": "Three acceptors accept blue in round 12. Blue is chosen even if the proposer loses its final reply."
+      }
+    ],
+    "tradeoff": "Durable acceptor state is essential. Competing proposers can repeatedly interrupt progress. A stable proposer helps liveness, while the protocol rules preserve safety.",
+    "track": "patterns",
+    "order": 11,
+    "source": "https://martinfowler.com/articles/patterns-of-distributed-systems/paxos.html",
+    "sourceTitle": "Paxos",
+    "sections": [
+      {
+        "title": "Which value can a proposer choose?",
+        "note": "If no acceptor in its prepare quorum reports an accepted value, it may propose its own. Otherwise it must adopt the value from the highest accepted round reported in those replies.",
+        "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/paxos.html"
+      },
+      {
+        "title": "What if a proposer disappears?",
+        "note": "A value becomes chosen when a majority accepts it, even if no learner receives a success notification. A later proposer uses a new prepare quorum to preserve choices that may already have occurred.",
+        "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/paxos.html"
+      }
+    ],
+    "guide": {
+      "heading": "How an earlier choice survives a new proposer",
+      "paragraphs": [
+        "Consider three acceptors choosing one value. Two accept red in round 4. Red is now chosen, even if the proposer crashes before announcing it. A later proposer starts round 7 and must ask a majority what they have promised and accepted. Whichever two reply, at least one overlaps the majority that chose red. The replies carry evidence of earlier rounds.",
+        "After obtaining promises, the proposer adopts the value with the highest accepted round among those replies when such a value exists. It then asks a majority to accept that value in its round. The promise prevents acceptors from going backward to lower rounds. The protocol preserves the choice even when no one knows yet that a majority chose it. Repeatedly competing proposers can still delay progress, which is one reason implementations coordinate proposal leadership."
+      ],
+      "question": "Two of three acceptors accepted red before the proposer lost its connection. May a new proposer start with a clean slate because no client received an answer?",
+      "answer": "No. A choice is made by a majority of acceptances. Delivering the answer to a client is a later event. The new round must follow the promise and value-selection rules to preserve the choice.",
+      "terms": [
+        "Acceptor",
+        "Quorum"
+      ]
+    }
+  },
+  {
+    "slug": "consistent-core",
+    "title": "Consistent Core",
+    "illustration": "cluster",
+    "summary": "Put the cluster’s small, critical decisions in a strongly consistent group.",
+    "idea": "Thousands of storage workers may need the same answer to a small question such as who owns a shard. A few coordination servers can agree on that answer and publish it. The bulky application data stays on the workers.",
+    "scenario": "Move shard 7 to a new owner",
+    "steps": [
+      {
+        "label": "Propose ownership",
+        "detail": "A coordinator requests that shard 7 move from worker A to worker B."
+      },
+      {
+        "label": "Agree on the map",
+        "detail": "The small core commits a new ownership record with a higher revision through its consensus protocol."
+      },
+      {
+        "label": "Apply the revision",
+        "detail": "Workers refresh their routing metadata. A fencing check can reject work issued under the obsolete revision."
+      }
+    ],
+    "tradeoff": "The core handles metadata well because it is small. Sending ordinary reads and writes through it turns a coordination service into a traffic bottleneck.",
+    "track": "patterns",
+    "order": 12,
+    "source": "https://martinfowler.com/articles/patterns-of-distributed-systems/consistent-core.html",
+    "sourceTitle": "Consistent Core",
+    "sections": [
+      {
+        "title": "What belongs in the core?",
+        "note": "Membership changes, partition ownership, and configuration revisions benefit from one agreed answer and usually change less often than application data. Those properties make them good candidates for a small consensus group.",
+        "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/consistent-core.html"
+      },
+      {
+        "title": "Can a worker cache the answer?",
+        "note": "A read-only routing cache can often be refreshed after a stale lookup. An action that changes ownership or writes data needs stronger protection against a worker acting on an obsolete assignment.",
+        "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/consistent-core.html"
+      }
+    ],
+    "guide": {
+      "heading": "What belongs in the small coordination group?",
+      "paragraphs": [
+        "A large storage fleet rarely needs every machine to vote on every stored byte. It does need one dependable answer to questions such as which server owns a particular shard. A small group can agree on a compact ownership record. Workers cache that record and send the actual application data directly to the owner.",
+        "Consider moving shard 7. The group publishes a new owner and a new revision. A client with an old cache may still contact the previous owner. The data path needs a way to detect or reject a stale assignment, then refresh the cache. If the core is temporarily unreachable, reads of some cached information may remain useful, while a fresh ownership change must wait. Decide which operations actually require a current decision."
+      ],
+      "question": "A coordination group is unavailable for ten seconds. Must every download of an immutable file stop during those ten seconds?",
+      "answer": "Only if the download contract depends on fresh coordination. An existing read path with a valid location can keep serving immutable data. Assigning a new exclusive owner typically needs a fresh coordinated decision.",
+      "terms": [
+        "Control plane",
+        "Revision"
+      ]
+    }
+  },
+  {
+    "slug": "lease",
+    "title": "Lease",
+    "illustration": "clock",
+    "summary": "Grant responsibility for a limited time and require the holder to renew it.",
+    "idea": "A permanent lock can remain occupied after a crash. A lease has an expiry and can be reassigned after its validity ends. The resource itself may need a fencing token to protect it against delayed work from an earlier holder.",
+    "scenario": "Assign a background job",
+    "steps": [
+      {
+        "label": "Issue a lease",
+        "detail": "A coordinator grants worker A a lease and token 14 for a job."
+      },
+      {
+        "label": "Handle a pause",
+        "detail": "A stops renewing. Once the lease safely expires, the coordinator grants B token 15."
+      },
+      {
+        "label": "Fence old writes",
+        "detail": "B records token 15 at the storage service. A delayed write carrying token 14 is rejected there."
+      }
+    ],
+    "tradeoff": "A pause can outlast a lease even while a process believes it still owns the job. Timing assumptions and enforcement at the protected resource determine safety.",
+    "track": "patterns",
+    "order": 13,
+    "source": "https://martinfowler.com/articles/patterns-of-distributed-systems/lease.html",
+    "sourceTitle": "Lease",
+    "sections": [
+      {
+        "title": "What does renewal buy?",
+        "note": "Renewal extends authority without the cost of reacquiring it for each operation. A lease holder needs a conservative validity calculation and a plan for work already in flight when renewal fails.",
+        "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/lease.html"
+      },
+      {
+        "title": "Why use a fencing token?",
+        "note": "A worker can pause before sending a write and resume after a new worker has taken over. Checking an increasing token at the destination protects against delayed actions once the new token is registered.",
+        "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/lease.html"
+      }
+    ],
+    "guide": {
+      "heading": "What happens to work already in flight?",
+      "paragraphs": [
+        "A lease makes ownership expire unless it is renewed. Picture a worker that obtains a lease and then pauses during a long disk write. While it is paused, its lease expires and another worker takes over. When the first worker resumes, its old network request can still arrive at the database. Expiration by itself cannot recall that request.",
+        "A fencing token is a sequence number that accompanies each grant. If the database has already seen token 52, it rejects an operation bearing token 51. This protection depends on the resource checking the token wherever a side effect can occur. Renewal also needs a conservative view of when a lease is usable. Pauses and uncertainty about elapsed time affect how much of the lease a client can safely spend."
+      ],
+      "question": "Worker A has token 51. Worker B has taken over and the storage service has recorded token 52. Should it accept A’s delayed write?",
+      "answer": "No. Even if A prepared the write while it believed the lease was valid, the storage service now knows a later grant exists. Checking there prevents A from overwriting B’s work.",
+      "terms": [
+        "Lease",
+        "Fencing token"
+      ]
+    }
+  },
+  {
+    "slug": "emergent-leader",
+    "title": "Emergent Leader",
+    "illustration": "cluster",
+    "summary": "Let a shared membership order identify the node that coordinates the group.",
+    "idea": "Some peer groups already agree on their members and the order in which they joined. They can choose the oldest surviving member as coordinator. Every peer derives the role from the same membership view.",
+    "scenario": "Choose a coordinator after a departure",
+    "steps": [
+      {
+        "label": "Order the peers",
+        "detail": "The agreed membership view lists Cedar, Elm, then Ash in join order. Cedar handles coordination."
+      },
+      {
+        "label": "Install a new view",
+        "detail": "Cedar leaves. The membership system publishes a view containing Elm and Ash."
+      },
+      {
+        "label": "Derive the role",
+        "detail": "Both remaining peers identify Elm as the oldest member and route coordination work there."
+      }
+    ],
+    "tradeoff": "A partition can produce different membership views. Exclusive external actions still need fencing or a membership authority with suitable guarantees.",
+    "track": "patterns",
+    "order": 14,
+    "source": "https://martinfowler.com/articles/patterns-of-distributed-systems/emergent-leader.html",
+    "sourceTitle": "Emergent Leader",
+    "sections": [
+      {
+        "title": "How is age established?",
+        "note": "Use an order attached to the cluster’s membership history. Independent wall-clock start times can disagree because of restarts and clock skew. Every member must apply the same ordering rule to the same view.",
+        "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/emergent-leader.html"
+      },
+      {
+        "title": "What if two groups disagree?",
+        "note": "During a partition, two views may each identify a different oldest peer. Limit the coordinator’s powers or add an authority that fences exclusive actions until membership is reconciled.",
+        "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/emergent-leader.html"
+      }
+    ],
+    "guide": {
+      "heading": "How can peers choose the same person without another vote?",
+      "paragraphs": [
+        "Imagine an ordered roster at a meeting. Everyone agrees that the longest-serving present member chairs it. Once the roster is agreed, choosing the chair is a local calculation. A service can do the same with an ordered membership list, using a stable join sequence and a deterministic tie rule so that healthy peers obtain the same answer.",
+        "The difficult part moves into maintaining that roster. If two machines remove different members based only on what each can currently hear, they can calculate different chairs with perfect consistency from their own perspectives. Carry the membership revision with decisions where appropriate. Operations that must be exclusive need protection during a view change, particularly when an old leader can resume after a pause."
+      ],
+      "question": "Two nodes run the same election function but receive different membership views. Does a deterministic function guarantee one leader across them?",
+      "answer": "No. Equal inputs produce equal outputs. Different rosters may nominate different leaders, so the membership protocol and the handling of view transitions remain central to safety.",
+      "terms": [
+        "Membership view",
+        "Failover"
+      ]
+    }
+  },
+  {
+    "slug": "gossip-dissemination",
+    "title": "Gossip Dissemination",
+    "illustration": "cluster",
+    "summary": "Spread a small update through repeated exchanges between randomly chosen peers.",
+    "idea": "A membership update can travel like a piece of news. Each informed node periodically contacts a few peers and exchanges what it knows. As more nodes learn the update, more nodes can forward it.",
+    "scenario": "Spread a new service address",
+    "steps": [
+      {
+        "label": "Seed the update",
+        "detail": "One node learns the address and records a version so later exchanges can distinguish newer information."
+      },
+      {
+        "label": "Exchange with peers",
+        "detail": "It sends the change to two peers. In the next round, all three can contact additional peers."
+      },
+      {
+        "label": "Converge over time",
+        "detail": "Repeated exchanges reach stragglers and repair missed messages when connectivity returns."
+      }
+    ],
+    "tradeoff": "Delivery time is probabilistic. Duplicate messages are normal. Decisions that require immediate agreement need a stronger mechanism.",
+    "track": "patterns",
+    "order": 15,
+    "source": "https://martinfowler.com/articles/patterns-of-distributed-systems/gossip-dissemination.html",
+    "sourceTitle": "Gossip Dissemination",
+    "sections": [
+      {
+        "title": "How does a round spread news?",
+        "note": "An informed peer selects a few destinations and sends or exchanges a compact summary. A recipient forwards newly learned information in later rounds. Overlap causes redundant contacts as the cluster becomes informed.",
+        "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/gossip-dissemination.html"
+      },
+      {
+        "title": "How do peers handle repetition?",
+        "note": "Attach an identity or version to updates and choose a merge rule that tolerates duplicates. A later reconciliation pass can repair missed updates when a partition reconnects.",
+        "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/gossip-dissemination.html"
+      }
+    ],
+    "guide": {
+      "heading": "How does a rumor become a routing update?",
+      "paragraphs": [
+        "A central broadcaster must contact every listener itself. In gossip, an informed machine periodically chooses a few peers and exchanges information. Those peers can inform others on the next round. Early rounds can spread a small update quickly because the number of potential messengers grows. Later, many exchanges revisit peers that already know it.",
+        "Include a version or other merge rule so that an old rumor cannot replace new information just because it arrived later. Periodic exchanges can also compare summaries and repair missed updates. During a network split, separate regions can have different views for a long time. That is fine for announcing a service address when clients can retry. An operation that must grant exclusive ownership needs a stronger decision rule."
+      ],
+      "question": "One peer still advertises configuration revision 6 after its neighbor learned revision 8. What should happen when they exchange these versions for the same configuration?",
+      "answer": "Under a monotonic revision rule the neighbor keeps 8 and can send it back to the peer. Treating whichever message arrived most recently as newest would let the old state spread again.",
+      "terms": [
+        "Convergence",
+        "Revision"
+      ]
+    }
+  },
+  {
+    "slug": "fixed-partitions",
+    "title": "Fixed Partitions",
+    "illustration": "partition",
+    "summary": "Assign keys to a stable set of buckets, then move buckets between machines.",
+    "idea": "Separating two decisions makes growth cheaper. First a hash maps a key to one of a fixed number of logical partitions. A separate table says which machine owns each partition. Adding capacity only changes the second decision.",
+    "scenario": "Add a fourth storage server",
+    "steps": [
+      {
+        "label": "Choose a bucket",
+        "detail": "The hash of account 58 lands in logical bucket 12 out of 64. That mapping stays constant."
+      },
+      {
+        "label": "Move the bucket",
+        "detail": "Copy bucket 12 to the new server and bring it up to date with intervening writes."
+      },
+      {
+        "label": "Switch ownership",
+        "detail": "Publish the new routing revision. Requests for account 58 now go to the new owner of bucket 12."
+      }
+    ],
+    "tradeoff": "Too few buckets make balancing coarse. Too many increase metadata and transfer overhead. Moving a bucket still needs a safe ownership handoff.",
+    "track": "patterns",
+    "order": 16,
+    "source": "https://martinfowler.com/articles/patterns-of-distributed-systems/fixed-partitions.html",
+    "sourceTitle": "Fixed Partitions",
+    "sections": [
+      {
+        "title": "Why keep two mappings?",
+        "note": "Hashing directly modulo the current server count can change a large fraction of keys when a server joins. A stable logical bucket count isolates most keys from a change in physical ownership.",
+        "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/fixed-partitions.html"
+      },
+      {
+        "title": "How does a move finish?",
+        "note": "Transfer the existing bucket data, reconcile writes made during transfer, and make ownership switch at an identifiable revision. Decide what a stale router receives when it contacts the old owner.",
+        "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/fixed-partitions.html"
+      }
+    ],
+    "guide": {
+      "heading": "Why introduce an extra map between keys and machines?",
+      "paragraphs": [
+        "Suppose you have 64 labeled drawers but only four cabinets. A key always goes into the same drawer, and a directory tells you which cabinet contains that drawer today. Adding a fifth cabinet means moving selected drawers. Every key in a moved drawer changes machine together, while the key-to-drawer calculation stays stable.",
+        "Moving a drawer still takes work. A common migration copies a snapshot, catches up writes made during the copy, and hands ownership over at an agreed revision. Clients with stale routing information need a redirect or retry path. The original drawer count sets a granularity for balancing. A single unusually busy key inside one drawer can still overwhelm its owner even if all other drawers are evenly distributed."
+      ],
+      "question": "A new machine joins a system with 64 fixed partitions. Does every client need a new hash function?",
+      "answer": "No. The hash-to-partition mapping stays the same. Clients need an updated partition-to-owner map for the partitions that moved.",
+      "terms": [
+        "Partition",
+        "Hotspot"
+      ]
+    }
+  },
+  {
+    "slug": "key-range-partitions",
+    "title": "Key-Range Partitions",
+    "illustration": "partition",
+    "summary": "Keep neighboring keys together so a range query can visit just the relevant partitions.",
+    "idea": "Sorting keys gives the system natural split points. Each partition owns an interval, and the routing table maps intervals to machines. Looking up consecutive keys can usually reuse the same few owners.",
+    "scenario": "Scan a section of a dictionary",
+    "steps": [
+      {
+        "label": "Define intervals",
+        "detail": "One shard stores A through F, another G through P, and a third Q through Z."
+      },
+      {
+        "label": "Route a scan",
+        "detail": "The request asks for words from L through R. The router contacts the second and third shards."
+      },
+      {
+        "label": "Merge results",
+        "detail": "Both owners return sorted slices. The caller joins them at the boundary to produce the requested order."
+      }
+    ],
+    "tradeoff": "A popular interval or an ever-increasing key can concentrate writes. Splitting and moving ranges require fresh routing metadata.",
+    "track": "patterns",
+    "order": 17,
+    "source": "https://martinfowler.com/articles/patterns-of-distributed-systems/key-range-partitions.html",
+    "sourceTitle": "Key-Range Partitions",
+    "sections": [
+      {
+        "title": "Why do scans become cheaper?",
+        "note": "A sorted interval intersects a known set of ranges. A router can skip unrelated owners, and each participating shard can return an ordered result suitable for merging.",
+        "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/key-range-partitions.html"
+      },
+      {
+        "title": "Where do hot ranges appear?",
+        "note": "Date-ordered keys can direct all new inserts to the newest partition. Splitting that partition creates capacity only when traffic actually spreads across the new ranges.",
+        "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/key-range-partitions.html"
+      }
+    ],
+    "guide": {
+      "heading": "Where should a range split?",
+      "paragraphs": [
+        "An alphabetical dictionary puts neighboring entries together. A lookup for words from maple through marsh can visit one stretch of storage, which makes range scans efficient. The routing table stores boundaries, often with one end included and the other excluded. That convention gives a boundary key exactly one owner.",
+        "Equal ranges of key space can have very unequal traffic. If keys are increasing timestamps, new writes all land at the newest edge until the design spreads them elsewhere. Splitting a large range can reduce its size, but the new rightmost range may immediately inherit the write hotspot. Choose boundaries using observed size and request patterns, and consider how a proposed key layout affects the scans readers need."
+      ],
+      "question": "A routing table contains the half-open intervals [A, M) and [M, Z). Which interval owns a key equal to M?",
+      "answer": "The second interval includes its lower bound M. Both routers and storage owners must agree on that convention during normal operation and while the split is moving.",
+      "terms": [
+        "Hotspot",
+        "Partition"
+      ]
+    }
+  },
+  {
+    "slug": "versioned-value",
+    "title": "Versioned Value",
+    "illustration": "layers",
+    "summary": "Keep older revisions so a reader can ask what a value was at a chosen point.",
+    "idea": "Overwriting a price destroys the evidence needed by yesterday’s invoice. Keeping a value with each version lets a reader select the newest revision visible to its snapshot. The version scheme defines what “visible” means.",
+    "scenario": "Read a price at checkout time",
+    "steps": [
+      {
+        "label": "Write revision 4",
+        "detail": "An item costs 20 when checkout opens at revision 4."
+      },
+      {
+        "label": "Keep revision 5",
+        "detail": "A catalog edit changes the price to 22 and stores it as a separate revision."
+      },
+      {
+        "label": "Read the snapshot",
+        "detail": "The checkout reads the latest revision allowed by its snapshot and still obtains 20."
+      }
+    ],
+    "tradeoff": "History consumes storage. Garbage collection must respect active snapshots and the promised history window.",
+    "track": "patterns",
+    "order": 18,
+    "source": "https://martinfowler.com/articles/patterns-of-distributed-systems/versioned-value.html",
+    "sourceTitle": "Versioned Value",
+    "sections": [
+      {
+        "title": "How does a snapshot choose a value?",
+        "note": "Look up the greatest visible version for each key according to the snapshot rules. A transaction spanning keys needs a coherent snapshot definition across all those reads.",
+        "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/versioned-value.html"
+      },
+      {
+        "title": "When can a version disappear?",
+        "note": "Keep revisions that are still visible to active readers or promised by a historical-query window. Reclaiming them too early changes the meaning of a previously valid snapshot.",
+        "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/versioned-value.html"
+      }
+    ],
+    "guide": {
+      "heading": "Which price did this reader actually see?",
+      "paragraphs": [
+        "Imagine a checkout session starts when a mug costs 12 credits. An editor changes the price to 15 before the session finishes. A snapshot reader needs to repeat its earlier view. It records a snapshot boundary and, for each key, selects the latest committed version visible at that boundary. Several logical prices can therefore share the same key on disk.",
+        "Once a version falls outside every supported snapshot and recovery window, storage can eventually reclaim it. A long-running reader may pin older versions and consume significant space. Deletion needs a versioned representation too. A reader whose snapshot falls before a deletion may still need the old value, while a later reader needs evidence that the key disappeared."
+      ],
+      "question": "A price was 12 at revision 10 and 15 at revision 18. A snapshot at revision 14 reads the item twice. What price should it return?",
+      "answer": "Both reads return 12 under this snapshot contract. The later committed revision remains available to newer snapshots while the old reader keeps its consistent view.",
+      "terms": [
+        "Revision",
+        "Snapshot"
+      ]
+    }
+  },
+  {
+    "slug": "lamport-clock",
+    "title": "Lamport Clock",
+    "illustration": "clock",
+    "summary": "Pass a counter with each message to preserve the order of cause and effect.",
+    "idea": "If sending a message causes a later event, their timestamps should respect that dependency. A node increments its counter for local events. On receive, it advances beyond both its current counter and the one in the message.",
+    "scenario": "Follow one message across machines",
+    "steps": [
+      {
+        "label": "Stamp the send",
+        "detail": "Server A advances its counter to 6 and sends a message stamped 6."
+      },
+      {
+        "label": "Merge the clocks",
+        "detail": "Server B has counter 3. It takes the larger value, 6, and adds one for its receive event."
+      },
+      {
+        "label": "Continue locally",
+        "detail": "B’s next event gets 8. The chain from A’s send to B’s next event has increasing timestamps."
+      }
+    ],
+    "tradeoff": "A smaller timestamp does not prove causality. Unrelated nodes can produce ordered or equal numbers. A node identifier can provide a deterministic tie-break when needed.",
+    "track": "patterns",
+    "order": 19,
+    "source": "https://martinfowler.com/articles/patterns-of-distributed-systems/lamport-clock.html",
+    "sourceTitle": "Lamport Clock",
+    "sections": [
+      {
+        "title": "What does causality guarantee?",
+        "note": "Local execution order and message delivery define a happens-before relationship. If event A causally precedes B, the timestamp of A must be smaller than the timestamp of B.",
+        "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/lamport-clock.html"
+      },
+      {
+        "title": "What if two counters match?",
+        "note": "Two independent writers can assign the same number. Ordering by counter and then node ID creates a deterministic total order, while a version vector can preserve evidence of concurrency.",
+        "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/lamport-clock.html"
+      }
+    ],
+    "guide": {
+      "heading": "Which direction does the implication run?",
+      "paragraphs": [
+        "Suppose Alice sends a message at counter 5. Bob receives it while his own counter says 2. He advances to one beyond the larger value, giving the receive event time 6. Subsequent local actions get larger counters. By following the chain of sends, receives, and local actions, every causal predecessor has a smaller Lamport timestamp.",
+        "Now imagine an isolated machine reaches 500 by handling hundreds of unrelated local events. Its larger number tells you nothing about whether it saw Alice’s message. A pair made from a counter and a node identifier can break ties to produce a repeatable total ordering. That ordering is convenient for sorting. It still cannot tell you which unrelated events happened at the same physical instant."
+      ],
+      "question": "A dashboard shows an event at Lamport time 8 and another at 12. Is that enough information to say the first caused the second?",
+      "answer": "No. Causation would require the timestamps to increase, but increasing timestamps alone do not establish a causal path. Independent processes can produce exactly those numbers.",
+      "terms": [
+        "Causality",
+        "Logical clock"
+      ]
+    }
+  },
+  {
+    "slug": "hybrid-clock",
+    "title": "Hybrid Clock",
+    "illustration": "clock",
+    "summary": "Combine a physical time reading with a counter that preserves causal order.",
+    "idea": "A physical clock makes timestamps recognizable, but two linked events can share a clock tick or arrive from a faster machine. A hybrid logical clock carries a physical component plus a logical counter. Messages propagate the timestamp a node has already seen.",
+    "scenario": "Order two events in one clock tick",
+    "steps": [
+      {
+        "label": "Stamp a local event",
+        "detail": "A writer records a physical component of 700 and counter 0."
+      },
+      {
+        "label": "Receive the message",
+        "detail": "A second node’s wall clock reads 699. It carries forward the larger observed physical component, 700."
+      },
+      {
+        "label": "Break the tie",
+        "detail": "The receiving event gets a higher logical counter, giving it timestamp (700, 1) after (700, 0)."
+      }
+    ],
+    "tradeoff": "The physical component only approximates wall time. Ordered timestamps by themselves cannot tell whether two independent events actually influenced each other.",
+    "track": "patterns",
+    "order": 20,
+    "source": "https://martinfowler.com/articles/patterns-of-distributed-systems/hybrid-clock.html",
+    "sourceTitle": "Hybrid Clock",
+    "sections": [
+      {
+        "title": "What if wall time goes backward?",
+        "note": "Carry the previous physical component forward until the real clock catches up. Logical increments distinguish intervening events and prevent a timestamp from moving backward on that node.",
+        "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/hybrid-clock.html"
+      },
+      {
+        "title": "How is a received timestamp merged?",
+        "note": "Choose the largest relevant physical component from local state, the received timestamp, and the clock reading. When the winner is shared, advance beyond the largest logical counter associated with that component.",
+        "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/hybrid-clock.html"
+      }
+    ],
+    "guide": {
+      "heading": "Why put a counter beside a physical time?",
+      "paragraphs": [
+        "A physical timestamp helps a human find events around noon. At millisecond resolution a service might process several related events during the same tick. It might also receive a timestamp ahead of its own wall clock. A hybrid logical clock keeps the greatest relevant physical component observed so far and uses a logical counter to advance when that physical component cannot advance.",
+        "A receive operation combines the incoming stamp, the local stamp, and the current physical reading using the clock’s update rules. If local time jumps backward, the process can keep the remembered physical component and advance the counter. Such stamps can order causal chains, yet comparing two stamps cannot by itself demonstrate that two events are causally related. Wall-clock accuracy and clock uncertainty remain separate operational concerns."
+      ],
+      "question": "A machine observes two consecutive local events during one physical tick. Can it give them different hybrid timestamps?",
+      "answer": "Yes. It can retain the physical component and increase the logical component. When a sufficiently later physical tick takes over, the counter can start a new sequence.",
+      "terms": [
+        "Logical clock",
+        "Clock uncertainty"
+      ]
+    }
+  },
+  {
+    "slug": "clock-bound-wait",
+    "title": "Clock-Bound Wait",
+    "illustration": "clock",
+    "summary": "Wait out a known clock error before promising that a write is visible everywhere in time order.",
+    "idea": "Two clocks can both be healthy and disagree by a millisecond. A timestamp service with a trustworthy error bound reports an interval of possible times. A writer can pick the latest possible time and delay its reply until that timestamp is definitely in the past.",
+    "scenario": "Order two successive bookings",
+    "steps": [
+      {
+        "label": "Read the interval",
+        "detail": "A machine knows the current time lies between 100 and 104 milliseconds. Its transaction chooses 104 as the commit timestamp."
+      },
+      {
+        "label": "Wait for certainty",
+        "detail": "Replication proceeds. The machine checks the clock again until the earliest possible current time exceeds 104."
+      },
+      {
+        "label": "Release the reply",
+        "detail": "A second transaction that starts after this reply can now receive a later timestamp, even on another machine."
+      }
+    ],
+    "tradeoff": "The guarantee depends on the bound staying valid. A wider interval adds latency. An ordinary system clock with unknown error cannot provide this guarantee.",
+    "track": "patterns",
+    "order": 21,
+    "source": "https://martinfowler.com/articles/patterns-of-distributed-systems/clock-bound-wait.html",
+    "sourceTitle": "Clock-Bound Wait",
+    "sections": [
+      {
+        "title": "Why wait after choosing a timestamp?",
+        "note": "A fast clock can assign a time that a slower machine still considers to be in the future. Waiting until the whole uncertainty interval has passed creates a boundary a subsequent real-time operation can respect.",
+        "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/clock-bound-wait.html"
+      },
+      {
+        "title": "What happens when uncertainty grows?",
+        "note": "A large error bound translates into a longer safe wait. Monitor the timestamp service’s uncertainty and define how the system behaves when it can no longer trust the bound.",
+        "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/clock-bound-wait.html"
+      }
+    ],
+    "guide": {
+      "heading": "How does waiting create a real-time ordering guarantee?",
+      "paragraphs": [
+        "Imagine a clock service can truthfully say that the current time lies between 100 and 106 milliseconds. A committing writer picks timestamp 106, the latest possibility. If it immediately returned a receipt, another client could begin work while real time was still 103. The first timestamp might then appear to belong to the future.",
+        "The writer waits until the service reports that its earliest possible current time is strictly later than 106. At that moment the chosen timestamp must have passed. Combined with the transaction protocol’s other ordering rules, this wait lets nonoverlapping transactions respect real-time order. A wider error interval can require a longer wait. A clock that understates its error undermines the reasoning regardless of how precise its display looks."
+      ],
+      "question": "A writer chose timestamp 106. The new uncertainty interval is [105, 110]. Has it waited long enough under a strictly-after rule?",
+      "answer": "No. True time could still be 105. An interval whose lower bound exceeds 106 supplies the required evidence.",
+      "terms": [
+        "Clock uncertainty",
+        "Commit"
+      ]
+    }
+  },
+  {
+    "slug": "version-vector",
+    "title": "Version Vector",
+    "illustration": "partition",
+    "summary": "Compare one counter per writer to detect updates made independently.",
+    "idea": "A single revision number hides branches. A vector records how many updates from each writer a version includes. One vector dominates another if it is at least as large in every component and larger in at least one.",
+    "scenario": "Find two conflicting edits",
+    "steps": [
+      {
+        "label": "Share a starting point",
+        "detail": "Two replicas start with the same two-writer vector (2, 1)."
+      },
+      {
+        "label": "Edit offline",
+        "detail": "Replica A edits to (3, 1). Independently, replica B edits to (2, 2)."
+      },
+      {
+        "label": "Compare components",
+        "detail": "Each vector is ahead in one position and behind in the other. The edits are concurrent and need a merge policy."
+      }
+    ],
+    "tradeoff": "A vector detects a conflict but cannot decide which text, price, or cart contents a user intended. Membership changes and many writers complicate metadata retention.",
+    "track": "patterns",
+    "order": 22,
+    "source": "https://martinfowler.com/articles/patterns-of-distributed-systems/version-vector.html",
+    "sourceTitle": "Version Vector",
+    "sections": [
+      {
+        "title": "How is dominance tested?",
+        "note": "For each writer, compare the two counters. If A is at least as high everywhere and strictly higher somewhere, it includes B’s recorded history. Equality means the recorded versions coincide.",
+        "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/version-vector.html"
+      },
+      {
+        "title": "How is a resolved edit recorded?",
+        "note": "Merge the componentwise maxima and record the resolving writer’s new event. The resulting vector remembers both branches while an application-level merge determines the actual value.",
+        "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/version-vector.html"
+      }
+    ],
+    "guide": {
+      "heading": "Reading two histories side by side",
+      "paragraphs": [
+        "Give each writer a coordinate. A version labeled (A:2, B:1) includes two updates from A and one from B under the versioning protocol. A later version labeled (A:3, B:1) covers that history and adds work at A. Comparing the pairs component by component gives you information that a single maximum counter would discard.",
+        "Compare (A:3, B:1) with (A:2, B:2). The first is ahead at A and the second is ahead at B. Neither history contains the other. These versions are concurrent in the causal sense even if one edit happened much later on a wall clock. A merge can preserve both sets of observations by taking component-wise maxima. The application still has to choose what merging the actual values means, such as combining independent additions to a shopping list."
+      ],
+      "question": "Do the versions (A:4, B:2) and (A:4, B:1) require conflict resolution just because their vectors differ?",
+      "answer": "No. The first covers every coordinate of the second and is ahead at B. Under the version-vector rules the second is an ancestor. Incomparable vectors are what signal independent histories.",
+      "terms": [
+        "Concurrent versions",
+        "Causality"
+      ]
+    }
+  },
+  {
+    "slug": "single-socket-channel",
+    "title": "Single-Socket Channel",
+    "illustration": "flow",
+    "summary": "Reuse one ordered byte stream for messages between two peers.",
+    "idea": "A long-lived TCP connection delivers bytes in send order and amortizes connection setup. The application still needs message boundaries and a way to handle reconnects. A socket carries bytes, while the application decides what a completed operation means.",
+    "scenario": "Send two updates over one connection",
+    "steps": [
+      {
+        "label": "Open the channel",
+        "detail": "Two peers establish a connection and agree on a frame format."
+      },
+      {
+        "label": "Write frames",
+        "detail": "The sender writes a length followed by each payload. The receiver can reconstruct frames even when reads split a message."
+      },
+      {
+        "label": "Handle interruption",
+        "detail": "After a disconnect, the peers use application-level sequence information to resume or retry safely."
+      }
+    ],
+    "tradeoff": "TCP order applies within one connection. A broken connection leaves uncertainty about which operations the remote application has actually committed.",
+    "track": "patterns",
+    "order": 23,
+    "source": "https://martinfowler.com/articles/patterns-of-distributed-systems/single-socket-channel.html",
+    "sourceTitle": "Single-Socket Channel",
+    "sections": [
+      {
+        "title": "Where are the message boundaries?",
+        "note": "One TCP read can return half of a message or several messages together. Length-prefixed or otherwise clearly framed messages let the receiver parse the ordered stream correctly.",
+        "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/single-socket-channel.html"
+      },
+      {
+        "title": "What does a reconnect preserve?",
+        "note": "A replacement connection starts a new ordered stream. Application sequence numbers and request identities are needed to establish which earlier operations can be resumed safely.",
+        "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/single-socket-channel.html"
+      }
+    ],
+    "guide": {
+      "heading": "How do two messages share one stream?",
+      "paragraphs": [
+        "A sender writes a small request and then a larger request into the same TCP connection. The receiver might get half of the first request in one read, or the end of the first and start of the second together. TCP preserves the order of bytes within that connection. The application needs framing, such as a length field, to decide where each complete request ends.",
+        "A reconnect begins a fresh byte stream. Suppose the server finished applying a command just before the connection broke and its response disappeared. The new connection cannot tell the client whether that command ran. An operation identifier and a retry policy can settle that ambiguity at the application layer. Keeping a connection open saves setup overhead while also making flow control important when either side slows down."
+      ],
+      "question": "A sender makes two consecutive write calls on one TCP connection. Can the receiver rely on exactly two corresponding read calls?",
+      "answer": "No. It reconstructs complete messages from the byte stream using its framing rules. Splitting or combining reads does not change the byte order delivered within that connection.",
+      "terms": [
+        "Framing",
+        "Timeout"
+      ]
+    }
+  },
+  {
+    "slug": "request-batch",
+    "title": "Request Batch",
+    "illustration": "flow",
+    "summary": "Pack several small requests together to share the cost of one trip.",
+    "idea": "A network call or durable flush often has a fixed overhead. A batch pays that overhead once for several items. A size threshold and a short time limit control how long the first item waits.",
+    "scenario": "Flush a group of messages",
+    "steps": [
+      {
+        "label": "Collect arrivals",
+        "detail": "Four records arrive close together. The sender places them in an outgoing buffer."
+      },
+      {
+        "label": "Send once",
+        "detail": "A timer expires and one frame carries the four labeled records to the peer."
+      },
+      {
+        "label": "Match the outcomes",
+        "detail": "The peer processes the records and reports their individual results under the batch protocol."
+      }
+    ],
+    "tradeoff": "Waiting for a fuller batch improves throughput under load but adds delay at low traffic. Retrying a partial failure needs per-item identity or atomic batch semantics.",
+    "track": "patterns",
+    "order": 24,
+    "source": "https://martinfowler.com/articles/patterns-of-distributed-systems/request-batch.html",
+    "sourceTitle": "Request Batch",
+    "sections": [
+      {
+        "title": "What sets the flush point?",
+        "note": "A byte or item limit bounds batch size, while a timer bounds the delay of a lonely request. Under load batches fill quickly. At low traffic the timer usually controls latency.",
+        "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/request-batch.html"
+      },
+      {
+        "title": "How are partial outcomes represented?",
+        "note": "Include item identities and define whether a batch is atomic. If an individual item can succeed, a retry of the whole envelope needs enough information to avoid duplicating its effect.",
+        "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/request-batch.html"
+      }
+    ],
+    "guide": {
+      "heading": "Who pays for the time spent filling a batch?",
+      "paragraphs": [
+        "Imagine a disk flush that costs about four milliseconds before any useful work is counted. Sending eight records in one flush can share that cost across eight operations. The first record, however, may wait while the other seven arrive. At high traffic a batch fills quickly. At low traffic the same size-only policy could leave one customer waiting indefinitely.",
+        "A practical batcher uses more than one release condition. It can flush when it reaches a byte limit or when the oldest request reaches a short deadline. Bytes matter when item sizes vary. Results also need a clear meaning for each member. If a backend applies only some records before an error, retrying the entire group can repeat the successful ones unless the operation or protocol handles that possibility."
+      ],
+      "question": "A batch flushes at eight requests or after five milliseconds from the first arrival. One request arrives and no others follow. What causes the flush?",
+      "answer": "The age limit does. It bounds the delay introduced by the batcher under low traffic, in addition to whatever time the downstream operation itself takes.",
+      "terms": [
+        "Throughput",
+        "Deadline"
+      ]
+    }
+  },
+  {
+    "slug": "request-pipeline",
+    "title": "Request Pipeline",
+    "illustration": "flow",
+    "summary": "Keep several requests in flight while earlier replies are traveling back.",
+    "idea": "Waiting for each reply before sending the next leaves a long network link mostly idle. A bounded pipeline sends more work while the server handles earlier requests, then matches replies to their owners.",
+    "scenario": "Fill a link with three requests",
+    "steps": [
+      {
+        "label": "Send request A",
+        "detail": "The first request begins its trip across a connection with a long round-trip time."
+      },
+      {
+        "label": "Send B and C",
+        "detail": "The client sends two more before A’s response arrives. All three occupy the pipeline."
+      },
+      {
+        "label": "Drain replies",
+        "detail": "The connection’s ordering contract or request identifiers let the client deliver each result correctly."
+      }
+    ],
+    "tradeoff": "Unbounded in-flight work consumes memory and amplifies overload. Ordered replies can also leave quick requests waiting behind a slow one.",
+    "track": "patterns",
+    "order": 25,
+    "source": "https://martinfowler.com/articles/patterns-of-distributed-systems/request-pipeline.html",
+    "sourceTitle": "Request Pipeline",
+    "sections": [
+      {
+        "title": "What determines the useful depth?",
+        "note": "Depth should be large enough to cover the network round trip at the desired throughput, within server and memory limits. Increasing it past saturation mainly adds queuing time.",
+        "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/request-pipeline.html"
+      },
+      {
+        "title": "How are replies matched?",
+        "note": "A protocol can rely on strictly ordered replies or carry an explicit correlation ID. After a disconnect, distinguish a missing response from a request that was never processed.",
+        "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/request-pipeline.html"
+      }
+    ],
+    "guide": {
+      "heading": "How many unanswered requests fit on a link?",
+      "paragraphs": [
+        "Imagine a network round trip of 40 milliseconds and very small requests. Sending one, waiting for its response, and then sending the next limits that client to about 25 completions a second even if the server is mostly idle. Allowing four outstanding requests can use more of the idle interval. In an idealized case with no other bottleneck, that ceiling moves toward 100 a second.",
+        "The outstanding count is borrowed capacity. Each entry consumes memory for a pending request, a timer, and often some response data. A bounded window applies backpressure when the peer slows down. Some protocols require responses in order, so one slow response holds later ones back. Others identify replies individually and can complete work out of order while preserving the application’s required ordering."
+      ],
+      "question": "A client allows four outstanding requests and all four are waiting for responses. What should happen to the fifth request?",
+      "answer": "The client waits for capacity or applies its admission policy. Sending it unconditionally would defeat the window and allow a slow peer to accumulate unbounded outstanding work.",
+      "terms": [
+        "Backpressure",
+        "Throughput"
+      ]
+    }
+  },
+  {
+    "slug": "request-waiting-list",
+    "title": "Request Waiting List",
+    "illustration": "flow",
+    "summary": "Keep a pending request registered until the evidence for its reply arrives.",
+    "idea": "The thread receiving a write can hand it off before replication finishes. A waiting list associates the pending response with an identifier and completion rule. As acknowledgments arrive, the server resolves the matching entry.",
+    "scenario": "Wait for a replication result",
+    "steps": [
+      {
+        "label": "Register the request",
+        "detail": "A server stores an entry for operation 27 together with its deadline and required acknowledgments."
+      },
+      {
+        "label": "Match incoming replies",
+        "detail": "Replicas report operation 27. The server tracks distinct acknowledgments and checks its completion rule."
+      },
+      {
+        "label": "Complete once",
+        "detail": "Once the rule holds, return the result and remove the pending entry. Late replies find no live waiter."
+      }
+    ],
+    "tradeoff": "Each entry needs timeout and cleanup behavior. A client timeout ends the wait but may leave the underlying operation committed.",
+    "track": "patterns",
+    "order": 26,
+    "source": "https://martinfowler.com/articles/patterns-of-distributed-systems/request-waiting-list.html",
+    "sourceTitle": "Request Waiting List",
+    "sections": [
+      {
+        "title": "What belongs in a waiting entry?",
+        "note": "Record the operation identity, response target, deadline, and completion condition. Count distinct acknowledgments so duplicate network messages cannot accidentally satisfy the condition.",
+        "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/request-waiting-list.html"
+      },
+      {
+        "title": "What happens after timeout?",
+        "note": "Release the waiter’s memory and notify the caller according to the API contract. The underlying write may still commit, so reconciliation or an idempotency key may be needed on retry.",
+        "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/request-waiting-list.html"
+      }
+    ],
+    "guide": {
+      "heading": "Who gets the answer when the work completes later?",
+      "paragraphs": [
+        "Suppose a client asks the service to write entry 72. The handler submits replication work and registers a pending response under an operation identifier. Other work can proceed while replicas store the entry. When the right completion event arrives, a lookup finds the waiting caller and resolves its result. Registration and completion need coordination so an unusually fast acknowledgment cannot pass an unregistered waiter.",
+        "A timeout releases the local waiter, but the underlying write may still commit. A late acknowledgment must be harmless, particularly if a new request has already arrived. Stable identifiers keep it from being delivered to another caller. Bounded waiting lists and cancellation prevent a slow downstream service from tying up memory across the entire frontend."
+      ],
+      "question": "A caller times out a moment before its write commits. Does removing its waiting-list entry reverse the write?",
+      "answer": "No. The waiting list tracks who is waiting for an outcome. Cancellation or compensation of the business operation needs separate semantics, and a retry may need the same operation identifier.",
+      "terms": [
+        "Correlation ID",
+        "Timeout"
+      ]
+    }
+  },
+  {
+    "slug": "singular-update-queue",
+    "title": "Singular Update Queue",
+    "illustration": "flow",
+    "summary": "Let one consumer apply mutations while many callers submit work concurrently.",
+    "idea": "Several threads mutating one state machine must agree on order. A queue gives them a shared entry point. A single consumer applies one mutation at a time and returns results asynchronously.",
+    "scenario": "Update an inventory count",
+    "steps": [
+      {
+        "label": "Enqueue changes",
+        "detail": "Two requests arrive for an item with one unit left. Both enter the same queue."
+      },
+      {
+        "label": "Apply the first",
+        "detail": "The consumer reserves the unit for the first request and updates the count to zero."
+      },
+      {
+        "label": "Evaluate the second",
+        "detail": "The consumer sees the new count and returns an out-of-stock result for the next request."
+      }
+    ],
+    "tradeoff": "A slow operation blocks everything behind it. Bound the queue and keep expensive independent work outside the serialized state change.",
+    "track": "patterns",
+    "order": 27,
+    "source": "https://martinfowler.com/articles/patterns-of-distributed-systems/singular-update-queue.html",
+    "sourceTitle": "Singular Update Queue",
+    "sections": [
+      {
+        "title": "Where is the ordering boundary?",
+        "note": "Enqueueing two operations establishes an order for one state owner. If the same state can also be mutated through another path, the queue alone cannot preserve the invariant.",
+        "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/singular-update-queue.html"
+      },
+      {
+        "title": "How does it handle a slow consumer?",
+        "note": "A bounded queue makes pressure visible. Reject, delay, or redirect new work before an unbounded backlog consumes memory. Measure time in queue separately from time spent applying a change.",
+        "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/singular-update-queue.html"
+      }
+    ],
+    "guide": {
+      "heading": "Which part of the work must run one at a time?",
+      "paragraphs": [
+        "Two customers look at a stock count of one. If each reads the count on a different thread and then independently writes zero, both may receive a purchase confirmation. A single consumer can take each “reserve if available” command off a queue and run the read, test, and update as one turn. The second command then observes the result of the first.",
+        "The simplicity depends on keeping mutation inside that sequential boundary. If the consumer starts two asynchronous updates and both later write shared state independently, the race returns. Long disk or network waits inside the consumer create another problem by delaying unrelated commands. Independent keys can sometimes use separate queues, provided operations spanning keys have an explicit coordination rule."
+      ],
+      "question": "A queue consumer hands each stock update to an independent worker and immediately takes the next command. Is the stock count still protected just because the input queue is ordered?",
+      "answer": "No. Input order alone does not serialize the state transitions. Preserve the required order through the actual mutation or introduce another concurrency control mechanism.",
+      "terms": [
+        "State transition",
+        "Backpressure"
+      ]
+    }
+  },
+  {
+    "slug": "idempotent-receiver",
+    "title": "Idempotent Receiver",
+    "illustration": "flow",
+    "summary": "Remember a request’s identity so retrying it cannot apply the same change twice.",
+    "idea": "A lost reply leaves a client unsure whether its request ran. Sending a stable operation ID lets the server recognize a retry. The business change and its recorded outcome need to survive together.",
+    "scenario": "Retry a payment confirmation",
+    "steps": [
+      {
+        "label": "Make the request",
+        "detail": "A client sends operation 813 to credit an account. The server records the credit and outcome in one transaction."
+      },
+      {
+        "label": "Lose the reply",
+        "detail": "The network drops the response. The client sends operation 813 again with the same intended parameters."
+      },
+      {
+        "label": "Return the outcome",
+        "detail": "The server finds the saved result and returns it without adding a second credit."
+      }
+    ],
+    "tradeoff": "Choose the retention window to cover plausible retries. Bind the key to the caller and request contents so an accidental key reuse cannot silently change the meaning.",
+    "track": "patterns",
+    "order": 28,
+    "source": "https://martinfowler.com/articles/patterns-of-distributed-systems/idempotent-receiver.html",
+    "sourceTitle": "Idempotent Receiver",
+    "sections": [
+      {
+        "title": "What must be stored together?",
+        "note": "If the account is credited before the request ID is saved, a crash in between can still cause a duplicate. Use an atomic transaction or an equivalent durable protocol to bind the effect to the recorded result.",
+        "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/idempotent-receiver.html"
+      },
+      {
+        "title": "How should repeated inputs behave?",
+        "note": "Scope a key to the caller and operation. If the caller reuses it for a different amount or target, report a conflict so the original result cannot be mistaken for a different transaction.",
+        "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/idempotent-receiver.html"
+      }
+    ],
+    "guide": {
+      "heading": "How can a second request return the first outcome?",
+      "paragraphs": [
+        "A customer taps Pay. The server charges the order, but the response never reaches the phone. From the phone’s perspective this looks identical to the request never arriving. A stable operation key lets it send the same intent again. The receiver records both the business outcome and the key so it can return the original receipt on a retry.",
+        "The record and side effect must be coordinated. Recording the key and crashing before charging could produce a false receipt. Charging first and crashing before recording the key could charge twice. When an external payment service owns the side effect, that service also needs an appropriate idempotency contract or reconciliation mechanism. Give genuinely separate purchases separate keys and define what happens if a reused key arrives with different parameters."
+      ],
+      "question": "A customer deliberately buys two identical tickets in separate purchases. Should the receiver use the item and price as the retry key?",
+      "answer": "No. Identical parameters can express two different intentions. Give each new purchase a distinct operation key and reuse that key only for attempts to complete that purchase.",
+      "terms": [
+        "Idempotency key",
+        "Atomicity"
+      ]
+    }
+  },
+  {
+    "slug": "state-watch",
+    "title": "State Watch",
+    "illustration": "signal",
+    "summary": "Subscribe to changes so clients can update a local view when the server changes.",
+    "idea": "A routing client often reads the same configuration thousands of times between edits. It can take a snapshot and subscribe at that revision. Notifications tell it which value changed or when to refresh.",
+    "scenario": "Follow a configuration key",
+    "steps": [
+      {
+        "label": "Read the snapshot",
+        "detail": "A client obtains the routing table at revision 31 and registers for later changes."
+      },
+      {
+        "label": "Observe an edit",
+        "detail": "The server changes a route at revision 32 and sends a notification."
+      },
+      {
+        "label": "Recover a gap",
+        "detail": "If the client reconnects, it resumes from its known revision or takes a fresh snapshot when history is unavailable."
+      }
+    ],
+    "tradeoff": "Watch delivery, ordering, and replay vary by system. Closing the race between the initial read and subscription matters as much as receiving notifications.",
+    "track": "patterns",
+    "order": 29,
+    "source": "https://martinfowler.com/articles/patterns-of-distributed-systems/state-watch.html",
+    "sourceTitle": "State Watch",
+    "sections": [
+      {
+        "title": "How do you avoid missing the first edit?",
+        "note": "Take a versioned snapshot and subscribe from its revision under the server’s watch contract. A separate unversioned read followed by a subscription can miss an edit in between.",
+        "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/state-watch.html"
+      },
+      {
+        "title": "What happens when history expires?",
+        "note": "A reconnected client can resume only while its last revision remains in server history. Otherwise it needs a new consistent snapshot before continuing incremental updates.",
+        "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/state-watch.html"
+      }
+    ],
+    "guide": {
+      "heading": "How do you close the gap between reading and subscribing?",
+      "paragraphs": [
+        "A client reads a routing table and then opens a subscription. A shard can move in the small gap between those two actions. If the subscription delivers only future events, the client keeps an old route until some unrelated update arrives. Return a revision with the snapshot and request changes after that revision so the two operations share a clear boundary.",
+        "Disconnections create the same problem again. Remember the latest fully applied revision and resume from it if the publisher still retains the history. Once that history has been compacted, fetch a fresh snapshot and establish a new watch. Some notification systems only signal that something changed. With those, the client refreshes the value and treats the notification as an invitation to read."
+      ],
+      "question": "A client last applied revision 50, but the server retains watch history only from 70. Is starting at 70 enough to reconstruct its current table?",
+      "answer": "No. Changes between 51 and 69 may still affect the present state. The client needs a new consistent snapshot or another way to recover the missing changes before resuming incremental updates.",
+      "terms": [
+        "Revision",
+        "Snapshot"
+      ]
+    }
+  },
+  {
+    "slug": "two-phase-commit",
+    "title": "Two-Phase Commit",
+    "illustration": "quorum",
+    "summary": "Make several participants prepare before any one of them finalizes a transaction.",
+    "idea": "A transfer that spans two databases must produce one outcome. During preparation each participant records enough durable state to honor a later decision. The coordinator can decide commit only after every participant agrees.",
+    "scenario": "Transfer credit between two ledgers",
+    "steps": [
+      {
+        "label": "Prepare both sides",
+        "detail": "The debit and credit participants reserve resources and durably record that they are ready."
+      },
+      {
+        "label": "Decide once",
+        "detail": "After two yes votes, the coordinator durably records commit. A no vote before commitment instead leads to abort."
+      },
+      {
+        "label": "Deliver the decision",
+        "detail": "Each participant applies the recorded outcome and releases its reservations. Repeated decision messages are safe to handle."
+      }
+    ],
+    "tradeoff": "A prepared participant can be stuck waiting when it cannot learn the decision. Atomic commitment and continuous availability are different guarantees.",
+    "track": "patterns",
+    "order": 30,
+    "source": "https://martinfowler.com/articles/patterns-of-distributed-systems/two-phase-commit.html",
+    "sourceTitle": "Two-Phase Commit",
+    "sections": [
+      {
+        "title": "What does a prepared vote mean?",
+        "note": "A participant that votes yes has durably promised that it can honor a later commit. It may need to retain locks or reservations across a restart until the decision becomes known.",
+        "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/two-phase-commit.html"
+      },
+      {
+        "title": "Why can recovery block?",
+        "note": "A prepared participant that loses contact with the coordinator may be unable to distinguish commit from abort. Unilaterally choosing an outcome can disagree with a participant that already received the decision.",
+        "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/two-phase-commit.html"
+      }
+    ],
+    "guide": {
+      "heading": "Why can a prepared participant get stuck?",
+      "paragraphs": [
+        "Think of a transfer whose debit and credit live in different databases. Before voting yes, each participant checks its local constraints and writes enough state to finish later, even after a restart. A yes vote is a promise to follow the final decision. The coordinator can commit only after all participants vote yes, and it durably records its decision before announcing it.",
+        "Suppose the debit side voted yes and then lost its connection. It cannot safely decide to abort on its own. The credit side may already have received a valid commit decision. Waiting protects atomicity, but while the outcome is uncertain the participant may retain locks and delay other transactions. This is why a tiny network incident in a commit path can become a wider availability problem."
+      ],
+      "question": "One participant has prepared, the coordinator is unreachable, and no decision is known locally. Can the participant release its locks and assume an abort just because a timer expired?",
+      "answer": "No. A timeout does not reveal the global decision. It must recover the authoritative outcome under its commit protocol before resolving the prepared transaction.",
+      "terms": [
+        "Prepared state",
+        "Atomicity"
+      ]
+    }
+  }
+]

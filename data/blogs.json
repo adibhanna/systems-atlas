@@ -1,0 +1,3118 @@
+[
+  {
+    "name": "8th Light",
+    "url": "https://8thlight.com/blog/",
+    "group": "Companies",
+    "letter": "\\#",
+    "feed": "https://8thlight.com/insights/feed/rss.xml"
+  },
+  {
+    "name": "AdRoll",
+    "url": "http://tech.adroll.com/blog/",
+    "group": "Companies",
+    "letter": "A",
+    "feed": "http://tech.adroll.com/feed.xml"
+  },
+  {
+    "name": "Advanced Web Machinery",
+    "url": "https://advancedweb.hu/",
+    "group": "Companies",
+    "letter": "A",
+    "feed": "https://advancedweb.hu/atom.xml"
+  },
+  {
+    "name": "Airbnb",
+    "url": "https://medium.com/airbnb-engineering",
+    "group": "Companies",
+    "letter": "A",
+    "feed": "https://medium.com/feed/airbnb-engineering"
+  },
+  {
+    "name": "Algolia",
+    "url": "https://blog.algolia.com/",
+    "group": "Companies",
+    "letter": "A",
+    "feed": "https://blog.algolia.com/blog/rss.xml"
+  },
+  {
+    "name": "Appnexus",
+    "url": "https://techblog.appnexus.com/",
+    "group": "Companies",
+    "letter": "A",
+    "feed": "https://medium.com/feed/xandr-tech"
+  },
+  {
+    "name": "Arkency",
+    "url": "http://blog.arkency.com/",
+    "group": "Companies",
+    "letter": "A",
+    "feed": "https://blog.arkency.com/feed.xml"
+  },
+  {
+    "name": "Artsy",
+    "url": "http://artsy.github.io/",
+    "group": "Companies",
+    "letter": "A",
+    "feed": "http://artsy.github.io/feed"
+  },
+  {
+    "name": "Asana",
+    "url": "https://blog.asana.com/category/eng/",
+    "group": "Companies",
+    "letter": "A",
+    "feed": "https://blog.asana.com/feed/"
+  },
+  {
+    "name": "Atlassian",
+    "url": "https://developer.atlassian.com/blog/",
+    "group": "Companies",
+    "letter": "A",
+    "feed": "https://www.atlassian.com/blog/feed"
+  },
+  {
+    "name": "Atomic Object",
+    "url": "https://spin.atomicobject.com/",
+    "group": "Companies",
+    "letter": "A",
+    "feed": "https://spin.atomicobject.com/feed/"
+  },
+  {
+    "name": "Auth0",
+    "url": "https://auth0.com/blog/",
+    "group": "Companies",
+    "letter": "A",
+    "feed": "https://auth0.com/blog/rss.xml"
+  },
+  {
+    "name": "Avenue Code",
+    "url": "http://blog.avenuecode.com/",
+    "group": "Companies",
+    "letter": "A",
+    "feed": "https://blog.avenuecode.com/rss.xml"
+  },
+  {
+    "name": "AWS",
+    "url": "https://aws.amazon.com/blogs/aws/",
+    "group": "Companies",
+    "letter": "A",
+    "feed": "https://aws.amazon.com/blogs/aws/feed/"
+  },
+  {
+    "name": "Babbel",
+    "url": "https://bytes.babbel.com/en/",
+    "group": "Companies",
+    "letter": "B",
+    "feed": "https://cms.babbel.news/feed/?post_type=english_edition"
+  },
+  {
+    "name": "Badoo",
+    "url": "https://techblog.badoo.com/",
+    "group": "Companies",
+    "letter": "B",
+    "feed": "https://medium.com/feed/bumble-tech"
+  },
+  {
+    "name": "Bandcamp",
+    "url": "https://bandcamptech.wordpress.com/",
+    "group": "Companies",
+    "letter": "B",
+    "feed": "https://bandcamptech.wordpress.com/feed/"
+  },
+  {
+    "name": "Base Lab",
+    "url": "https://lab.getbase.com/category/engineering/",
+    "group": "Companies",
+    "letter": "B"
+  },
+  {
+    "name": "Bazaarvoice",
+    "url": "https://blog.developer.bazaarvoice.com/",
+    "group": "Companies",
+    "letter": "B",
+    "feed": "https://blog.developer.bazaarvoice.com/feed/"
+  },
+  {
+    "name": "BBC",
+    "url": "https://medium.com/bbc-design-engineering/",
+    "group": "Companies",
+    "letter": "B",
+    "feed": "https://medium.com/feed/bbc-product-technology"
+  },
+  {
+    "name": "Benchling",
+    "url": "https://benchling.engineering/",
+    "group": "Companies",
+    "letter": "B",
+    "feed": "https://benchling.engineering/feed"
+  },
+  {
+    "name": "Bigcommerce",
+    "url": "http://www.bigeng.io/",
+    "group": "Companies",
+    "letter": "B",
+    "feed": "https://www.bigeng.io/rss/"
+  },
+  {
+    "name": "Blender",
+    "url": "https://code.blender.org/",
+    "group": "Companies",
+    "letter": "B",
+    "feed": "https://code.blender.org/rss"
+  },
+  {
+    "name": "Booking.com",
+    "url": "https://blog.booking.com/",
+    "group": "Companies",
+    "letter": "B"
+  },
+  {
+    "name": "Brandwatch",
+    "url": "http://engineering.brandwatch.com/",
+    "group": "Companies",
+    "letter": "B",
+    "feed": "http://engineering.brandwatch.com/rss"
+  },
+  {
+    "name": "Canva",
+    "url": "https://engineering.canva.com",
+    "group": "Companies",
+    "letter": "C",
+    "feed": "https://www.canva.dev/blog/engineering/feed.xml"
+  },
+  {
+    "name": "Capgemini",
+    "url": "https://capgemini.github.io/",
+    "group": "Companies",
+    "letter": "C",
+    "feed": "https://capgemini.github.io/feed.xml"
+  },
+  {
+    "name": "Cerner",
+    "url": "http://engineering.cerner.com/",
+    "group": "Companies",
+    "letter": "C",
+    "feed": "https://engineering.cerner.com/index.xml"
+  },
+  {
+    "name": "Clever",
+    "url": "https://engineering.clever.com/",
+    "group": "Companies",
+    "letter": "C",
+    "feed": "https://engineering.clever.com/rss"
+  },
+  {
+    "name": "Cloudera",
+    "url": "https://blog.cloudera.com/",
+    "group": "Companies",
+    "letter": "C",
+    "feed": "https://blog.cloudera.com/feed/"
+  },
+  {
+    "name": "Cloudflare",
+    "url": "https://blog.cloudflare.com/",
+    "group": "Companies",
+    "letter": "C",
+    "feed": "https://blog.cloudflare.com/rss"
+  },
+  {
+    "name": "Codelitt",
+    "url": "https://www.codelitt.com/blog/",
+    "group": "Companies",
+    "letter": "C",
+    "feed": "https://blog.codelitt.com/rss/"
+  },
+  {
+    "name": "CodeName One",
+    "url": "http://www.codenameone.com/blog.html",
+    "group": "Companies",
+    "letter": "C",
+    "feed": "https://www.codenameone.com/feed"
+  },
+  {
+    "name": "Codeship",
+    "url": "https://blog.codeship.com/",
+    "group": "Companies",
+    "letter": "C",
+    "feed": "https://blog.codeship.com/blog/feed/"
+  },
+  {
+    "name": "Commercetools",
+    "url": "https://techblog.commercetools.com/",
+    "group": "Companies",
+    "letter": "C",
+    "feed": "https://techblog.commercetools.com/feed"
+  },
+  {
+    "name": "Confluent",
+    "url": "https://www.confluent.io/blog",
+    "group": "Companies",
+    "letter": "C",
+    "feed": "https://www.confluent.io/rss.xml"
+  },
+  {
+    "name": "Credit Karma",
+    "url": "https://engineering.creditkarma.com/",
+    "group": "Companies",
+    "letter": "C",
+    "feed": "https://engineering.creditkarma.com/feed"
+  },
+  {
+    "name": "Criteo",
+    "url": "https://medium.com/criteo-labs",
+    "group": "Companies",
+    "letter": "C",
+    "feed": "https://medium.com/feed/criteo-engineering"
+  },
+  {
+    "name": "Crowdfire",
+    "url": "https://crowdfire.engineering/",
+    "group": "Companies",
+    "letter": "C",
+    "feed": "https://crowdfire.engineering/feed"
+  },
+  {
+    "name": "CSC - IT Center For Science - Cloud Team",
+    "url": "https://cloud.blog.csc.fi/",
+    "group": "Companies",
+    "letter": "C",
+    "feed": "https://cloud.blog.csc.fi/feeds/posts/default"
+  },
+  {
+    "name": "Curalate",
+    "url": "http://engineering.curalate.com/",
+    "group": "Companies",
+    "letter": "C",
+    "feed": "http://engineering.curalate.com/feed.xml"
+  },
+  {
+    "name": "Databricks",
+    "url": "https://databricks.com/blog",
+    "group": "Companies",
+    "letter": "D",
+    "feed": "https://www.databricks.com/feed"
+  },
+  {
+    "name": "Deezer",
+    "url": "https://deezer.io/",
+    "group": "Companies",
+    "letter": "D",
+    "feed": "https://deezer.io/feed"
+  },
+  {
+    "name": "Deliveroo",
+    "url": "https://deliveroo.engineering/",
+    "group": "Companies",
+    "letter": "D",
+    "feed": "https://deliveroo.engineering/feed.xml"
+  },
+  {
+    "name": "Discord",
+    "url": "https://blog.discordapp.com/",
+    "group": "Companies",
+    "letter": "D",
+    "feed": "https://discord.com/blog/rss.xml"
+  },
+  {
+    "name": "Docker",
+    "url": "https://blog.docker.com/",
+    "group": "Companies",
+    "letter": "D",
+    "feed": "https://www.docker.com/feed/"
+  },
+  {
+    "name": "DoorDash",
+    "url": "https://doordash.engineering/blog/",
+    "group": "Companies",
+    "letter": "D",
+    "feed": "https://doordash.engineering/blog/rss"
+  },
+  {
+    "name": "Drivy",
+    "url": "https://drivy.engineering/",
+    "group": "Companies",
+    "letter": "D",
+    "feed": "https://getaround.tech/feed.xml"
+  },
+  {
+    "name": "Dropbox",
+    "url": "https://blogs.dropbox.com/tech/",
+    "group": "Companies",
+    "letter": "D",
+    "feed": "https://dropbox.tech/feed"
+  },
+  {
+    "name": "Ebay",
+    "url": "https://www.ebayinc.com/stories/blogs/tech/",
+    "group": "Companies",
+    "letter": "E",
+    "feed": "https://www.ebayinc.com/stories/news/rss/"
+  },
+  {
+    "name": "eFounders",
+    "url": "https://medium.com/unexpected-token",
+    "group": "Companies",
+    "letter": "E",
+    "feed": "https://medium.com/feed/unexpected-token"
+  },
+  {
+    "name": "Engine Yard",
+    "url": "https://blog.engineyard.com/",
+    "group": "Companies",
+    "letter": "E",
+    "feed": "https://blog.engineyard.com/rss"
+  },
+  {
+    "name": "Entelo",
+    "url": "https://sourcecode.entelo.com/",
+    "group": "Companies",
+    "letter": "E",
+    "feed": "https://sourcecode.entelo.com/feed.xml"
+  },
+  {
+    "name": "Envato",
+    "url": "https://webuild.envato.com/",
+    "group": "Companies",
+    "letter": "E",
+    "feed": "https://webuild.envato.com/blog/rss.xml"
+  },
+  {
+    "name": "Envoy",
+    "url": "https://envoy.engineering/",
+    "group": "Companies",
+    "letter": "E",
+    "feed": "https://envoy.engineering/feed"
+  },
+  {
+    "name": "Erlang Solutions",
+    "url": "https://www.erlang-solutions.com/blog.html",
+    "group": "Companies",
+    "letter": "E",
+    "feed": "https://www.erlang-solutions.com/feed/"
+  },
+  {
+    "name": "Eventbrite",
+    "url": "https://www.eventbrite.com/engineering/",
+    "group": "Companies",
+    "letter": "E",
+    "feed": "https://www.eventbrite.com/engineering/feed/"
+  },
+  {
+    "name": "Evil Martians",
+    "url": "https://evilmartians.com/chronicles/",
+    "group": "Companies",
+    "letter": "E",
+    "feed": "https://evilmartians.com/chronicles.atom"
+  },
+  {
+    "name": "Expedia",
+    "url": "https://medium.com/expedia-group-tech",
+    "group": "Companies",
+    "letter": "E",
+    "feed": "https://medium.com/feed/expedia-group-tech"
+  },
+  {
+    "name": "Facebook",
+    "url": "https://code.facebook.com/posts/",
+    "group": "Companies",
+    "letter": "F",
+    "feed": "https://engineering.fb.com/feed/"
+  },
+  {
+    "name": "Facebook AI Research",
+    "url": "https://engineering.fb.com/category/ai-research/",
+    "group": "Companies",
+    "letter": "F",
+    "feed": "https://engineering.fb.com/feed/"
+  },
+  {
+    "name": "Feedzai",
+    "url": "https://medium.com/feedzaitech",
+    "group": "Companies",
+    "letter": "F",
+    "feed": "https://medium.com/feed/feedzaitech"
+  },
+  {
+    "name": "Findmypast",
+    "url": "http://tech.findmypast.com/",
+    "group": "Companies",
+    "letter": "F",
+    "feed": "https://tech.findmypast.com/feed.xml"
+  },
+  {
+    "name": "Finn.no",
+    "url": "http://tech.finn.no/",
+    "group": "Companies",
+    "letter": "F",
+    "feed": "http://tech.finn.no/atom.xml"
+  },
+  {
+    "name": "Flickr",
+    "url": "http://code.flickr.net/",
+    "group": "Companies",
+    "letter": "F",
+    "feed": "https://code.flickr.net/feed/"
+  },
+  {
+    "name": "Freeletics",
+    "url": "https://freeletics.engineering/",
+    "group": "Companies",
+    "letter": "F",
+    "feed": "https://freeletics.engineering/feed.xml"
+  },
+  {
+    "name": "Fynd",
+    "url": "http://gofynd.io/blog",
+    "group": "Companies",
+    "letter": "F"
+  },
+  {
+    "name": "Galois",
+    "url": "https://galois.com/blog/",
+    "group": "Companies",
+    "letter": "G",
+    "feed": "https://galois.com/feed/"
+  },
+  {
+    "name": "GameChanger",
+    "url": "http://tech.gc.com/",
+    "group": "Companies",
+    "letter": "G",
+    "feed": "http://tech.gc.com/atom.xml"
+  },
+  {
+    "name": "GIPHY",
+    "url": "https://engineering.giphy.com/",
+    "group": "Companies",
+    "letter": "G",
+    "feed": "https://engineering.giphy.com/rss"
+  },
+  {
+    "name": "GitHub",
+    "url": "https://githubengineering.com/",
+    "group": "Companies",
+    "letter": "G",
+    "feed": "https://github.blog/engineering.atom"
+  },
+  {
+    "name": "GitHub Old",
+    "url": "https://github.com/blog/category/engineering",
+    "group": "Companies",
+    "letter": "G",
+    "feed": "https://github.blog/feed/"
+  },
+  {
+    "name": "GoCardless",
+    "url": "https://gocardless.com/blog/tagged/engineering/",
+    "group": "Companies",
+    "letter": "G",
+    "feed": "https://gocardless.com/content-platform/rss/resources.xml"
+  },
+  {
+    "name": "GoDaddy",
+    "url": "https://godaddy.github.io/engineering/",
+    "group": "Companies",
+    "letter": "G",
+    "feed": "https://www.godaddy.com/engineering/feed.xml"
+  },
+  {
+    "name": "GoSquared",
+    "url": "https://engineering.gosquared.com/",
+    "group": "Companies",
+    "letter": "G",
+    "feed": "https://www.gosquared.com/blog/feed"
+  },
+  {
+    "name": "Grab",
+    "url": "http://engineering.grab.com/",
+    "group": "Companies",
+    "letter": "G",
+    "feed": "http://engineering.grab.com/feed.xml"
+  },
+  {
+    "name": "Graphcool",
+    "url": "https://blog.graph.cool/",
+    "group": "Companies",
+    "letter": "G"
+  },
+  {
+    "name": "Grofers",
+    "url": "https://lambda.grofers.com/",
+    "group": "Companies",
+    "letter": "G",
+    "feed": "https://lambda.blinkit.com/feed"
+  },
+  {
+    "name": "Groupon",
+    "url": "https://engineering.groupon.com/",
+    "group": "Companies",
+    "letter": "G",
+    "feed": "https://medium.com/feed/groupon-eng"
+  },
+  {
+    "name": "Guardian",
+    "url": "https://www.theguardian.com/info/developer-blog",
+    "group": "Companies",
+    "letter": "G",
+    "feed": "https://www.theguardian.com/info/developer-blog/rss"
+  },
+  {
+    "name": "Gusto",
+    "url": "http://engineering.gusto.com/",
+    "group": "Companies",
+    "letter": "G",
+    "feed": "https://engineering.gusto.com/rss/"
+  },
+  {
+    "name": "HackerEarth",
+    "url": "http://engineering.hackerearth.com/",
+    "group": "Companies",
+    "letter": "H",
+    "feed": "http://engineering.hackerearth.com/rss"
+  },
+  {
+    "name": "Haptik",
+    "url": "https://haptik.ai/tech/",
+    "group": "Companies",
+    "letter": "H",
+    "feed": "https://www.haptik.ai/tech/rss.xml"
+  },
+  {
+    "name": "Harry's",
+    "url": "http://engineering.harrys.com/",
+    "group": "Companies",
+    "letter": "H",
+    "feed": "https://medium.com/feed/harrys-engineering"
+  },
+  {
+    "name": "Hashnode",
+    "url": "https://engineering.hashnode.com/",
+    "group": "Companies",
+    "letter": "H",
+    "feed": "https://engineering.hashnode.com/rss.xml"
+  },
+  {
+    "name": "Hashrocket",
+    "url": "https://hashrocket.com/blog",
+    "group": "Companies",
+    "letter": "H",
+    "feed": "https://hashrocket.com/blog.rss"
+  },
+  {
+    "name": "Helpshift",
+    "url": "https://medium.com/helpshift-engineering/",
+    "group": "Companies",
+    "letter": "H",
+    "feed": "https://medium.com/feed/helpshift-engineering"
+  },
+  {
+    "name": "Heroku",
+    "url": "https://blog.heroku.com/engineering",
+    "group": "Companies",
+    "letter": "H",
+    "feed": "https://blog.heroku.com/engineering"
+  },
+  {
+    "name": "HomeAway",
+    "url": "https://tech.homeaway.com/",
+    "group": "Companies",
+    "letter": "H",
+    "feed": "https://medium.com/feed/expedia-group-tech"
+  },
+  {
+    "name": "Honeybadger",
+    "url": "http://blog.honeybadger.io/",
+    "group": "Companies",
+    "letter": "H",
+    "feed": "http://blog.honeybadger.io/blog/feed.xml"
+  },
+  {
+    "name": "Hootsuite",
+    "url": "http://code.hootsuite.com/",
+    "group": "Companies",
+    "letter": "H",
+    "feed": "https://medium.com/feed/hootsuite-engineering"
+  },
+  {
+    "name": "Hostinger",
+    "url": "https://www.hostinger.com/blog/engineering/",
+    "group": "Companies",
+    "letter": "H",
+    "feed": "https://www.hostinger.com/blog/feed"
+  },
+  {
+    "name": "Housing.com",
+    "url": "https://medium.com/engineering-housing",
+    "group": "Companies",
+    "letter": "H",
+    "feed": "https://medium.com/feed/engineering-housing"
+  },
+  {
+    "name": "HubSpot",
+    "url": "http://product.hubspot.com/blog/topic/engineering",
+    "group": "Companies",
+    "letter": "H",
+    "feed": "https://product.hubspot.com/blog/rss.xml"
+  },
+  {
+    "name": "IBM developerWorks",
+    "url": "https://developer.ibm.com/dwblog/",
+    "group": "Companies",
+    "letter": "I"
+  },
+  {
+    "name": "IMVU",
+    "url": "https://engineering.imvu.com/",
+    "group": "Companies",
+    "letter": "I",
+    "feed": "https://engineering.imvu.com/?feed=rss2"
+  },
+  {
+    "name": "Imgur",
+    "url": "https://blog.imgur.com/category/eng/",
+    "group": "Companies",
+    "letter": "I"
+  },
+  {
+    "name": "Indeed",
+    "url": "http://engineering.indeedblog.com/blog/",
+    "group": "Companies",
+    "letter": "I",
+    "feed": "https://engineering.indeedblog.com/feed/"
+  },
+  {
+    "name": "Instacart",
+    "url": "https://tech.instacart.com/",
+    "group": "Companies",
+    "letter": "I",
+    "feed": "https://tech.instacart.com/feed"
+  },
+  {
+    "name": "Instagram",
+    "url": "https://engineering.instagram.com/",
+    "group": "Companies",
+    "letter": "I",
+    "feed": "https://instagram-engineering.com/feed"
+  },
+  {
+    "name": "Jane Street",
+    "url": "https://blogs.janestreet.com/category/ocaml/",
+    "group": "Companies",
+    "letter": "J",
+    "feed": "https://blogs.janestreet.com/feed.xml"
+  },
+  {
+    "name": "Jobandtalent",
+    "url": "https://jobandtalent.engineering/",
+    "group": "Companies",
+    "letter": "J",
+    "feed": "https://jobandtalent.engineering/feed"
+  },
+  {
+    "name": "JobTeaser",
+    "url": "https://medium.com/jobteaser-dev-team/",
+    "group": "Companies",
+    "letter": "J",
+    "feed": "https://medium.com/feed/jobteaser-dev-team"
+  },
+  {
+    "name": "Just Eat",
+    "url": "https://tech.just-eat.com/",
+    "group": "Companies",
+    "letter": "J",
+    "feed": "https://tech.justeattakeaway.com/feed/"
+  },
+  {
+    "name": "Khan Academy",
+    "url": "http://engineering.khanacademy.org",
+    "group": "Companies",
+    "letter": "K",
+    "feed": "http://engineering.khanacademy.org/rss"
+  },
+  {
+    "name": "Kinvolk",
+    "url": "https://kinvolk.io/blog/",
+    "group": "Companies",
+    "letter": "K",
+    "feed": "https://kinvolk.io/blog/index.xml"
+  },
+  {
+    "name": "Kogan.com",
+    "url": "https://devblog.kogan.com/",
+    "group": "Companies",
+    "letter": "K",
+    "feed": "https://devblog.kogan.com/blog?format=rss"
+  },
+  {
+    "name": "Kolosek",
+    "url": "https://kolosek.com/blog/",
+    "group": "Companies",
+    "letter": "K",
+    "feed": "https://kolosek.com/blog/rss/"
+  },
+  {
+    "name": "LINE",
+    "url": "https://engineering.linecorp.com/en/blog",
+    "group": "Companies",
+    "letter": "L",
+    "feed": "https://engineering.linecorp.com/en/blog"
+  },
+  {
+    "name": "LinkedIn",
+    "url": "https://engineering.linkedin.com/blog",
+    "group": "Companies",
+    "letter": "L"
+  },
+  {
+    "name": "LiveRamp",
+    "url": "https://liveramp.com/engineering/",
+    "group": "Companies",
+    "letter": "L",
+    "feed": "https://liveramp.com/wp-json/wp/v2/pages/1041448"
+  },
+  {
+    "name": "Localytics",
+    "url": "http://eng.localytics.com/",
+    "group": "Companies",
+    "letter": "L",
+    "feed": "https://eng.localytics.com/rss/"
+  },
+  {
+    "name": "Lyft",
+    "url": "https://eng.lyft.com/",
+    "group": "Companies",
+    "letter": "L",
+    "feed": "https://eng.lyft.com/feed"
+  },
+  {
+    "name": "Made Tech",
+    "url": "https://www.madetech.com/blog",
+    "group": "Companies",
+    "letter": "M",
+    "feed": "https://www.madetech.com/feed/podcast/"
+  },
+  {
+    "name": "MapTiler",
+    "url": "https://www.maptiler.com/blog/",
+    "group": "Companies",
+    "letter": "M",
+    "feed": "https://www.maptiler.com/news/feed/posts.xml"
+  },
+  {
+    "name": "Medallia",
+    "url": "http://engineering.medallia.com/blog/",
+    "group": "Companies",
+    "letter": "M"
+  },
+  {
+    "name": "Medium",
+    "url": "https://medium.com/medium-eng",
+    "group": "Companies",
+    "letter": "M",
+    "feed": "https://medium.engineering/feed"
+  },
+  {
+    "name": "Mesosphere",
+    "url": "https://mesosphere.com/blog/",
+    "group": "Companies",
+    "letter": "M",
+    "feed": "https://d2iq.com/feed"
+  },
+  {
+    "name": "Microsoft Python Engineering",
+    "url": "https://blogs.msdn.microsoft.com/pythonengineering/",
+    "group": "Companies",
+    "letter": "M",
+    "feed": "https://devblogs.microsoft.com/python/feed/"
+  },
+  {
+    "name": "Moove-it",
+    "url": "https://blog.moove-it.com/",
+    "group": "Companies",
+    "letter": "M",
+    "feed": "https://blog.moove-it.com/rss"
+  },
+  {
+    "name": "Mozilla Automation Team",
+    "url": "https://planet.mozilla.org/ateam/",
+    "group": "Companies",
+    "letter": "M",
+    "feed": "https://planet.mozilla.org/automation/atom.xml"
+  },
+  {
+    "name": "Mozilla Hacks",
+    "url": "https://hacks.mozilla.org/",
+    "group": "Companies",
+    "letter": "M",
+    "feed": "https://hacks.mozilla.org/feed/"
+  },
+  {
+    "name": "Mozilla Release Engineering",
+    "url": "https://planet.mozilla.org/releng/",
+    "group": "Companies",
+    "letter": "M",
+    "feed": "https://planet.mozilla.org/releng/atom.xml"
+  },
+  {
+    "name": "Netflix",
+    "url": "https://medium.com/netflix-techblog",
+    "group": "Companies",
+    "letter": "N",
+    "feed": "https://netflixtechblog.com/feed"
+  },
+  {
+    "name": "New York Times",
+    "url": "https://open.blogs.nytimes.com",
+    "group": "Companies",
+    "letter": "N",
+    "feed": "https://open.nytimes.com/feed"
+  },
+  {
+    "name": "Nextdoor",
+    "url": "https://engblog.nextdoor.com/",
+    "group": "Companies",
+    "letter": "N",
+    "feed": "https://engblog.nextdoor.com/feed"
+  },
+  {
+    "name": "Nordic APIs",
+    "url": "https://nordicapis.com/blog/",
+    "group": "Companies",
+    "letter": "N",
+    "feed": "https://nordicapis.com/feed/"
+  },
+  {
+    "name": "Novoda",
+    "url": "https://www.novoda.com/blog/",
+    "group": "Companies",
+    "letter": "N",
+    "feed": "https://www.novoda.com/blog/rss"
+  },
+  {
+    "name": "NPR Apps",
+    "url": "http://blog.apps.npr.org/",
+    "group": "Companies",
+    "letter": "N",
+    "feed": "https://blog.apps.npr.org/atom.xml"
+  },
+  {
+    "name": "Nvidia",
+    "url": "https://blogs.nvidia.com/",
+    "group": "Companies",
+    "letter": "N",
+    "feed": "https://blogs.nvidia.com/feed/"
+  },
+  {
+    "name": "OCTO Technology",
+    "url": "https://blog.octo.com/en/",
+    "group": "Companies",
+    "letter": "O",
+    "feed": "https://blog.octo.com/feed"
+  },
+  {
+    "name": "Okta",
+    "url": "https://developer.okta.com/blog/",
+    "group": "Companies",
+    "letter": "O",
+    "feed": "https://developer.okta.com/feed.xml"
+  },
+  {
+    "name": "OLX",
+    "url": "https://tech.olx.com/",
+    "group": "Companies",
+    "letter": "O",
+    "feed": "https://tech.olx.com/feed"
+  },
+  {
+    "name": "OmniTI",
+    "url": "https://omniti.com/seeds/stop-collaborate-and-listen-notify",
+    "group": "Companies",
+    "letter": "O"
+  },
+  {
+    "name": "OpenDNS",
+    "url": "https://engineering.opendns.com/",
+    "group": "Companies",
+    "letter": "O",
+    "feed": "https://umbrella.cisco.com/feed"
+  },
+  {
+    "name": "Oursky",
+    "url": "https://code.oursky.com/",
+    "group": "Companies",
+    "letter": "O",
+    "feed": "https://code.oursky.com/feed/"
+  },
+  {
+    "name": "Palantir",
+    "url": "https://blog.palantir.com/",
+    "group": "Companies",
+    "letter": "P",
+    "feed": "https://blog.palantir.com/feed"
+  },
+  {
+    "name": "Panorama Education",
+    "url": "http://engineering.panoramaed.com/",
+    "group": "Companies",
+    "letter": "P",
+    "feed": "https://medium.com/feed/building-panorama-education"
+  },
+  {
+    "name": "Paperless Post",
+    "url": "https://www.paperlesspost.com/blog/teams/tech/",
+    "group": "Companies",
+    "letter": "P"
+  },
+  {
+    "name": "Paypal",
+    "url": "https://www.paypal-engineering.com/",
+    "group": "Companies",
+    "letter": "P",
+    "feed": "https://medium.com/feed/paypal-tech"
+  },
+  {
+    "name": "PicCollage",
+    "url": "https://tech.pic-collage.com/",
+    "group": "Companies",
+    "letter": "P",
+    "feed": "https://tech.pic-collage.com/feed"
+  },
+  {
+    "name": "Pinterest",
+    "url": "https://medium.com/@Pinterest_Engineering",
+    "group": "Companies",
+    "letter": "P",
+    "feed": "https://medium.com/feed/@Pinterest_Engineering"
+  },
+  {
+    "name": "Pluralsight",
+    "url": "https://www.pluralsight.com/guides",
+    "group": "Companies",
+    "letter": "P"
+  },
+  {
+    "name": "Postman",
+    "url": "https://medium.com/better-practices",
+    "group": "Companies",
+    "letter": "P",
+    "feed": "https://medium.com/feed/better-practices"
+  },
+  {
+    "name": "Postmark",
+    "url": "https://postmarkapp.com/blog",
+    "group": "Companies",
+    "letter": "P",
+    "feed": "https://postmarkapp.com/blog/feed.atom"
+  },
+  {
+    "name": "Prezi",
+    "url": "https://medium.com/prezi-engineering",
+    "group": "Companies",
+    "letter": "P",
+    "feed": "https://engineering.prezi.com/feed"
+  },
+  {
+    "name": "Prolific Interactive",
+    "url": "http://blog.prolificinteractive.com/category/development/",
+    "group": "Companies",
+    "letter": "P"
+  },
+  {
+    "name": "PubNub",
+    "url": "https://www.pubnub.com/blog/",
+    "group": "Companies",
+    "letter": "P",
+    "feed": "https://www.pubnub.com/feed/blog/"
+  },
+  {
+    "name": "PullReview",
+    "url": "http://blog.8thcolor.com/",
+    "group": "Companies",
+    "letter": "P",
+    "feed": "http://blog.8thcolor.com/atom.xml"
+  },
+  {
+    "name": "Quora",
+    "url": "https://engineering.quora.com/",
+    "group": "Companies",
+    "letter": "Q"
+  },
+  {
+    "name": "REA Group",
+    "url": "https://www.rea-group.com/category/tech/",
+    "group": "Companies",
+    "letter": "R",
+    "feed": "https://www.rea-group.com/category/tech/feed/"
+  },
+  {
+    "name": "Remind",
+    "url": "http://engineering.remind.com/",
+    "group": "Companies",
+    "letter": "R",
+    "feed": "http://engineering.remind.com/feed.xml"
+  },
+  {
+    "name": "RetailMeNot",
+    "url": "https://medium.com/retailmenot-engineering/",
+    "group": "Companies",
+    "letter": "R",
+    "feed": "https://engineering.ziffmedia.com/feed"
+  },
+  {
+    "name": "Riot Games",
+    "url": "https://engineering.riotgames.com/",
+    "group": "Companies",
+    "letter": "R",
+    "feed": "https://technology.riotgames.com/rss.xml"
+  },
+  {
+    "name": "RisingStack",
+    "url": "https://blog.risingstack.com/",
+    "group": "Companies",
+    "letter": "R",
+    "feed": "https://blog.risingstack.com/feed/"
+  },
+  {
+    "name": "Robert Elder Software",
+    "url": "http://blog.robertelder.org/",
+    "group": "Companies",
+    "letter": "R"
+  },
+  {
+    "name": "RoseHosting",
+    "url": "https://www.rosehosting.com/blog/",
+    "group": "Companies",
+    "letter": "R",
+    "feed": "https://www.rosehosting.com/blog/feed/"
+  },
+  {
+    "name": "Schibsted Tech Polska",
+    "url": "http://www.schibsted.pl/blog/",
+    "group": "Companies",
+    "letter": "S",
+    "feed": "https://www.schibsted.pl/wp-json/wp/v2/pages/3339"
+  },
+  {
+    "name": "Segment",
+    "url": "https://segment.com/blog/categories/engineering/",
+    "group": "Companies",
+    "letter": "S"
+  },
+  {
+    "name": "Sensible",
+    "url": "http://blog.sensible.io/",
+    "group": "Companies",
+    "letter": "S",
+    "feed": "https://blog.sensible.io/rss"
+  },
+  {
+    "name": "Serverless",
+    "url": "https://serverless.com/blog/",
+    "group": "Companies",
+    "letter": "S",
+    "feed": "https://www.serverless.com/blog/rss.xml"
+  },
+  {
+    "name": "Sharethis",
+    "url": "https://www.sharethis.com/category/engineering/",
+    "group": "Companies",
+    "letter": "S",
+    "feed": "https://www.sharethis.com/platform/social-feed/"
+  },
+  {
+    "name": "Shopify",
+    "url": "https://shopify.engineering/",
+    "group": "Companies",
+    "letter": "S",
+    "feed": "https://shopify.engineering/blog.atom"
+  },
+  {
+    "name": "Simple",
+    "url": "https://www.simple.com/engineering",
+    "group": "Companies",
+    "letter": "S"
+  },
+  {
+    "name": "SitePoint",
+    "url": "https://sitepoint.com",
+    "group": "Companies",
+    "letter": "S",
+    "feed": "https://sitepoint.com/sitepoint.rss"
+  },
+  {
+    "name": "Sky Betting & Gaming",
+    "url": "http://engineering.skybettingandgaming.com/",
+    "group": "Companies",
+    "letter": "S",
+    "feed": "https://sbg.technology/feed.xml"
+  },
+  {
+    "name": "Skyscanner",
+    "url": "http://codevoyagers.com/",
+    "group": "Companies",
+    "letter": "S",
+    "feed": "https://medium.com/feed/@SkyscannerEng"
+  },
+  {
+    "name": "Slack",
+    "url": "https://slack.engineering/",
+    "group": "Companies",
+    "letter": "S",
+    "feed": "https://slack.engineering/rss"
+  },
+  {
+    "name": "SlideShare",
+    "url": "https://engineering.linkedin.com/blog/topic/slideshare",
+    "group": "Companies",
+    "letter": "S"
+  },
+  {
+    "name": "Small Improvements",
+    "url": "https://tech.small-improvements.com/",
+    "group": "Companies",
+    "letter": "S",
+    "feed": "https://tech.small-improvements.com/rss"
+  },
+  {
+    "name": "Soshace",
+    "url": "https://blog.soshace.com/en/",
+    "group": "Companies",
+    "letter": "S",
+    "feed": "https://soshace.com/feed/"
+  },
+  {
+    "name": "Soundcloud",
+    "url": "https://developers.soundcloud.com/blog/",
+    "group": "Companies",
+    "letter": "S",
+    "feed": "https://developers.soundcloud.com/blog/blog.rss"
+  },
+  {
+    "name": "SourceClear",
+    "url": "https://blog.sourceclear.com/",
+    "group": "Companies",
+    "letter": "S"
+  },
+  {
+    "name": "Speedledger",
+    "url": "http://engineering.speedledger.com/",
+    "group": "Companies",
+    "letter": "S",
+    "feed": "http://engineering.speedledger.com/feed/"
+  },
+  {
+    "name": "Spotify",
+    "url": "https://labs.spotify.com/",
+    "group": "Companies",
+    "letter": "S",
+    "feed": "https://engineering.atspotify.com/feed"
+  },
+  {
+    "name": "Sqreen",
+    "url": "https://blog.sqreen.io/",
+    "group": "Companies",
+    "letter": "S",
+    "feed": "https://www.datadoghq.com/product/application-security-management/index.xml"
+  },
+  {
+    "name": "Square",
+    "url": "https://corner.squareup.com/",
+    "group": "Companies",
+    "letter": "S",
+    "feed": "https://corner.squareup.com/blog/rss.xml"
+  },
+  {
+    "name": "Squarespace",
+    "url": "https://engineering.squarespace.com/",
+    "group": "Companies",
+    "letter": "S",
+    "feed": "https://engineering.squarespace.com/blog?format=rss"
+  },
+  {
+    "name": "Stack Overflow",
+    "url": "https://stackoverflow.blog/engineering/",
+    "group": "Companies",
+    "letter": "S",
+    "feed": "https://stackoverflow.blog/feed"
+  },
+  {
+    "name": "Stackshare",
+    "url": "https://stackshare.io/feed",
+    "group": "Companies",
+    "letter": "S",
+    "feed": "https://stackshare.io/featured-posts.atom"
+  },
+  {
+    "name": "Stitch Fix",
+    "url": "http://multithreaded.stitchfix.com/blog/",
+    "group": "Companies",
+    "letter": "S",
+    "feed": "https://multithreaded.stitchfix.com/feed.xml"
+  },
+  {
+    "name": "Strava",
+    "url": "https://medium.com/strava-engineering/",
+    "group": "Companies",
+    "letter": "S",
+    "feed": "https://medium.com/feed/strava-engineering"
+  },
+  {
+    "name": "Stripe",
+    "url": "https://stripe.com/blog",
+    "group": "Companies",
+    "letter": "S",
+    "feed": "https://stripe.com/blog/feed.rss"
+  },
+  {
+    "name": "SurveyMonkey",
+    "url": "https://engineering.surveymonkey.com/",
+    "group": "Companies",
+    "letter": "S",
+    "feed": "https://www.surveymonkey.com/feed/"
+  },
+  {
+    "name": "Swiggy",
+    "url": "https://bytes.swiggy.com/",
+    "group": "Companies",
+    "letter": "S",
+    "feed": "https://bytes.swiggy.com/feed"
+  },
+  {
+    "name": "Takipi",
+    "url": "http://blog.takipi.com/",
+    "group": "Companies",
+    "letter": "T",
+    "feed": "http://blog.takipi.com/rss"
+  },
+  {
+    "name": "Target",
+    "url": "https://target.github.io/",
+    "group": "Companies",
+    "letter": "T",
+    "feed": "https://target.github.io/feed.xml"
+  },
+  {
+    "name": "Teamwork",
+    "url": "https://engineroom.teamwork.com/",
+    "group": "Companies",
+    "letter": "T",
+    "feed": "https://engineroom.teamwork.com/feed"
+  },
+  {
+    "name": "theScore",
+    "url": "http://techblog.thescore.com/",
+    "group": "Companies",
+    "letter": "T",
+    "feed": "http://techblog.thescore.com/feed.xml"
+  },
+  {
+    "name": "Thoughtbot",
+    "url": "https://robots.thoughtbot.com/",
+    "group": "Companies",
+    "letter": "T",
+    "feed": "https://feeds.feedburner.com/GiantRobotsSmashingIntoOtherGiantRobots"
+  },
+  {
+    "name": "Thumbtack",
+    "url": "https://www.thumbtack.com/engineering/",
+    "group": "Companies",
+    "letter": "T",
+    "feed": "https://medium.com/feed/thumbtack-engineering"
+  },
+  {
+    "name": "Timescale",
+    "url": "https://blog.timescale.com/",
+    "group": "Companies",
+    "letter": "T",
+    "feed": "https://www.timescale.com/blog/rss/"
+  },
+  {
+    "name": "Tinder",
+    "url": "https://tech.gotinder.com/",
+    "group": "Companies",
+    "letter": "T",
+    "feed": "https://medium.com/feed/tinder"
+  },
+  {
+    "name": "Toptal",
+    "url": "https://www.toptal.com/blog/",
+    "group": "Companies",
+    "letter": "T",
+    "feed": "https://www.toptal.com/blog.rss"
+  },
+  {
+    "name": "Transferwise",
+    "url": "http://tech.transferwise.com/",
+    "group": "Companies",
+    "letter": "T",
+    "feed": "https://medium.com/feed/wise-engineering"
+  },
+  {
+    "name": "Trivago",
+    "url": "http://tech.trivago.com/",
+    "group": "Companies",
+    "letter": "T",
+    "feed": "http://tech.trivago.com/rss.xml"
+  },
+  {
+    "name": "TrueCar",
+    "url": "https://www.drivenbycode.com/",
+    "group": "Companies",
+    "letter": "T",
+    "feed": "https://medium.com/feed/driven-by-code"
+  },
+  {
+    "name": "Tumblr",
+    "url": "https://engineering.tumblr.com/",
+    "group": "Companies",
+    "letter": "T",
+    "feed": "https://engineering.tumblr.com/rss"
+  },
+  {
+    "name": "Twilio",
+    "url": "https://www.twilio.com/blog/",
+    "group": "Companies",
+    "letter": "T",
+    "feed": "https://www.twilio.com/blog/feed"
+  },
+  {
+    "name": "Universe",
+    "url": "https://engineering.universe.com",
+    "group": "Companies",
+    "letter": "U",
+    "feed": "https://engineering.universe.com/feed"
+  },
+  {
+    "name": "UpGrad",
+    "url": "https://engineering.upgrad.com",
+    "group": "Companies",
+    "letter": "U",
+    "feed": "https://engineering.upgrad.com/feed"
+  },
+  {
+    "name": "Vena Solutions",
+    "url": "https://engineering.vena.io/",
+    "group": "Companies",
+    "letter": "V",
+    "feed": "https://engineering.vena.io/feed/"
+  },
+  {
+    "name": "VersionEye",
+    "url": "https://blog.versioneye.com/",
+    "group": "Companies",
+    "letter": "V",
+    "feed": "https://blog.versioneye.com/feed/"
+  },
+  {
+    "name": "Viget",
+    "url": "https://www.viget.com/articles/category/code#articles",
+    "group": "Companies",
+    "letter": "V"
+  },
+  {
+    "name": "Vinted",
+    "url": "http://engineering.vinted.com/",
+    "group": "Companies",
+    "letter": "V",
+    "feed": "https://vinted.engineering//atom.xml"
+  },
+  {
+    "name": "VNGRS",
+    "url": "http://blog.vngrs.com/",
+    "group": "Companies",
+    "letter": "V",
+    "feed": "https://medium.com/feed/vngrs"
+  },
+  {
+    "name": "VTS",
+    "url": "https://buildingvts.com/",
+    "group": "Companies",
+    "letter": "V",
+    "feed": "https://buildingvts.com/feed"
+  },
+  {
+    "name": "Wayfair",
+    "url": "http://engineering.wayfair.com/",
+    "group": "Companies",
+    "letter": "W",
+    "feed": "https://www.aboutwayfair.com/careers/tech-blog.rss"
+  },
+  {
+    "name": "Wealthfront",
+    "url": "http://eng.wealthfront.com/",
+    "group": "Companies",
+    "letter": "W",
+    "feed": "https://eng.wealthfront.com/feed/"
+  },
+  {
+    "name": "Wemake.services",
+    "url": "https://medium.com/wemake-services",
+    "group": "Companies",
+    "letter": "W",
+    "feed": "https://medium.com/feed/wemake-services"
+  },
+  {
+    "name": "Wingify",
+    "url": "http://engineering.wingify.com/",
+    "group": "Companies",
+    "letter": "W",
+    "feed": "http://engineering.wingify.com/atom.xml"
+  },
+  {
+    "name": "WyeWorks",
+    "url": "https://wyeworks.com/blog/",
+    "group": "Companies",
+    "letter": "W",
+    "feed": "https://wyeworks.com/rss.xml"
+  },
+  {
+    "name": "XING",
+    "url": "https://tech.xing.com/",
+    "group": "Companies",
+    "letter": "X",
+    "feed": "https://tech.new-work.se/feed"
+  },
+  {
+    "name": "Yahoo",
+    "url": "https://yahooeng.tumblr.com/",
+    "group": "Companies",
+    "letter": "Y",
+    "feed": "https://yahooeng.tumblr.com/rss"
+  },
+  {
+    "name": "Yammer",
+    "url": "https://medium.com/yammer-engineering",
+    "group": "Companies",
+    "letter": "Y",
+    "feed": "https://medium.com/feed/yammer-engineering"
+  },
+  {
+    "name": "Zalando",
+    "url": "https://tech.zalando.com/blog/",
+    "group": "Companies",
+    "letter": "Z"
+  },
+  {
+    "name": "Zapier",
+    "url": "https://zapier.com/engineering/",
+    "group": "Companies",
+    "letter": "Z"
+  },
+  {
+    "name": "Zendesk",
+    "url": "https://medium.com/zendesk-engineering",
+    "group": "Companies",
+    "letter": "Z",
+    "feed": "https://zendesk.engineering/feed"
+  },
+  {
+    "name": "Zendesk(old)",
+    "url": "https://developer.zendesk.com/blog",
+    "group": "Companies",
+    "letter": "Z",
+    "feed": "https://developerblog.zendesk.com/feed"
+  },
+  {
+    "name": "0xADADA",
+    "url": "https://0xadada.pub/",
+    "group": "Authors & groups",
+    "letter": "\\#",
+    "feed": "https://0xadada.pub/rss.xml"
+  },
+  {
+    "name": "Aaron Patterson",
+    "url": "http://tenderlovemaking.com/",
+    "group": "Authors & groups",
+    "letter": "A",
+    "feed": "http://tenderlovemaking.com/atom.xml"
+  },
+  {
+    "name": "Abu Ashraf Masnun",
+    "url": "http://masnun.com/",
+    "group": "Authors & groups",
+    "letter": "A",
+    "feed": "https://masnun.com/feed"
+  },
+  {
+    "name": "Addy Osmani",
+    "url": "https://addyosmani.com/blog/",
+    "group": "Authors & groups",
+    "letter": "A",
+    "feed": "http://addyosmani.com/rss.xml"
+  },
+  {
+    "name": "Alan Storm",
+    "url": "http://alanstorm.com/",
+    "group": "Authors & groups",
+    "letter": "A",
+    "feed": "https://alanastorm.com/feed/feed.xml"
+  },
+  {
+    "name": "Alex Russell",
+    "url": "https://infrequently.org/",
+    "group": "Authors & groups",
+    "letter": "A",
+    "feed": "https://infrequently.org/feed/"
+  },
+  {
+    "name": "Amit Merchant",
+    "url": "https://www.amitmerchant.com/",
+    "group": "Authors & groups",
+    "letter": "A",
+    "feed": "https://www.amitmerchant.com/feed.xml"
+  },
+  {
+    "name": "Anders Aarvik",
+    "url": "http://aarvik.dk/",
+    "group": "Authors & groups",
+    "letter": "A",
+    "feed": "http://aarvik.dk/rss/index.html"
+  },
+  {
+    "name": "Andrew Bancroft",
+    "url": "http://www.andrewcbancroft.com/",
+    "group": "Authors & groups",
+    "letter": "A",
+    "feed": "https://www.andrewcbancroft.com/index.xml"
+  },
+  {
+    "name": "Antirez",
+    "url": "http://antirez.com/latest/0",
+    "group": "Authors & groups",
+    "letter": "A",
+    "feed": "http://antirez.com/rss"
+  },
+  {
+    "name": "Ariejan de Vroom",
+    "url": "https://ariejan.net/",
+    "group": "Authors & groups",
+    "letter": "A",
+    "feed": "https://www.devroom.io/index.xml"
+  },
+  {
+    "name": "Ariya Hidayat",
+    "url": "https://ariya.io/",
+    "group": "Authors & groups",
+    "letter": "A",
+    "feed": "https://ariya.io/index.xml"
+  },
+  {
+    "name": "Armin Ronacher",
+    "url": "http://lucumr.pocoo.org/",
+    "group": "Authors & groups",
+    "letter": "A",
+    "feed": "http://lucumr.pocoo.org/feed.atom"
+  },
+  {
+    "name": "Axel Rauschmayer",
+    "url": "http://www.2ality.com/",
+    "group": "Authors & groups",
+    "letter": "A",
+    "feed": "https://2ality.com/feeds/posts.atom"
+  },
+  {
+    "name": "Bad Concurrency",
+    "url": "http://bad-concurrency.blogspot.com/",
+    "group": "Authors & groups",
+    "letter": "B",
+    "feed": "http://bad-concurrency.blogspot.com/feeds/posts/default"
+  },
+  {
+    "name": "Bartlomiej Filipek",
+    "url": "http://www.bfilipek.com/",
+    "group": "Authors & groups",
+    "letter": "B",
+    "feed": "https://www.cppstories.com/index.xml"
+  },
+  {
+    "name": "Bill the Lizard",
+    "url": "http://www.billthelizard.com/",
+    "group": "Authors & groups",
+    "letter": "B",
+    "feed": "https://www.billthelizard.com/feed/"
+  },
+  {
+    "name": "Bjørn Johansen",
+    "url": "https://bjornjohansen.no/",
+    "group": "Authors & groups",
+    "letter": "B",
+    "feed": "https://www.bjornjohansen.com/feed"
+  },
+  {
+    "name": "Blake Erickson",
+    "url": "https://blog.blakeerickson.com/",
+    "group": "Authors & groups",
+    "letter": "B",
+    "feed": "https://blog.blakeerickson.com/feed.xml"
+  },
+  {
+    "name": "Blundell's Android Tutorials",
+    "url": "http://blog.blundellapps.co.uk",
+    "group": "Authors & groups",
+    "letter": "B",
+    "feed": "https://blog.blundellapps.co.uk/feed/"
+  },
+  {
+    "name": "Bohops",
+    "url": "https://bohops.com/",
+    "group": "Authors & groups",
+    "letter": "B",
+    "feed": "https://bohops.com/feed/"
+  },
+  {
+    "name": "Brendan Eich",
+    "url": "https://brendaneich.com/",
+    "group": "Authors & groups",
+    "letter": "B",
+    "feed": "https://brendaneich.com/feed/"
+  },
+  {
+    "name": "Brendan Gregg",
+    "url": "http://www.brendangregg.com/blog/",
+    "group": "Authors & groups",
+    "letter": "B",
+    "feed": "http://www.brendangregg.com/blog/rss.xml"
+  },
+  {
+    "name": "Brujo Benavides",
+    "url": "https://medium.com/@elbrujohalcon",
+    "group": "Authors & groups",
+    "letter": "B",
+    "feed": "https://medium.com/feed/@elbrujohalcon"
+  },
+  {
+    "name": "Bryan Cantrill",
+    "url": "http://dtrace.org/blogs/bmc/",
+    "group": "Authors & groups",
+    "letter": "B",
+    "feed": "https://bcantrill.dtrace.org/feed/"
+  },
+  {
+    "name": "Carlos Becker",
+    "url": "https://carlosbecker.com",
+    "group": "Authors & groups",
+    "letter": "C",
+    "feed": "https://carlosbecker.com/index.xml"
+  },
+  {
+    "name": "Chen Hui Jing",
+    "url": "https://www.chenhuijing.com/blog/",
+    "group": "Authors & groups",
+    "letter": "C",
+    "feed": "https://www.chenhuijing.com/feed.xml"
+  },
+  {
+    "name": "Chien Tran",
+    "url": "http://thelazylog.com/",
+    "group": "Authors & groups",
+    "letter": "C",
+    "feed": "https://thelazylog.com/rss/"
+  },
+  {
+    "name": "Chris Wellons",
+    "url": "http://nullprogram.com/",
+    "group": "Authors & groups",
+    "letter": "C",
+    "feed": "http://nullprogram.com/feed/"
+  },
+  {
+    "name": "Code with style!",
+    "url": "https://codewithstyle.info/",
+    "group": "Authors & groups",
+    "letter": "C",
+    "feed": "https://codewithstyle.info/atom.xml"
+  },
+  {
+    "name": "Codrops",
+    "url": "https://tympanus.net/codrops/",
+    "group": "Authors & groups",
+    "letter": "C",
+    "feed": "https://tympanus.net/codrops/feed/"
+  },
+  {
+    "name": "Daily JS",
+    "url": "https://medium.com/dailyjs",
+    "group": "Authors & groups",
+    "letter": "D",
+    "feed": "https://medium.com/feed/dailyjs"
+  },
+  {
+    "name": "Daily Tech Video",
+    "url": "http://dailytechvideo.com/",
+    "group": "Authors & groups",
+    "letter": "D",
+    "feed": "https://dailytechvideo.com/feed/"
+  },
+  {
+    "name": "Dan Luu",
+    "url": "https://danluu.com/",
+    "group": "Authors & groups",
+    "letter": "D",
+    "feed": "https://danluu.com/atom.xml"
+  },
+  {
+    "name": "Daniel Doubrovkine (dB.)",
+    "url": "http://code.dblock.org/",
+    "group": "Authors & groups",
+    "letter": "D",
+    "feed": "https://code.dblock.org/feed.xml"
+  },
+  {
+    "name": "Daniel Schmidt",
+    "url": "https://medium.com/@dschmidt1992",
+    "group": "Authors & groups",
+    "letter": "D",
+    "feed": "https://medium.com/feed/@dschmidt1992"
+  },
+  {
+    "name": "Dave Beazley",
+    "url": "http://www.dabeaz.com/blog.html",
+    "group": "Authors & groups",
+    "letter": "D"
+  },
+  {
+    "name": "Dave Cheney",
+    "url": "https://dave.cheney.net/",
+    "group": "Authors & groups",
+    "letter": "D",
+    "feed": "https://dave.cheney.net/feed"
+  },
+  {
+    "name": "David Walsh",
+    "url": "https://davidwalsh.name/",
+    "group": "Authors & groups",
+    "letter": "D",
+    "feed": "https://davidwalsh.name/feed/atom"
+  },
+  {
+    "name": "Dean Hume",
+    "url": "http://deanhume.com/",
+    "group": "Authors & groups",
+    "letter": "D",
+    "feed": "https://deanhume.com/rss/"
+  },
+  {
+    "name": "Dennis Felsing",
+    "url": "https://hookrace.net/",
+    "group": "Authors & groups",
+    "letter": "D",
+    "feed": "https://hookrace.net/blog/feed/"
+  },
+  {
+    "name": "Dereuromark",
+    "url": "http://www.dereuromark.de/",
+    "group": "Authors & groups",
+    "letter": "D",
+    "feed": "https://www.dereuromark.de/feed/"
+  },
+  {
+    "name": "Domenico Luciani",
+    "url": "https://domenicoluciani.com",
+    "group": "Authors & groups",
+    "letter": "D",
+    "feed": "https://domenicoluciani.com/feed.xml"
+  },
+  {
+    "name": "Dot Dev (.dev)",
+    "url": "https://dotdev.co",
+    "group": "Authors & groups",
+    "letter": "D",
+    "feed": "https://dotdev.co/feed/"
+  },
+  {
+    "name": "Dragan Djuric",
+    "url": "http://dragan.rocks",
+    "group": "Authors & groups",
+    "letter": "D",
+    "feed": "https://dragan.rocks/feed.xml"
+  },
+  {
+    "name": "Dragan Gaic",
+    "url": "http://www.gajotres.net/",
+    "group": "Authors & groups",
+    "letter": "D",
+    "feed": "http://www.gajotres.net/feed/"
+  },
+  {
+    "name": "Drew DeVault",
+    "url": "https://drewdevault.com/",
+    "group": "Authors & groups",
+    "letter": "D",
+    "feed": "https://drewdevault.com/blog/index.xml"
+  },
+  {
+    "name": "Edan Kwan",
+    "url": "http://blog.edankwan.com/",
+    "group": "Authors & groups",
+    "letter": "E"
+  },
+  {
+    "name": "Eddie Smith",
+    "url": "http://www.practicallyefficient.com/",
+    "group": "Authors & groups",
+    "letter": "E",
+    "feed": "http://www.practicallyefficient.com/feed.xml"
+  },
+  {
+    "name": "Edgar Aroutiounian",
+    "url": "https://hyegar.com/",
+    "group": "Authors & groups",
+    "letter": "E",
+    "feed": "https://hyegar.com/index.xml"
+  },
+  {
+    "name": "Edward Faulkner",
+    "url": "https://eaf4.com/",
+    "group": "Authors & groups",
+    "letter": "E",
+    "feed": "https://eaf4.com/rss/"
+  },
+  {
+    "name": "Elegant Code",
+    "url": "http://elegantcode.com/",
+    "group": "Authors & groups",
+    "letter": "E",
+    "feed": "https://elegantcode.com/feed/"
+  },
+  {
+    "name": "Eli Bendersky",
+    "url": "http://eli.thegreenplace.net/",
+    "group": "Authors & groups",
+    "letter": "E",
+    "feed": "https://eli.thegreenplace.net/feeds/all.atom.xml"
+  },
+  {
+    "name": "Eric Elliot",
+    "url": "https://medium.com/javascript-scene/",
+    "group": "Authors & groups",
+    "letter": "E",
+    "feed": "https://medium.com/feed/javascript-scene"
+  },
+  {
+    "name": "Eric Lippert",
+    "url": "https://ericlippert.com/",
+    "group": "Authors & groups",
+    "letter": "E",
+    "feed": "https://ericlippert.com/feed/"
+  },
+  {
+    "name": "Erik Runyon",
+    "url": "https://erikrunyon.com/",
+    "group": "Authors & groups",
+    "letter": "E",
+    "feed": "https://erikrunyon.com/feed.xml"
+  },
+  {
+    "name": "Evan Hahn",
+    "url": "http://evanhahn.com/",
+    "group": "Authors & groups",
+    "letter": "E",
+    "feed": "https://evanhahn.com/blog/index.xml"
+  },
+  {
+    "name": "Evan Jones",
+    "url": "http://www.evanjones.ca/chronological.html",
+    "group": "Authors & groups",
+    "letter": "E",
+    "feed": "http://www.evanjones.ca/index.rss"
+  },
+  {
+    "name": "Evan Miller",
+    "url": "http://www.evanmiller.org/",
+    "group": "Authors & groups",
+    "letter": "E",
+    "feed": "http://www.evanmiller.org/news.xml"
+  },
+  {
+    "name": "Federico Cargnelutti",
+    "url": "https://blog.fedecarg.com/",
+    "group": "Authors & groups",
+    "letter": "F",
+    "feed": "https://blog.fedecarg.com/feed/"
+  },
+  {
+    "name": "Federico Tomassetti",
+    "url": "https://tomassetti.me/",
+    "group": "Authors & groups",
+    "letter": "F",
+    "feed": "https://tomassetti.me/wp-json/wp/v2/pages/6218"
+  },
+  {
+    "name": "Filippo Valsorda",
+    "url": "https://blog.filippo.io/",
+    "group": "Authors & groups",
+    "letter": "F",
+    "feed": "https://words.filippo.io/rss/"
+  },
+  {
+    "name": "Freek Van der Herten",
+    "url": "https://murze.be/",
+    "group": "Authors & groups",
+    "letter": "F",
+    "feed": "https://freek.dev/feed"
+  },
+  {
+    "name": "Gleb Bahmutov",
+    "url": "https://glebbahmutov.com/blog/",
+    "group": "Authors & groups",
+    "letter": "G",
+    "feed": "https://glebbahmutov.com/blog/atom.xml"
+  },
+  {
+    "name": "Graham King",
+    "url": "https://www.darkcoding.net/",
+    "group": "Authors & groups",
+    "letter": "G",
+    "feed": "https://www.darkcoding.net/index.xml"
+  },
+  {
+    "name": "Grzegorz Gajos",
+    "url": "http://ggajos.com/",
+    "group": "Authors & groups",
+    "letter": "G"
+  },
+  {
+    "name": "Guido van Rossum",
+    "url": "http://neopythonic.blogspot.com/",
+    "group": "Authors & groups",
+    "letter": "G",
+    "feed": "http://neopythonic.blogspot.com/feeds/posts/default"
+  },
+  {
+    "name": "Guilherme Rodrigues",
+    "url": "https://firstdoit.com/",
+    "group": "Authors & groups",
+    "letter": "G",
+    "feed": "https://firstdoit.com/feed"
+  },
+  {
+    "name": "Hayden James",
+    "url": "https://haydenjames.io/",
+    "group": "Authors & groups",
+    "letter": "H",
+    "feed": "https://haydenjames.io/feed"
+  },
+  {
+    "name": "Henrik Lau Eriksson",
+    "url": "https://conductofcode.io/",
+    "group": "Authors & groups",
+    "letter": "H",
+    "feed": "https://conductofcode.io/feed.xml"
+  },
+  {
+    "name": "Henrik Warne",
+    "url": "https://henrikwarne.com/",
+    "group": "Authors & groups",
+    "letter": "H",
+    "feed": "https://henrikwarne.com/feed/"
+  },
+  {
+    "name": "High Scalability",
+    "url": "http://highscalability.com/",
+    "group": "Authors & groups",
+    "letter": "H",
+    "feed": "https://highscalability.com/rss/"
+  },
+  {
+    "name": "Huon Wilson",
+    "url": "http://huonw.github.io/",
+    "group": "Authors & groups",
+    "letter": "H",
+    "feed": "http://huonw.github.io/blog/atom.xml"
+  },
+  {
+    "name": "Hypriot",
+    "url": "http://blog.hypriot.com/",
+    "group": "Authors & groups",
+    "letter": "H",
+    "feed": "https://blog.hypriot.com/index.xml"
+  },
+  {
+    "name": "Ian Hummel",
+    "url": "https://themodernlife.github.io/",
+    "group": "Authors & groups",
+    "letter": "I",
+    "feed": "https://themodernlife.github.io/feed.xml"
+  },
+  {
+    "name": "Idontgetoutmuch's Weblog",
+    "url": "https://idontgetoutmuch.wordpress.com/",
+    "group": "Authors & groups",
+    "letter": "I",
+    "feed": "https://idontgetoutmuch.wordpress.com/feed/"
+  },
+  {
+    "name": "Ievgen Kuzminov",
+    "url": "http://stdout.in/",
+    "group": "Authors & groups",
+    "letter": "I",
+    "feed": "http://stdout.in/en/cat/all.rss"
+  },
+  {
+    "name": "Ilija Eftimov",
+    "url": "http://ieftimov.com/",
+    "group": "Authors & groups",
+    "letter": "I",
+    "feed": "http://ieftimov.com/index.xml"
+  },
+  {
+    "name": "Ilya Grigorik",
+    "url": "https://www.igvita.com/",
+    "group": "Authors & groups",
+    "letter": "I",
+    "feed": "https://ilya.grigorik.com/essays/rss/"
+  },
+  {
+    "name": "Itamar Turner-Trauring",
+    "url": "https://codewithoutrules.com",
+    "group": "Authors & groups",
+    "letter": "I",
+    "feed": "https://codewithoutrules.com/atom.xml"
+  },
+  {
+    "name": "Jacopo Tarantino",
+    "url": "https://jack.ofspades.com/",
+    "group": "Authors & groups",
+    "letter": "J",
+    "feed": "https://jack.ofspades.com/rss/index.html"
+  },
+  {
+    "name": "Jake Trent",
+    "url": "https://jaketrent.com",
+    "group": "Authors & groups",
+    "letter": "J",
+    "feed": "https://jaketrent.com/post/feed.xml"
+  },
+  {
+    "name": "Jake Wharton",
+    "url": "http://jakewharton.com/blog",
+    "group": "Authors & groups",
+    "letter": "J",
+    "feed": "https://jakewharton.com/atom.xml"
+  },
+  {
+    "name": "Jake Yesbeck",
+    "url": "http://jakeyesbeck.com/",
+    "group": "Authors & groups",
+    "letter": "J",
+    "feed": "http://jakeyesbeck.com/atom.xml"
+  },
+  {
+    "name": "James Hague",
+    "url": "http://prog21.dadgum.com/",
+    "group": "Authors & groups",
+    "letter": "J",
+    "feed": "http://prog21.dadgum.com/atom.xml"
+  },
+  {
+    "name": "James Long",
+    "url": "http://jlongster.com/archive",
+    "group": "Authors & groups",
+    "letter": "J",
+    "feed": "https://archive.jlongster.com/atom.xml"
+  },
+  {
+    "name": "Jamis Buck",
+    "url": "http://weblog.jamisbuck.org/",
+    "group": "Authors & groups",
+    "letter": "J",
+    "feed": "http://feeds.feedburner.com/buckblog"
+  },
+  {
+    "name": "Jan Lelis",
+    "url": "https://idiosyncratic-ruby.com/",
+    "group": "Authors & groups",
+    "letter": "J",
+    "feed": "https://idiosyncratic-ruby.com/feed.xml"
+  },
+  {
+    "name": "Jay Fields",
+    "url": "http://blog.jayfields.com",
+    "group": "Authors & groups",
+    "letter": "J",
+    "feed": "http://blog.jayfields.com/feeds/posts/default"
+  },
+  {
+    "name": "Jeff Atwood",
+    "url": "https://blog.codinghorror.com/",
+    "group": "Authors & groups",
+    "letter": "J",
+    "feed": "https://blog.codinghorror.com/rss/"
+  },
+  {
+    "name": "Jeff Preshing",
+    "url": "http://preshing.com/",
+    "group": "Authors & groups",
+    "letter": "J",
+    "feed": "http://preshing.com/feed"
+  },
+  {
+    "name": "Jeremy Kun",
+    "url": "https://jeremykun.com/",
+    "group": "Authors & groups",
+    "letter": "J",
+    "feed": "https://www.jeremykun.com/index.xml"
+  },
+  {
+    "name": "Jerry Gamblin",
+    "url": "https://jerrygamblin.com/",
+    "group": "Authors & groups",
+    "letter": "J",
+    "feed": "https://jerrygamblin.com/feed/"
+  },
+  {
+    "name": "Jesal Gadhia",
+    "url": "https://jes.al/",
+    "group": "Authors & groups",
+    "letter": "J",
+    "feed": "https://jes.al/atom.xml"
+  },
+  {
+    "name": "Jessie Frazelle",
+    "url": "https://blog.jessfraz.com/",
+    "group": "Authors & groups",
+    "letter": "J",
+    "feed": "https://blog.jessfraz.com/index.xml"
+  },
+  {
+    "name": "Joe Armstrong",
+    "url": "https://joearms.github.io/",
+    "group": "Authors & groups",
+    "letter": "J"
+  },
+  {
+    "name": "Joe Nelson",
+    "url": "https://begriffs.com/",
+    "group": "Authors & groups",
+    "letter": "J",
+    "feed": "https://begriffs.com/atom.xml"
+  },
+  {
+    "name": "Joel Spolsky",
+    "url": "https://www.joelonsoftware.com/",
+    "group": "Authors & groups",
+    "letter": "J",
+    "feed": "https://www.joelonsoftware.com/feed/"
+  },
+  {
+    "name": "Johannes Brodwall",
+    "url": "http://johannesbrodwall.com/",
+    "group": "Authors & groups",
+    "letter": "J",
+    "feed": "http://johannesbrodwall.com/index.xml"
+  },
+  {
+    "name": "John Resig",
+    "url": "https://johnresig.com/category/blog/",
+    "group": "Authors & groups",
+    "letter": "J",
+    "feed": "https://feeds.feedburner.com/JohnResig"
+  },
+  {
+    "name": "John Wittenauer",
+    "url": "http://www.johnwittenauer.net/",
+    "group": "Authors & groups",
+    "letter": "J",
+    "feed": "https://www.johnwittenauer.net/rss/"
+  },
+  {
+    "name": "Jon Skeet",
+    "url": "https://codeblog.jonskeet.uk/",
+    "group": "Authors & groups",
+    "letter": "J",
+    "feed": "https://codeblog.jonskeet.uk/feed/"
+  },
+  {
+    "name": "Jonathan Dekhtiar",
+    "url": "http://www.born2data.com/",
+    "group": "Authors & groups",
+    "letter": "J",
+    "feed": "http://www.born2data.com/feed_atom.xml"
+  },
+  {
+    "name": "Jonathan Snook",
+    "url": "https://snook.ca/",
+    "group": "Authors & groups",
+    "letter": "J",
+    "feed": "https://snook.ca/jonathan/index.rdf"
+  },
+  {
+    "name": "Josh Haberman",
+    "url": "http://blog.reverberate.org/",
+    "group": "Authors & groups",
+    "letter": "J",
+    "feed": "https://blog.reverberate.org/feed.xml"
+  },
+  {
+    "name": "Josh Sherman",
+    "url": "https://joshtronic.com/",
+    "group": "Authors & groups",
+    "letter": "J",
+    "feed": "https://joshtronic.com/feed/"
+  },
+  {
+    "name": "Juan Treminio",
+    "url": "https://jtreminio.com",
+    "group": "Authors & groups",
+    "letter": "J",
+    "feed": "https://jtreminio.com/feed"
+  },
+  {
+    "name": "Julia Evans",
+    "url": "https://jvns.ca/",
+    "group": "Authors & groups",
+    "letter": "J",
+    "feed": "https://jvns.ca/atom.xml"
+  },
+  {
+    "name": "Junior Grossi",
+    "url": "https://blog.jgrossi.com/",
+    "group": "Authors & groups",
+    "letter": "J",
+    "feed": "https://blog.jgrossi.com/feed/"
+  },
+  {
+    "name": "Justin Weiss",
+    "url": "https://www.justinweiss.com/articles/archives/",
+    "group": "Authors & groups",
+    "letter": "J",
+    "feed": "https://www.justinweiss.com/atom.xml"
+  },
+  {
+    "name": "K. Harrison",
+    "url": "https://useyourloaf.com/",
+    "group": "Authors & groups",
+    "letter": "K",
+    "feed": "https://useyourloaf.com/blog/rss.xml"
+  },
+  {
+    "name": "Kai Hendry",
+    "url": "https://hendry.iki.fi/",
+    "group": "Authors & groups",
+    "letter": "K"
+  },
+  {
+    "name": "Kevin Burke",
+    "url": "https://kev.inburke.com/",
+    "group": "Authors & groups",
+    "letter": "K",
+    "feed": "https://kevin.burke.dev/feed/"
+  },
+  {
+    "name": "Kirill Shevchenko",
+    "url": "https://medium.com/@kirill_shevch",
+    "group": "Authors & groups",
+    "letter": "K",
+    "feed": "https://medium.com/feed/@kirill_shevch"
+  },
+  {
+    "name": "Kyle Kingsbury",
+    "url": "https://aphyr.com/",
+    "group": "Authors & groups",
+    "letter": "K",
+    "feed": "https://aphyr.com/posts.atom"
+  },
+  {
+    "name": "Lambda the Ultimate",
+    "url": "http://lambda-the-ultimate.org/",
+    "group": "Authors & groups",
+    "letter": "L",
+    "feed": "http://lambda-the-ultimate.org/rss.xml"
+  },
+  {
+    "name": "Larry Land",
+    "url": "https://lg.io/",
+    "group": "Authors & groups",
+    "letter": "L",
+    "feed": "https://lg.io/feed.xml"
+  },
+  {
+    "name": "Lazarus Lazaridis",
+    "url": "https://iridakos.com",
+    "group": "Authors & groups",
+    "letter": "L",
+    "feed": "https://iridakos.com/feed.xml"
+  },
+  {
+    "name": "Lea Verou",
+    "url": "http://lea.verou.me/",
+    "group": "Authors & groups",
+    "letter": "L",
+    "feed": "http://lea.verou.me/feed.xml"
+  },
+  {
+    "name": "Lerner Consulting Blog",
+    "url": "http://blog.lerner.co.il/",
+    "group": "Authors & groups",
+    "letter": "L",
+    "feed": "http://blog.lerner.co.il/feed"
+  },
+  {
+    "name": "Life Plus Linux",
+    "url": "http://lifepluslinux.blogspot.in/",
+    "group": "Authors & groups",
+    "letter": "L",
+    "feed": "http://lifepluslinux.blogspot.com/feeds/posts/default"
+  },
+  {
+    "name": "LiveOverflow",
+    "url": "https://liveoverflow.com/blog/index.html",
+    "group": "Authors & groups",
+    "letter": "L"
+  },
+  {
+    "name": "Luciano Mammino",
+    "url": "https://loige.co/",
+    "group": "Authors & groups",
+    "letter": "L",
+    "feed": "https://loige.co/rss.xml"
+  },
+  {
+    "name": "Marc Plano-Lesay",
+    "url": "https://enoent.fr",
+    "group": "Authors & groups",
+    "letter": "M",
+    "feed": "https://enoent.fr/index.xml"
+  },
+  {
+    "name": "Marcelo Rinesi",
+    "url": "https://blog.rinesi.com/",
+    "group": "Authors & groups",
+    "letter": "M",
+    "feed": "https://blog.rinesi.com/feed/"
+  },
+  {
+    "name": "Marco Pivetta",
+    "url": "http://ocramius.github.io/",
+    "group": "Authors & groups",
+    "letter": "M",
+    "feed": "https://ocramius.github.io/atom.xml"
+  },
+  {
+    "name": "Marek Majkowski",
+    "url": "https://idea.popcount.org/",
+    "group": "Authors & groups",
+    "letter": "M",
+    "feed": "https://idea.popcount.org/rss.xml"
+  },
+  {
+    "name": "Mark Seaborn",
+    "url": "http://lackingrhoticity.blogspot.de/",
+    "group": "Authors & groups",
+    "letter": "M",
+    "feed": "http://lackingrhoticity.blogspot.com/feeds/posts/default"
+  },
+  {
+    "name": "Martin Fowler",
+    "url": "https://martinfowler.com/",
+    "group": "Authors & groups",
+    "letter": "M",
+    "feed": "https://martinfowler.com/feed.atom"
+  },
+  {
+    "name": "Mary Rose Cook",
+    "url": "https://maryrosecook.com/blog/",
+    "group": "Authors & groups",
+    "letter": "M",
+    "feed": "https://maryrosecook.com/blog/feed.xml"
+  },
+  {
+    "name": "Matt Aimonetti",
+    "url": "https://matt.aimonetti.net/",
+    "group": "Authors & groups",
+    "letter": "M",
+    "feed": "https://matt.aimonetti.net/posts/index.xml"
+  },
+  {
+    "name": "Matt Cutts",
+    "url": "https://www.mattcutts.com/blog/",
+    "group": "Authors & groups",
+    "letter": "M",
+    "feed": "https://www.mattcutts.com/blog/feed/"
+  },
+  {
+    "name": "Matt Might",
+    "url": "http://matt.might.net/articles/",
+    "group": "Authors & groups",
+    "letter": "M",
+    "feed": "http://matt.might.net/articles/feed.rss"
+  },
+  {
+    "name": "Matt Warren",
+    "url": "http://mattwarren.org/",
+    "group": "Authors & groups",
+    "letter": "M",
+    "feed": "http://mattwarren.org/atom.xml"
+  },
+  {
+    "name": "Matthew Green",
+    "url": "https://blog.cryptographyengineering.com/",
+    "group": "Authors & groups",
+    "letter": "M",
+    "feed": "https://blog.cryptographyengineering.com/feed/"
+  },
+  {
+    "name": "Michael Crump",
+    "url": "https://michaelcrump.net/",
+    "group": "Authors & groups",
+    "letter": "M",
+    "feed": "https://www.michaelcrump.net/feed.xml"
+  },
+  {
+    "name": "Michael Herman",
+    "url": "http://mherman.org/",
+    "group": "Authors & groups",
+    "letter": "M",
+    "feed": "https://mherman.org/feed.xml"
+  },
+  {
+    "name": "Miguel Quinones",
+    "url": "https://www.miqu.me/",
+    "group": "Authors & groups",
+    "letter": "M",
+    "feed": "https://www.miqu.me/atom.xml"
+  },
+  {
+    "name": "Mike Ash",
+    "url": "https://www.mikeash.com/pyblog/",
+    "group": "Authors & groups",
+    "letter": "M",
+    "feed": "http://www.mikeash.com/pyblog/rss.py"
+  },
+  {
+    "name": "Mike Fogus",
+    "url": "http://blog.fogus.me/",
+    "group": "Authors & groups",
+    "letter": "M",
+    "feed": "http://blog.fogus.me/feed/"
+  },
+  {
+    "name": "Miro Cupak",
+    "url": "https://mirocupak.com/",
+    "group": "Authors & groups",
+    "letter": "M",
+    "feed": "https://mirocupak.com/feed.xml"
+  },
+  {
+    "name": "Monica Dinculescu",
+    "url": "https://meowni.ca/",
+    "group": "Authors & groups",
+    "letter": "M",
+    "feed": "https://meowni.ca/atom.xml"
+  },
+  {
+    "name": "Monstermuffin",
+    "url": "https://blog.monstermuffin.org/",
+    "group": "Authors & groups",
+    "letter": "M",
+    "feed": "https://blog.monstermuffin.org/index.xml"
+  },
+  {
+    "name": "Mykhailo Kozik",
+    "url": "http://mishadoff.com/",
+    "group": "Authors & groups",
+    "letter": "M",
+    "feed": "http://feeds.feedburner.com/mishadoff"
+  },
+  {
+    "name": "Nelson Elhage",
+    "url": "https://blog.nelhage.com/",
+    "group": "Authors & groups",
+    "letter": "N",
+    "feed": "https://blog.nelhage.com/atom.xml"
+  },
+  {
+    "name": "Nic Raboy",
+    "url": "https://www.thepolyglotdeveloper.com/blog/",
+    "group": "Authors & groups",
+    "letter": "N",
+    "feed": "https://www.thepolyglotdeveloper.com/blog/index.xml"
+  },
+  {
+    "name": "Nick Craver",
+    "url": "https://nickcraver.com/blog/",
+    "group": "Authors & groups",
+    "letter": "N",
+    "feed": "https://nickcraver.com/blog/feed.xml"
+  },
+  {
+    "name": "Nick Desaulniers",
+    "url": "https://nickdesaulniers.github.io/",
+    "group": "Authors & groups",
+    "letter": "N",
+    "feed": "https://nickdesaulniers.github.io/index.xml"
+  },
+  {
+    "name": "Nicolas Liochon",
+    "url": "http://blog.thislongrun.com/",
+    "group": "Authors & groups",
+    "letter": "N",
+    "feed": "http://blog.thislongrun.com/feeds/posts/default"
+  },
+  {
+    "name": "Nicolai Parlog (CodeFX)",
+    "url": "http://codefx.org",
+    "group": "Authors & groups",
+    "letter": "N",
+    "feed": "http://codefx.org/feed.xml"
+  },
+  {
+    "name": "Nikola Brežnjak",
+    "url": "http://www.nikola-breznjak.com/blog/",
+    "group": "Authors & groups",
+    "letter": "N",
+    "feed": "https://nikola-breznjak.com/blog/feed/atom/"
+  },
+  {
+    "name": "NSHipster",
+    "url": "http://nshipster.com/",
+    "group": "Authors & groups",
+    "letter": "N",
+    "feed": "http://nshipster.com/feed.xml"
+  },
+  {
+    "name": "Nate Berkopec",
+    "url": "http://www.nateberkopec.com/",
+    "group": "Authors & groups",
+    "letter": "N",
+    "feed": "https://www.nateberkopec.com/feed.xml"
+  },
+  {
+    "name": "Ofer Zelig",
+    "url": "https://fullstack.info",
+    "group": "Authors & groups",
+    "letter": "O",
+    "feed": "https://fullstack.info/feed/"
+  },
+  {
+    "name": "Ole Begemann",
+    "url": "https://oleb.net/blog/",
+    "group": "Authors & groups",
+    "letter": "O",
+    "feed": "https://oleb.net/blog/atom.xml"
+  },
+  {
+    "name": "Oona Räisänen",
+    "url": "http://www.windytan.com/",
+    "group": "Authors & groups",
+    "letter": "O",
+    "feed": "https://www.windytan.com/feeds/posts/default"
+  },
+  {
+    "name": "Pamela Fox",
+    "url": "http://blog.pamelafox.org/",
+    "group": "Authors & groups",
+    "letter": "P",
+    "feed": "http://blog.pamelafox.org/feeds/posts/default"
+  },
+  {
+    "name": "Pat Shaughnessy",
+    "url": "http://patshaughnessy.net/",
+    "group": "Authors & groups",
+    "letter": "P",
+    "feed": "http://feeds2.feedburner.com/patshaughnessy"
+  },
+  {
+    "name": "Paul Irish",
+    "url": "https://www.paulirish.com/",
+    "group": "Authors & groups",
+    "letter": "P",
+    "feed": "https://feeds.feedburner.com/paul-irish"
+  },
+  {
+    "name": "Paul Lewis",
+    "url": "https://aerotwist.com/blog/",
+    "group": "Authors & groups",
+    "letter": "P",
+    "feed": "https://aerotwist.com/blog/feed/"
+  },
+  {
+    "name": "Paweł Chudzik",
+    "url": "https://blog.pchudzik.com/",
+    "group": "Authors & groups",
+    "letter": "P",
+    "feed": "https://blog.pchudzik.com/index.xml"
+  },
+  {
+    "name": "Peter Norvig",
+    "url": "http://norvig.com/",
+    "group": "Authors & groups",
+    "letter": "P",
+    "feed": "http://www.norvig.com/rss-feed.xml"
+  },
+  {
+    "name": "Peter Steinberger",
+    "url": "http://petersteinberger.com/",
+    "group": "Authors & groups",
+    "letter": "P",
+    "feed": "http://petersteinberger.com/atom.xml"
+  },
+  {
+    "name": "Peteris Krumins",
+    "url": "http://www.catonmat.net/blog/",
+    "group": "Authors & groups",
+    "letter": "P",
+    "feed": "https://catonmat.net/feed"
+  },
+  {
+    "name": "Petr Mitrichev",
+    "url": "http://petr-mitrichev.blogspot.com/",
+    "group": "Authors & groups",
+    "letter": "P",
+    "feed": "https://blog.mitrichev.ch/feeds/posts/default"
+  },
+  {
+    "name": "Philip Walton",
+    "url": "https://philipwalton.com/",
+    "group": "Authors & groups",
+    "letter": "P",
+    "feed": "https://feeds.feedburner.com/philipwalton"
+  },
+  {
+    "name": "Philipp Oppermann",
+    "url": "https://os.phil-opp.com/",
+    "group": "Authors & groups",
+    "letter": "P",
+    "feed": "https://os.phil-opp.com/rss.xml"
+  },
+  {
+    "name": "Pony Foo",
+    "url": "https://ponyfoo.com/",
+    "group": "Authors & groups",
+    "letter": "P",
+    "feed": "https://feeds.feedburner.com/ponyfoo"
+  },
+  {
+    "name": "Piotr Pasich",
+    "url": "http://piotrpasich.com/",
+    "group": "Authors & groups",
+    "letter": "P",
+    "feed": "http://piotrpasich.com/feed/"
+  },
+  {
+    "name": "Rachel Kroll",
+    "url": "https://rachelbythebay.com/w/",
+    "group": "Authors & groups",
+    "letter": "R",
+    "feed": "https://rachelbythebay.com/w/atom.xml"
+  },
+  {
+    "name": "Radek Pazdera",
+    "url": "http://radek.io",
+    "group": "Authors & groups",
+    "letter": "R",
+    "feed": "http://radek.io/rss"
+  },
+  {
+    "name": "Radim Řehůřek",
+    "url": "https://radimrehurek.com/blog/",
+    "group": "Authors & groups",
+    "letter": "R",
+    "feed": "https://radimrehurek.com/feed/"
+  },
+  {
+    "name": "Ramon Fried",
+    "url": "https://nativeguru.wordpress.com/",
+    "group": "Authors & groups",
+    "letter": "R",
+    "feed": "https://nativeguru.wordpress.com/feed/"
+  },
+  {
+    "name": "Ray Wenderlich",
+    "url": "https://www.raywenderlich.com/",
+    "group": "Authors & groups",
+    "letter": "R",
+    "feed": "https://www.raywenderlich.com/feed"
+  },
+  {
+    "name": "Raymond Chen",
+    "url": "https://blogs.msdn.microsoft.com/oldnewthing/",
+    "group": "Authors & groups",
+    "letter": "R",
+    "feed": "https://devblogs.microsoft.com/oldnewthing/feed"
+  },
+  {
+    "name": "Raymond Hettinger",
+    "url": "https://rhettinger.wordpress.com/",
+    "group": "Authors & groups",
+    "letter": "R",
+    "feed": "https://rhettinger.wordpress.com/feed/"
+  },
+  {
+    "name": "ReactJS News",
+    "url": "https://reactjsnews.com",
+    "group": "Authors & groups",
+    "letter": "R",
+    "feed": "https://reactjsnews.com/feed.xml"
+  },
+  {
+    "name": "Real Python",
+    "url": "https://realpython.com/blog/",
+    "group": "Authors & groups",
+    "letter": "R",
+    "feed": "https://realpython.com/atom.xml"
+  },
+  {
+    "name": "Reginald Braithwaite",
+    "url": "http://raganwald.com/#essays",
+    "group": "Authors & groups",
+    "letter": "R",
+    "feed": "https://raganwald.com/atom.xml"
+  },
+  {
+    "name": "Regular Geek",
+    "url": "http://regulargeek.com/",
+    "group": "Authors & groups",
+    "letter": "R",
+    "feed": "https://regulargeek.com/feed/"
+  },
+  {
+    "name": "Rob Allen",
+    "url": "https://akrabat.com/",
+    "group": "Authors & groups",
+    "letter": "R",
+    "feed": "https://akrabat.com/feed/"
+  },
+  {
+    "name": "Robert C. Martin",
+    "url": "http://blog.cleancoder.com/",
+    "group": "Authors & groups",
+    "letter": "R",
+    "feed": "http://blog.cleancoder.com/atom.xml"
+  },
+  {
+    "name": "Robin Ward",
+    "url": "https://eviltrout.com/",
+    "group": "Authors & groups",
+    "letter": "R",
+    "feed": "https://eviltrout.com/feed.xml"
+  },
+  {
+    "name": "Robin Wilson",
+    "url": "http://blog.rtwilson.com/",
+    "group": "Authors & groups",
+    "letter": "R",
+    "feed": "https://blog.rtwilson.com/feed/"
+  },
+  {
+    "name": "Ruslan Spivak",
+    "url": "https://ruslanspivak.com/",
+    "group": "Authors & groups",
+    "letter": "R",
+    "feed": "https://ruslanspivak.com/feeds/all.atom.xml"
+  },
+  {
+    "name": "Sam Saffron",
+    "url": "https://samsaffron.com/",
+    "group": "Authors & groups",
+    "letter": "S",
+    "feed": "http://samsaffron.com/posts.rss"
+  },
+  {
+    "name": "Schakko",
+    "url": "https://schakko.de",
+    "group": "Authors & groups",
+    "letter": "S",
+    "feed": "https://www.schakko.de/feed/"
+  },
+  {
+    "name": "Scott Hanselman",
+    "url": "http://www.hanselman.com/blog/",
+    "group": "Authors & groups",
+    "letter": "S",
+    "feed": "http://feeds.hanselman.com/ScottHanselman"
+  },
+  {
+    "name": "Scott Johnson",
+    "url": "http://www.fuzzyblog.io/blog/",
+    "group": "Authors & groups",
+    "letter": "S",
+    "feed": "http://fuzzyblog.io/blog/feed.xml"
+  },
+  {
+    "name": "Srinivas Tamada",
+    "url": "https://www.9lessons.info/",
+    "group": "Authors & groups",
+    "letter": "S",
+    "feed": "https://www.9lessons.info/feeds/posts/default"
+  },
+  {
+    "name": "Stack Abuse",
+    "url": "http://www.stackabuse.com/",
+    "group": "Authors & groups",
+    "letter": "S",
+    "feed": "https://stackabuse.com/rss/"
+  },
+  {
+    "name": "Stanko Tadić",
+    "url": "https://muffinman.io",
+    "group": "Authors & groups",
+    "letter": "S",
+    "feed": "https://muffinman.io/atom.xml"
+  },
+  {
+    "name": "Stefan Parker",
+    "url": "http://codebeforethehorse.tumblr.com/",
+    "group": "Authors & groups",
+    "letter": "S",
+    "feed": "https://codebeforethehorse.tumblr.com/rss"
+  },
+  {
+    "name": "Stephen Colebourne",
+    "url": "http://blog.joda.org/",
+    "group": "Authors & groups",
+    "letter": "S",
+    "feed": "https://blog.joda.org/feeds/posts/default"
+  },
+  {
+    "name": "Steve Bellovin",
+    "url": "https://www.cs.columbia.edu/~smb/blog/control/",
+    "group": "Authors & groups",
+    "letter": "S",
+    "feed": "https://www.cs.columbia.edu/~smb/blog/control/blog.xml"
+  },
+  {
+    "name": "Steve Yegge",
+    "url": "https://steve-yegge.blogspot.com/",
+    "group": "Authors & groups",
+    "letter": "S",
+    "feed": "https://steve-yegge.blogspot.com/feeds/posts/default"
+  },
+  {
+    "name": "Swizec Teller",
+    "url": "https://swizec.com/blog/",
+    "group": "Authors & groups",
+    "letter": "S",
+    "feed": "https://swizec.com/rss.xml"
+  },
+  {
+    "name": "Tania Rascia",
+    "url": "https://tania.dev/",
+    "group": "Authors & groups",
+    "letter": "T",
+    "feed": "https://tania.dev/rss.xml"
+  },
+  {
+    "name": "The Coded Self",
+    "url": "http://www.thecodedself.com",
+    "group": "Authors & groups",
+    "letter": "T",
+    "feed": "https://www.thecodedself.com/feed.xml"
+  },
+  {
+    "name": "The Daily WTF",
+    "url": "http://thedailywtf.com/",
+    "group": "Authors & groups",
+    "letter": "T",
+    "feed": "https://syndication.thedailywtf.com/TheDailyWtf"
+  },
+  {
+    "name": "Thomas Young",
+    "url": "http://upcoder.com",
+    "group": "Authors & groups",
+    "letter": "T",
+    "feed": "http://upcoder.com/feed"
+  },
+  {
+    "name": "Tikhon Jelvis",
+    "url": "http://jelv.is/blog/",
+    "group": "Authors & groups",
+    "letter": "T",
+    "feed": "http://jelv.is/blog/rss.xml"
+  },
+  {
+    "name": "T.J. Maher",
+    "url": "http://adventuresinautomation.blogspot.com/",
+    "group": "Authors & groups",
+    "letter": "T",
+    "feed": "https://www.tjmaher.com/feeds/posts/default"
+  },
+  {
+    "name": "Una Kravets",
+    "url": "https://una.im/",
+    "group": "Authors & groups",
+    "letter": "U",
+    "feed": "https://una.im/rss.xml"
+  },
+  {
+    "name": "Undocumented Matlab",
+    "url": "http://undocumentedmatlab.com/",
+    "group": "Authors & groups",
+    "letter": "U",
+    "feed": "https://undocumentedmatlab.com/feed"
+  },
+  {
+    "name": "Vanilla Java",
+    "url": "http://vanillajava.blogspot.com/",
+    "group": "Authors & groups",
+    "letter": "V",
+    "feed": "http://blog.vanillajava.blog/feeds/posts/default"
+  },
+  {
+    "name": "Vlad Mihalcea",
+    "url": "https://vladmihalcea.com/",
+    "group": "Authors & groups",
+    "letter": "V",
+    "feed": "https://vladmihalcea.com/feed/"
+  },
+  {
+    "name": "Wilfred Hughes",
+    "url": "http://www.wilfred.me.uk/",
+    "group": "Authors & groups",
+    "letter": "W",
+    "feed": "http://www.wilfred.me.uk/rss.xml"
+  },
+  {
+    "name": "William Kennedy",
+    "url": "https://www.goinggo.net/",
+    "group": "Authors & groups",
+    "letter": "W",
+    "feed": "https://www.goinggo.net/blog/index.xml"
+  },
+  {
+    "name": "Wojtek Gawroński",
+    "url": "http://www.afronski.pl/",
+    "group": "Authors & groups",
+    "letter": "W",
+    "feed": "http://www.afronski.pl/feed.xml"
+  },
+  {
+    "name": "Yegor Bugayenko",
+    "url": "http://www.yegor256.com/",
+    "group": "Authors & groups",
+    "letter": "Y",
+    "feed": "https://www.yegor256.com/rss.xml"
+  },
+  {
+    "name": "Yifan Lu",
+    "url": "http://yifan.lu/",
+    "group": "Authors & groups",
+    "letter": "Y",
+    "feed": "http://yifan.lu/feed.xml"
+  },
+  {
+    "name": "Zach Holman",
+    "url": "https://zachholman.com/",
+    "group": "Authors & groups",
+    "letter": "Z",
+    "feed": "https://zachholman.com/atom.xml"
+  },
+  {
+    "name": "Zolmeister",
+    "url": "https://zolmeister.com/",
+    "group": "Authors & groups",
+    "letter": "Z",
+    "feed": "https://zolmeister.com/feeds/posts/default"
+  },
+  {
+    "name": "Android",
+    "url": "https://android-developers.blogspot.com/",
+    "group": "Technologies",
+    "letter": "A",
+    "feed": "https://android-developers.googleblog.com/feeds/posts/default"
+  },
+  {
+    "name": "Bootstrap.com",
+    "url": "https://blog.getbootstrap.com/",
+    "group": "Technologies",
+    "letter": "B",
+    "feed": "https://blog.getbootstrap.com/feed.xml"
+  },
+  {
+    "name": "Crystal",
+    "url": "https://crystal-lang.org/",
+    "group": "Technologies",
+    "letter": "C",
+    "feed": "https://crystal-lang.org/feed.xml"
+  },
+  {
+    "name": "Go",
+    "url": "https://blog.golang.org/",
+    "group": "Technologies",
+    "letter": "G",
+    "feed": "https://blog.golang.org/blog/feed.atom"
+  },
+  {
+    "name": "IPFS",
+    "url": "https://ipfs.io/blog/",
+    "group": "Technologies",
+    "letter": "I",
+    "feed": "https://blog.ipfs.tech/index.xml"
+  },
+  {
+    "name": "jOOQ",
+    "url": "https://blog.jooq.org/",
+    "group": "Technologies",
+    "letter": "J",
+    "feed": "https://blog.jooq.org/feed/"
+  },
+  {
+    "name": "Kotlin",
+    "url": "https://blog.jetbrains.com/kotlin/",
+    "group": "Technologies",
+    "letter": "K",
+    "feed": "https://blog.jetbrains.com/kotlin/feed/"
+  },
+  {
+    "name": "Laravel",
+    "url": "https://laravel-news.com/blog/",
+    "group": "Technologies",
+    "letter": "L",
+    "feed": "https://feed.laravel-news.com/"
+  },
+  {
+    "name": "Microsoft Edge",
+    "url": "https://blogs.windows.com/msedgedev/",
+    "group": "Technologies",
+    "letter": "M",
+    "feed": "https://blogs.windows.com/msedgedev/wp-json/wp/v2/pages/24431"
+  },
+  {
+    "name": ".NET",
+    "url": "https://blogs.msdn.microsoft.com/dotnet/",
+    "group": "Technologies",
+    "letter": "N",
+    "feed": "https://devblogs.microsoft.com/dotnet/feed/"
+  },
+  {
+    "name": "React Native",
+    "url": "http://facebook.github.io/react-native/blog/",
+    "group": "Technologies",
+    "letter": "R",
+    "feed": "http://facebook.github.io/blog/rss.xml"
+  },
+  {
+    "name": "Red",
+    "url": "http://www.red-lang.org",
+    "group": "Technologies",
+    "letter": "R",
+    "feed": "https://www.red-lang.org/feeds/posts/default"
+  },
+  {
+    "name": "RocksDB",
+    "url": "http://rocksdb.org/blog",
+    "group": "Technologies",
+    "letter": "R",
+    "feed": "http://rocksdb.org/feed.xml"
+  },
+  {
+    "name": "Rust",
+    "url": "https://blog.rust-lang.org/",
+    "group": "Technologies",
+    "letter": "R",
+    "feed": "https://blog.rust-lang.org/feed.xml"
+  },
+  {
+    "name": "Sketch",
+    "url": "https://blog.sketchapp.com/",
+    "group": "Technologies",
+    "letter": "S",
+    "feed": "https://blog.sketchapp.com/blog/feed.xml"
+  },
+  {
+    "name": "Swift",
+    "url": "https://developer.apple.com/swift/blog/",
+    "group": "Technologies",
+    "letter": "S",
+    "feed": "https://developer.apple.com/swift/blog/news.rss"
+  }
+]

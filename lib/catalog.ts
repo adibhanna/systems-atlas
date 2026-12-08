@@ -1,0 +1,210 @@
+import patterns from "@/data/patterns.json";
+import reliability from "@/data/reliability.json";
+import fundamentals from "@/data/fundamentals.json";
+import archive from "@/data/archive.json";
+import blogs from "@/data/blogs.json";
+import vocabularyData from "@/data/vocabulary.json";
+import { collectionIds, collections } from "./collections";
+import {
+  tracks,
+  type Lesson,
+  type SearchEntry,
+  type Section,
+  type TopicCard,
+} from "./types";
+
+export const lessons = [
+  ...patterns,
+  ...reliability,
+  ...fundamentals,
+] as Lesson[];
+const highlighted = [
+  "leader-and-followers",
+  "design-for-resilience",
+  "load-balancing",
+  "majority-quorum",
+  "least-privilege",
+  "bloom-filters",
+  "write-ahead-log",
+  "design-for-recovery",
+  "retries",
+];
+const bySlug = new Map(lessons.map((lesson) => [lesson.slug, lesson]));
+export const orderedLessons = [
+  ...highlighted.map((slug) => bySlug.get(slug)!),
+  ...lessons.filter((lesson) => !highlighted.includes(lesson.slug)),
+];
+export const topicCards: TopicCard[] = orderedLessons.map(
+  ({ slug, title, track, illustration, summary, order }) => ({
+    slug,
+    title,
+    track,
+    illustration,
+    summary,
+    order,
+  }),
+);
+export const getLesson = (slug: string) => bySlug.get(slug);
+export const vocabulary: Record<
+  string,
+  { definition: string; lesson: string }
+> = vocabularyData;
+export const termId = (name: string) =>
+  "term-" + name.toLowerCase().replace(/\s+/g, "-");
+export const collectionCounts = {
+  patterns: patterns.length,
+  reliability: reliability.length,
+  fundamentals: fundamentals.length,
+  blogs: blogs.length,
+  archive: archive.length,
+};
+export const sources = {
+  patterns: {
+    name: "Patterns of Distributed Systems",
+    author: "Unmesh Joshi",
+    url: "https://martinfowler.com/articles/patterns-of-distributed-systems/",
+  },
+  reliability: {
+    name: "Building Secure and Reliable Systems",
+    author: "Google",
+    url: "https://google.github.io/building-secure-and-reliable-systems/raw/toc.html",
+  },
+  fundamentals: {
+    name: "Visual essays",
+    author: "Sam Rose",
+    url: "https://samwho.dev/",
+  },
+  blogs: {
+    name: "Engineering Blogs",
+    author: "Kilim Choi and contributors",
+    url: "https://github.com/kilimchoi/engineering-blogs",
+  },
+};
+
+const aliases: Record<string, string[]> = {
+  "leader-and-followers": [
+    "primary replica",
+    "single leader replication",
+    "leader follower",
+  ],
+  "two-phase-commit": ["2pc", "distributed transaction", "atomic commitment"],
+  "write-ahead-log": ["wal", "redo log", "crash recovery"],
+  "hybrid-clock": ["hlc", "hybrid logical clock"],
+  "clock-bound-wait": ["clock uncertainty", "commit wait"],
+  "denial-of-service-defense": [
+    "dos",
+    "ddos",
+    "overload defense",
+    "load shedding",
+  ],
+  "least-privilege": ["zero trust", "access control", "authorization"],
+  "operating-a-certificate-authority": [
+    "ca",
+    "pki",
+    "certificate signing",
+    "tls",
+  ],
+  retries: ["exponential backoff", "jitter", "retry budget"],
+  "load-balancing": ["load balancer", "routing", "round robin", "ewma"],
+  "idempotent-receiver": ["idempotency", "deduplication"],
+  "version-vector": ["vector clocks", "causal concurrency"],
+  "kubernetes-probes": [
+    "k8s",
+    "kubelet",
+    "health checks",
+    "liveness",
+    "readiness",
+  ],
+  "disaster-planning": ["sre", "incident response", "disaster recovery"],
+  "prompt-caching": ["llm", "kv cache", "prefill"],
+  quantization: ["llm", "weight precision", "int8", "int4"],
+};
+
+export function searchIndex(): SearchEntry[] {
+  const entries: SearchEntry[] = [
+    ...collectionIds.map((id) => ({
+      title: collections[id].title,
+      detail: collections[id].description,
+      terms: collections[id].parts.map((part) => part.title).join(" "),
+      href: "/collections/" + id,
+      type: "Collection" as const,
+    })),
+    {
+      title: "Engineering blog directory",
+      detail: "Companies, authors, groups, and technologies",
+      href: "/engineering-blogs",
+      type: "Collection",
+    },
+    {
+      title: "Sam Rose’s archive",
+      detail: "Earlier essays, engineering notes, and personal writing",
+      href: "/archive",
+      type: "Collection",
+    },
+  ];
+  for (const lesson of orderedLessons) {
+    const url = "/learn/" + lesson.slug;
+    entries.push({
+      title: lesson.title,
+      detail: [
+        tracks[lesson.track].name,
+        lesson.sourceTitle,
+        lesson.summary,
+      ].join(" · "),
+      aliases: aliases[lesson.slug],
+      terms: [
+        lesson.idea,
+        lesson.guide.heading,
+        ...lesson.guide.paragraphs,
+        lesson.guide.question,
+        lesson.guide.answer,
+        ...lesson.guide.terms,
+        lesson.tradeoff,
+        ...lesson.steps.map((s) => s.detail),
+      ]
+        .filter(Boolean)
+        .join(" "),
+      href: url,
+      type: "Lesson",
+    });
+    function addSections(sections: Section[], prefix: string) {
+      sections.forEach((section, index) => {
+        const id = prefix + "-" + index;
+        entries.push({
+          title: section.title,
+          detail: lesson.title + " · " + (section.note || lesson.sourceTitle),
+          href: url + "#" + id,
+          type: "Section",
+        });
+        if (section.children) addSections(section.children, id);
+      });
+    }
+    addSections(lesson.sections, "section");
+  }
+  for (const [name, term] of Object.entries(vocabulary))
+    entries.push({
+      title: name,
+      detail: term.definition,
+      href: "/glossary?q=" + encodeURIComponent(name) + "#" + termId(name),
+      type: "Term",
+    });
+  for (const post of archive)
+    entries.push({
+      title: post.title,
+      detail: [
+        post.theme,
+        post.note,
+        ...post.parts.map((part) => part.title),
+      ].join(" · "),
+      href: "/archive?q=" + encodeURIComponent(post.title),
+      type: "Archive",
+    });
+  for (const blog of blogs)
+    entries.push({
+      title: blog.name,
+      detail: blog.group + " · " + new URL(blog.url).hostname,
+      href: "/engineering-blogs?q=" + encodeURIComponent(blog.name),
+      type: "Blog",
+    });
+  return entries;
+}

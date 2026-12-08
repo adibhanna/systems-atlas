@@ -1,0 +1,112 @@
+[
+  {
+    "title": "Praise",
+    "url": "https://google.github.io/building-secure-and-reliable-systems/raw/praise.html",
+    "type": "dedication"
+  },
+  {
+    "title": "Dedication",
+    "url": "https://google.github.io/building-secure-and-reliable-systems/raw/dedication.html",
+    "type": "dedication"
+  },
+  {
+    "title": "Foreword by Royal Hansen",
+    "url": "https://google.github.io/building-secure-and-reliable-systems/raw/foreword01.html",
+    "type": "foreword"
+  },
+  {
+    "title": "Foreword by Michael Wildpaner",
+    "url": "https://google.github.io/building-secure-and-reliable-systems/raw/foreword02.html",
+    "type": "foreword"
+  },
+  {
+    "title": "Preface",
+    "url": "https://google.github.io/building-secure-and-reliable-systems/raw/pr01.html",
+    "type": "preface"
+  },
+  {
+    "title": "Why We Wrote This Book",
+    "url": "https://google.github.io/building-secure-and-reliable-systems/raw/pr01.html#why_we_wrote_this_book",
+    "type": "sect1"
+  },
+  {
+    "title": "Who This Book Is For",
+    "url": "https://google.github.io/building-secure-and-reliable-systems/raw/pr01.html#who_this_book_is_for",
+    "type": "sect1"
+  },
+  {
+    "title": "A Note About Culture",
+    "url": "https://google.github.io/building-secure-and-reliable-systems/raw/pr01.html#a_note_about_culture",
+    "type": "sect1"
+  },
+  {
+    "title": "How to Read This Book",
+    "url": "https://google.github.io/building-secure-and-reliable-systems/raw/pr01.html#how_to_read_this_book",
+    "type": "sect1"
+  },
+  {
+    "title": "Conventions Used in This Book",
+    "url": "https://google.github.io/building-secure-and-reliable-systems/raw/pr01.html#conventions_used_in_this_book",
+    "type": "sect1"
+  },
+  {
+    "title": "O'Reilly Online Learning",
+    "url": "https://google.github.io/building-secure-and-reliable-systems/raw/pr01.html#_safari_books_online",
+    "type": "sect1"
+  },
+  {
+    "title": "How to Contact Us",
+    "url": "https://google.github.io/building-secure-and-reliable-systems/raw/pr01.html#_how_to_contact_us",
+    "type": "sect1"
+  },
+  {
+    "title": "Acknowledgments",
+    "url": "https://google.github.io/building-secure-and-reliable-systems/raw/pr01.html#acknowledgments",
+    "type": "sect1"
+  },
+  {
+    "title": "Part I. Introductory Material",
+    "url": "https://google.github.io/building-secure-and-reliable-systems/raw/part1.html",
+    "type": "part"
+  },
+  {
+    "title": "Part II. Designing Systems",
+    "url": "https://google.github.io/building-secure-and-reliable-systems/raw/part2.html",
+    "type": "part"
+  },
+  {
+    "title": "Part III. Implementing Systems",
+    "url": "https://google.github.io/building-secure-and-reliable-systems/raw/part3.html",
+    "type": "part"
+  },
+  {
+    "title": "Part IV. Maintaining Systems",
+    "url": "https://google.github.io/building-secure-and-reliable-systems/raw/part4.html",
+    "type": "part"
+  },
+  {
+    "title": "Part V. Organization and Culture",
+    "url": "https://google.github.io/building-secure-and-reliable-systems/raw/part5.html",
+    "type": "part"
+  },
+  {
+    "title": "Conclusion",
+    "url": "https://google.github.io/building-secure-and-reliable-systems/raw/ch22.html",
+    "type": "afterword"
+  },
+  {
+    "title": "Appendix. A Disaster Risk Assessment Matrix",
+    "url": "https://google.github.io/building-secure-and-reliable-systems/raw/appa.html",
+    "type": "appendix"
+  },
+  {
+    "title": "Index",
+    "url": "https://google.github.io/building-secure-and-reliable-systems/raw/ix.html",
+    "type": "index"
+  },
+  {
+    "title": "About the Editors",
+    "url": "https://google.github.io/building-secure-and-reliable-systems/raw/author_bio.html",
+    "type": "colophon"
+  }
+]

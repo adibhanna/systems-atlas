@@ -1,0 +1,245 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  BookOpen,
+  BookOpenText,
+  ChevronDown,
+  ExternalLink,
+  Lightbulb,
+  List,
+  MessageCircleQuestion,
+} from "lucide-react";
+import {
+  getLesson,
+  lessons,
+  orderedLessons,
+  sources,
+  topicCards,
+  vocabulary,
+} from "@/lib/catalog";
+import { collectionParts, collections } from "@/lib/collections";
+import { tracks } from "@/lib/types";
+import { isExperiment } from "@/lib/experiments";
+import { BookmarkButton } from "@/components/bookmarks";
+import { TopicDiagram } from "@/components/diagrams";
+import { ReplicationPlate } from "@/components/replication-plate";
+import { Lab } from "@/components/labs";
+import {
+  SourceOutline,
+  Walkthrough,
+  type Trace,
+} from "@/components/walkthrough";
+import traceData from "@/data/traces.json";
+
+export const dynamicParams = false;
+export function generateStaticParams() {
+  return lessons.map(({ slug }) => ({ slug }));
+}
+type Props = { params: Promise<{ slug: string }> };
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const lesson = getLesson((await params).slug);
+  return lesson ? { title: lesson.title, description: lesson.summary } : {};
+}
+
+export default async function LessonPage({ params }: Props) {
+  const lesson = getLesson((await params).slug);
+  if (!lesson) notFound();
+  const { slug, title, track, sections, guide } = lesson;
+  const source = sources[track];
+  const experiment = isExperiment(slug);
+  const trace = (traceData as Record<string, Trace>)[slug];
+  const related = orderedLessons
+    .filter((l) => l.track === track && l.slug !== slug)
+    .sort(
+      (a, b) =>
+        Number(b.illustration === lesson.illustration) -
+        Number(a.illustration === lesson.illustration),
+    )
+    .slice(0, 3);
+  const sequence = collectionParts(track, topicCards).flatMap(
+    (part) => part.lessons,
+  );
+  const next = sequence[sequence.findIndex((l) => l.slug === slug) + 1];
+  const outlineTitle =
+    track === "reliability" ? "Inside the chapter" : "Explore the concepts";
+  const pageLinks = [
+    ["idea", "The idea in brief"],
+    ["mechanics", "A closer look"],
+    ["example", "Worked example"],
+    ...(experiment ? [["experiment", "Try it yourself"]] : []),
+    ["tradeoffs", "What to watch for"],
+    ["checkpoint", "Check your understanding"],
+    ...(sections.length ? [["outline", outlineTitle]] : []),
+    ["original", "Original reading"],
+  ];
+  const outlineLinks = pageLinks.map(([id, label]) => (
+    <a key={id} href={"#" + id}>
+      {label}
+    </a>
+  ));
+  return (
+    <article className={"shell subpage lesson-page " + track}>
+      <header className="lesson-intro">
+        <div className="reader-head-copy">
+          <div className="reader-label">
+            <Link href={"/collections/" + track}>{tracks[track].name}</Link>
+            <span>/</span>Lesson {String(lesson.order).padStart(2, "0")}
+          </div>
+          <h1>{title}</h1>
+          <p>{lesson.summary}</p>
+          <div className="lesson-meta">
+            <span>
+              <BookOpen size={15} />
+              {source.author}
+            </span>
+            <span aria-hidden="true">·</span>
+            <BookmarkButton slug={slug} title={title} full />
+          </div>
+        </div>
+        {slug === "leader-and-followers" ? (
+          <ReplicationPlate />
+        ) : (
+          <div className="reader-plate" aria-hidden="true">
+            <TopicDiagram kind={lesson.illustration} track={track} />
+          </div>
+        )}
+      </header>
+      <details className="mobile-contents">
+        <summary>
+          <List size={16} /> On this page <ChevronDown size={14} />
+        </summary>
+        <nav className="page-nav" aria-label="Lesson sections">
+          {outlineLinks}
+        </nav>
+      </details>
+      <div className="reading-layout">
+        <div className="lesson-content">
+          <section id="idea" className="reading-section idea-note">
+            <div className="eyebrow">
+              <BookOpen size={14} /> The idea in brief
+            </div>
+            <p>{lesson.idea}</p>
+          </section>
+          <section id="mechanics" className="reading-section long-read">
+            <h2>{guide.heading}</h2>
+            {guide.paragraphs.map((p) => (
+              <p key={p}>{p}</p>
+            ))}
+            <details className="term-notes">
+              <summary>
+                <BookOpenText size={15} />
+                <strong>Key terms</strong>
+                <span>{guide.terms.join(" · ")}</span>
+                <ChevronDown size={14} />
+              </summary>
+              <dl>
+                {guide.terms.map((name) => {
+                  const term = vocabulary[name];
+                  return (
+                    <div key={name}>
+                      <dt>{name}</dt>
+                      <dd>{term.definition}</dd>
+                    </div>
+                  );
+                })}
+              </dl>
+              <Link href="/glossary" className="small-source">
+                Open the glossary <ArrowRight size={13} />
+              </Link>
+            </details>
+          </section>
+          <section id="example" className="reading-section">
+            <Walkthrough
+              steps={lesson.steps}
+              scenario={lesson.scenario}
+              kind={lesson.illustration}
+              track={track}
+              trace={trace}
+            />
+          </section>
+          {experiment && <Lab slug={slug} />}
+          <section id="tradeoffs" className="takeaway">
+            <Lightbulb size={20} />
+            <div>
+              <h2>What to watch for</h2>
+              <p>{lesson.tradeoff}</p>
+            </div>
+          </section>
+          <section id="checkpoint" className="checkpoint reading-section">
+            <div className="eyebrow">
+              <MessageCircleQuestion size={15} /> Check your understanding
+            </div>
+            <h2>{guide.question}</h2>
+            <details className="reasoning">
+              <summary>
+                <span className="when-closed">Show the reasoning</span>
+                <span className="when-open">Hide the reasoning</span>
+                <ChevronDown size={15} />
+              </summary>
+              <p>{guide.answer}</p>
+            </details>
+          </section>
+          {sections.length > 0 && (
+            <section id="outline" className="reading-section">
+              <h2>{outlineTitle}</h2>
+              <SourceOutline sections={sections} />
+            </section>
+          )}
+          <section id="original" className="original-source">
+            <div className="eyebrow">
+              <BookOpen size={14} /> Original reading
+            </div>
+            <h3>{lesson.sourceTitle}</h3>
+            <p>
+              {source.author} · {source.name}
+            </p>
+            <a
+              href={lesson.source}
+              target="_blank"
+              rel="noreferrer"
+              className="quiet-link"
+            >
+              Read the original <ExternalLink size={14} />
+            </a>
+          </section>
+          <Link
+            href={next ? "/learn/" + next.slug : "/collections/" + track}
+            className="next-lesson"
+          >
+            <span>
+              <small className="eyebrow">
+                {next ? "Next lesson" : "Back to the collection"}
+              </small>
+              <strong>{next ? next.title : collections[track].title}</strong>
+            </span>
+            <ArrowRight size={21} />
+          </Link>
+        </div>
+        <aside className="lesson-aside">
+          <div className="aside-sticky">
+            <div className="aside-label">
+              <List size={15} /> On this page
+            </div>
+            <nav className="page-nav" aria-label="On this page">
+              {outlineLinks}
+            </nav>
+            <div className="aside-label related-label">Related lessons</div>
+            {related.map((l) => (
+              <Link
+                className="related-link"
+                key={l.slug}
+                href={"/learn/" + l.slug}
+              >
+                {l.title}
+                <ArrowUpRight size={14} />
+              </Link>
+            ))}
+          </div>
+        </aside>
+      </div>
+    </article>
+  );
+}

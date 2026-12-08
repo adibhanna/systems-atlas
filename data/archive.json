@@ -1,0 +1,2238 @@
+[
+  {
+    "title": "2025",
+    "url": "https://samwho.dev/2025/",
+    "date": "2025-12-23",
+    "theme": "Personal writing",
+    "note": "Rose looks back on how making interactive essays changed the direction of his work and led to writing software explanations professionally.",
+    "parts": []
+  },
+  {
+    "title": "A Commitment to Art and Dogs",
+    "url": "https://samwho.dev/dogs/",
+    "date": "2024-06-01",
+    "theme": "Design",
+    "note": "The recurring dog illustrations give a technical essay a friendly reader who can ask questions. This post follows the decision to commission new character artwork.",
+    "trace": [
+      "Reader’s question",
+      "Character asks",
+      "Explanation follows"
+    ],
+    "study": "A visual question can interrupt a dense explanation at exactly the point where a beginner might hesitate. The recurring characters also help readers recognize when the essay is moving from a concept to a question about it.",
+    "parts": [
+      {
+        "title": "Problems",
+        "url": "https://samwho.dev/dogs/#problems"
+      },
+      {
+        "title": "Haskie, Sage, and Doe",
+        "url": "https://samwho.dev/dogs/#haskie-sage-and-doe"
+      },
+      {
+        "title": "Going forward",
+        "url": "https://samwho.dev/dogs/#going-forward"
+      }
+    ]
+  },
+  {
+    "title": "Practical Problems with Auto-Increment",
+    "url": "https://samwho.dev/blog/practical-problems-with-auto-increment/",
+    "date": "2023-03-25",
+    "theme": "Databases",
+    "note": "Older MySQL behavior can reuse a deleted high identifier after restart. PostgreSQL sequence state also has distinct replication semantics. Treat an ID generator as state with its own guarantees.",
+    "trace": [
+      "Allocate ID",
+      "Persist row",
+      "Replicate state"
+    ],
+    "study": "Imagine failing over just after inserting row 42. Check whether the next ID generator on the promoted database is sufficiently advanced. A row’s existence, the sequence’s current value, and commit order are three different facts.",
+    "parts": [
+      {
+        "title": "MySQL <8.0 auto-increment ID re-use",
+        "url": "https://samwho.dev/blog/practical-problems-with-auto-increment/#mysql-8-0-auto-increment-id-re-use"
+      },
+      {
+        "title": "Postgres sequence values don't get replicated",
+        "url": "https://samwho.dev/blog/practical-problems-with-auto-increment/#postgres-sequence-values-don-t-get-replicated"
+      },
+      {
+        "title": "Conclusion",
+        "url": "https://samwho.dev/blog/practical-problems-with-auto-increment/#conclusion"
+      }
+    ]
+  },
+  {
+    "title": "Getting an Autism Diagnosis",
+    "url": "https://samwho.dev/blog/getting-an-autism-diagnosis/",
+    "date": "2023-03-02",
+    "theme": "Personal writing",
+    "note": "A family account of the time between noticing developmental differences and receiving a diagnosis. Rose describes navigating assessments and uncertainty as a parent.",
+    "parts": [
+      {
+        "title": "Prologue",
+        "url": "https://samwho.dev/blog/getting-an-autism-diagnosis/#prologue"
+      },
+      {
+        "title": "How we realised Max was different",
+        "url": "https://samwho.dev/blog/getting-an-autism-diagnosis/#how-we-realised-max-was-different"
+      },
+      {
+        "title": "Jumping through all the hoops",
+        "url": "https://samwho.dev/blog/getting-an-autism-diagnosis/#jumping-through-all-the-hoops"
+      },
+      {
+        "title": "Wrapping up",
+        "url": "https://samwho.dev/blog/getting-an-autism-diagnosis/#wrapping-up"
+      }
+    ]
+  },
+  {
+    "title": "I finally figured out how to take notes!",
+    "url": "https://samwho.dev/blog/note-taking/",
+    "date": "2022-02-14",
+    "theme": "Tools",
+    "note": "A short capture workflow connects Apple Shortcuts and Bear. Reducing the work of recording a thought is what makes the habit stick for the author.",
+    "trace": [
+      "Capture",
+      "Store",
+      "Retrieve"
+    ],
+    "study": "A shortcut can turn a fleeting thought into a searchable note without first choosing a notebook and title. The retrieval habit matters too. A note that is quick to write still needs a name or tag that future you can find.",
+    "parts": [
+      {
+        "title": "Shortcuts",
+        "url": "https://samwho.dev/blog/note-taking/#shortcuts"
+      },
+      {
+        "title": "Bear",
+        "url": "https://samwho.dev/blog/note-taking/#bear"
+      },
+      {
+        "title": "Conclusion",
+        "url": "https://samwho.dev/blog/note-taking/#conclusion"
+      }
+    ]
+  },
+  {
+    "title": "Adventures in Homelab: Part 1",
+    "url": "https://samwho.dev/blog/adventures-in-homelab-part-1/",
+    "date": "2021-05-02",
+    "theme": "Infrastructure",
+    "note": "A small cluster of Raspberry Pis brings Kubernetes down to physical machines. Bootstrapping nodes exposes assumptions that a managed control plane normally hides.",
+    "trace": [
+      "Boot nodes",
+      "Connect pods",
+      "Join workers"
+    ],
+    "study": "A pod on one machine must reach a pod on another. Separating host connectivity, cluster membership, and pod networking helps explain why a healthy-looking node can still host an unreachable application.",
+    "parts": [
+      {
+        "title": "What's in this post",
+        "url": "https://samwho.dev/blog/adventures-in-homelab-part-1/#what-s-in-this-post"
+      },
+      {
+        "title": "Things I bought",
+        "url": "https://samwho.dev/blog/adventures-in-homelab-part-1/#things-i-bought"
+      },
+      {
+        "title": "Preparing the Pis",
+        "url": "https://samwho.dev/blog/adventures-in-homelab-part-1/#preparing-the-pis"
+      },
+      {
+        "title": "Bootstrapping the cluster",
+        "url": "https://samwho.dev/blog/adventures-in-homelab-part-1/#bootstrapping-the-cluster"
+      },
+      {
+        "title": "Pod networking",
+        "url": "https://samwho.dev/blog/adventures-in-homelab-part-1/#pod-networking"
+      },
+      {
+        "title": "Adding the worker nodes",
+        "url": "https://samwho.dev/blog/adventures-in-homelab-part-1/#adding-the-worker-nodes"
+      },
+      {
+        "title": "Conclusion",
+        "url": "https://samwho.dev/blog/adventures-in-homelab-part-1/#conclusion"
+      }
+    ]
+  },
+  {
+    "title": "Simple Complex Easy Hard",
+    "url": "https://samwho.dev/blog/simple-complex-easy-hard/",
+    "date": "2021-04-18",
+    "theme": "Engineering practice",
+    "note": "Separate how many pieces a task contains from how difficult any individual piece is. This vocabulary helps teammates explain why a short-looking task can consume a day.",
+    "trace": [
+      "Count pieces",
+      "Assess difficulty",
+      "Set expectations"
+    ],
+    "study": "Changing one subtle algorithm may be difficult but self-contained. Migrating a fleet to an already understood setting can be straightforward yet involve many dependencies. Those projects need different estimates and review plans.",
+    "parts": [
+      {
+        "title": "The 2 axes of difficulty",
+        "url": "https://samwho.dev/blog/simple-complex-easy-hard/#the-2-axes-of-difficulty"
+      },
+      {
+        "title": "Why does this matter?",
+        "url": "https://samwho.dev/blog/simple-complex-easy-hard/#why-does-this-matter"
+      },
+      {
+        "title": "Other examples",
+        "url": "https://samwho.dev/blog/simple-complex-easy-hard/#other-examples"
+      }
+    ]
+  },
+  {
+    "title": "Scale is Poison",
+    "url": "https://samwho.dev/blog/scale-is-poison/",
+    "date": "2021-03-09",
+    "theme": "Engineering practice",
+    "note": "Rose reflects on how growth, ownership, and coordination can distance a software team from the small details its users experience.",
+    "trace": [
+      "Product grows",
+      "Ownership spreads",
+      "Feedback slows"
+    ],
+    "study": "Consider a defect that spans three teams. Each team sees a small local issue while the user experiences one broken task. Following the whole user journey can reveal a gap that local ownership obscures.",
+    "parts": [
+      {
+        "title": "The Problem",
+        "url": "https://samwho.dev/blog/scale-is-poison/#the-problem"
+      },
+      {
+        "title": "The Solution",
+        "url": "https://samwho.dev/blog/scale-is-poison/#the-solution"
+      },
+      {
+        "title": "The Aside",
+        "url": "https://samwho.dev/blog/scale-is-poison/#the-aside"
+      }
+    ]
+  },
+  {
+    "title": "Fun With Rust's Traits",
+    "url": "https://samwho.dev/blog/fun-with-rust-traits/",
+    "date": "2020-10-17",
+    "theme": "Programming languages",
+    "note": "Rust traits describe behavior shared by types. A small interpreter experiment stretches that mechanism and reveals where expressing a program through types becomes awkward.",
+    "trace": [
+      "Define trait",
+      "Implement behavior",
+      "Resolve type"
+    ],
+    "study": "A trait describes a capability independently of one concrete type. The compiler selects implementations based on types and bounds, making a type-level experiment behave very differently from an interpreter that inspects runtime values.",
+    "parts": [
+      {
+        "title": "Good grief, what have you done?",
+        "url": "https://samwho.dev/blog/fun-with-rust-traits/#good-grief-what-have-you-done"
+      },
+      {
+        "title": "Further work",
+        "url": "https://samwho.dev/blog/fun-with-rust-traits/#further-work"
+      }
+    ]
+  },
+  {
+    "title": "Dude, where's my main?",
+    "url": "https://samwho.dev/blog/dude-wheres-my-main/",
+    "date": "2020-09-12",
+    "theme": "Systems programming",
+    "note": "A debugger encounters a surprising entry-point assumption when inspecting itself. The investigation distinguishes source-level names from the symbols in a compiled program.",
+    "trace": [
+      "Launch process",
+      "Locate image",
+      "Resolve symbol"
+    ],
+    "study": "A debugger must connect source names to addresses in the loaded process. The executable’s entry point, the language-level main function, and the relocated address a debugger observes can all differ.",
+    "parts": [
+      {
+        "title": "Introduction",
+        "url": "https://samwho.dev/blog/dude-wheres-my-main/#introduction"
+      },
+      {
+        "title": "Understanding the problem",
+        "url": "https://samwho.dev/blog/dude-wheres-my-main/#understanding-the-problem"
+      },
+      {
+        "title": "ptrace",
+        "url": "https://samwho.dev/blog/dude-wheres-my-main/#ptrace"
+      },
+      {
+        "title": "Debug info",
+        "url": "https://samwho.dev/blog/dude-wheres-my-main/#debug-info"
+      },
+      {
+        "title": "Finding the solution",
+        "url": "https://samwho.dev/blog/dude-wheres-my-main/#finding-the-solution"
+      },
+      {
+        "title": "Auxillary vector",
+        "url": "https://samwho.dev/blog/dude-wheres-my-main/#auxillary-vector"
+      },
+      {
+        "title": "Wrapping up",
+        "url": "https://samwho.dev/blog/dude-wheres-my-main/#wrapping-up"
+      },
+      {
+        "title": "Appendix",
+        "url": "https://samwho.dev/blog/dude-wheres-my-main/#appendix"
+      }
+    ]
+  },
+  {
+    "title": "Having a Baby",
+    "url": "https://samwho.dev/blog/having-a-baby/",
+    "date": "2020-04-03",
+    "theme": "Personal writing",
+    "note": "A family journal follows a first pregnancy through ordinary days, uncertainty, and birth.",
+    "parts": [
+      {
+        "title": "Beginning",
+        "url": "https://samwho.dev/blog/having-a-baby/#beginning"
+      },
+      {
+        "title": "Gestation",
+        "url": "https://samwho.dev/blog/having-a-baby/#gestation"
+      },
+      {
+        "title": "Induction",
+        "url": "https://samwho.dev/blog/having-a-baby/#induction"
+      },
+      {
+        "title": "Labour",
+        "url": "https://samwho.dev/blog/having-a-baby/#labour"
+      },
+      {
+        "title": "Delivery",
+        "url": "https://samwho.dev/blog/having-a-baby/#delivery"
+      },
+      {
+        "title": "Recovery",
+        "url": "https://samwho.dev/blog/having-a-baby/#recovery"
+      },
+      {
+        "title": "The days to come",
+        "url": "https://samwho.dev/blog/having-a-baby/#the-days-to-come"
+      }
+    ]
+  },
+  {
+    "title": "A Logical Way to Split Long Lines",
+    "url": "https://samwho.dev/blog/a-logical-way-to-split-long-lines/",
+    "date": "2019-05-27",
+    "theme": "Code design",
+    "note": "Break a long expression along its logical structure. The proposed rectangle test asks whether a visually grouped piece corresponds to a meaningful unit of code.",
+    "trace": [
+      "Find structure",
+      "Split groups",
+      "Check readability"
+    ],
+    "study": "Break a long call where the arguments or subexpressions form a meaningful unit. Then check whether the indentation still communicates which operations belong together when a future edit adds one argument.",
+    "parts": [
+      {
+        "title": "The Rectangle Method",
+        "url": "https://samwho.dev/blog/a-logical-way-to-split-long-lines/#the-rectangle-method"
+      },
+      {
+        "title": "Deciding where to make the first split",
+        "url": "https://samwho.dev/blog/a-logical-way-to-split-long-lines/#deciding-where-to-make-the-first-split"
+      },
+      {
+        "title": "Deciding where to make the second split",
+        "url": "https://samwho.dev/blog/a-logical-way-to-split-long-lines/#deciding-where-to-make-the-second-split"
+      },
+      {
+        "title": "Deciding where to make the third split",
+        "url": "https://samwho.dev/blog/a-logical-way-to-split-long-lines/#deciding-where-to-make-the-third-split"
+      },
+      {
+        "title": "Conclusion",
+        "url": "https://samwho.dev/blog/a-logical-way-to-split-long-lines/#conclusion"
+      }
+    ]
+  },
+  {
+    "title": "API Design: In The Wild (part 2)",
+    "url": "https://samwho.dev/blog/api-design-in-the-wild-part-2/",
+    "date": "2019-05-19",
+    "theme": "API design",
+    "note": "Python date APIs and Java URL equality illustrate two kinds of surprise. A familiar-looking name or comparison can conceal an unexpected cost or behavior.",
+    "trace": [
+      "Read the name",
+      "Predict behavior",
+      "Check the contract"
+    ],
+    "study": "An equality operation that depends on external state can surprise callers expecting a cheap local comparison. Evaluate naming, latency, side effects, and ambiguity from the caller’s point of view.",
+    "parts": [
+      {
+        "title": "Python’s datetime.datetime",
+        "url": "https://samwho.dev/blog/api-design-in-the-wild-part-2/#python-s-datetime-datetime"
+      },
+      {
+        "title": "Java’s URL.equals method",
+        "url": "https://samwho.dev/blog/api-design-in-the-wild-part-2/#java-s-url-equals-method"
+      },
+      {
+        "title": "Go’s standard library",
+        "url": "https://samwho.dev/blog/api-design-in-the-wild-part-2/#go-s-standard-library"
+      },
+      {
+        "title": "The word “filter”",
+        "url": "https://samwho.dev/blog/api-design-in-the-wild-part-2/#the-word-filter"
+      },
+      {
+        "title": "Conclusion",
+        "url": "https://samwho.dev/blog/api-design-in-the-wild-part-2/#conclusion"
+      }
+    ]
+  },
+  {
+    "title": "API Design: In The Wild",
+    "url": "https://samwho.dev/blog/api-design-in-the-wild/",
+    "date": "2019-04-07",
+    "theme": "API design",
+    "note": "Examples from Go’s arbitrary-precision arithmetic and assertion libraries show how receiver mutation and argument order affect what a caller can infer.",
+    "trace": [
+      "Call method",
+      "Observe mutation",
+      "Interpret result"
+    ],
+    "study": "If a big-integer method modifies its receiver, a caller that expected a new value may silently alter earlier calculations. Receiver names, return values, and examples communicate ownership as much as the type signature does.",
+    "parts": [
+      {
+        "title": "Go's math/big package",
+        "url": "https://samwho.dev/blog/api-design-in-the-wild/#go-s-math-big-package"
+      },
+      {
+        "title": "SetString returns a boolean, not an error",
+        "url": "https://samwho.dev/blog/api-design-in-the-wild/#setstring-returns-a-boolean-not-an-error"
+      },
+      {
+        "title": "Confusing use of function receivers",
+        "url": "https://samwho.dev/blog/api-design-in-the-wild/#confusing-use-of-function-receivers"
+      },
+      {
+        "title": "Java's old File.exists() method",
+        "url": "https://samwho.dev/blog/api-design-in-the-wild/#java-s-old-file-exists-method"
+      },
+      {
+        "title": "Apache's EntityUtils.consume()",
+        "url": "https://samwho.dev/blog/api-design-in-the-wild/#apache-s-entityutils-consume"
+      },
+      {
+        "title": "Assert equal in most languages",
+        "url": "https://samwho.dev/blog/api-design-in-the-wild/#assert-equal-in-most-languages"
+      },
+      {
+        "title": "Conclusion",
+        "url": "https://samwho.dev/blog/api-design-in-the-wild/#conclusion"
+      }
+    ]
+  },
+  {
+    "title": "API Design: Errors",
+    "url": "https://samwho.dev/blog/api-design-errors/",
+    "date": "2019-04-02",
+    "theme": "API design",
+    "note": "An error is part of a public interface. Give a caller enough structured information to decide whether to retry, recover, or explain the problem to a user.",
+    "trace": [
+      "Detect failure",
+      "Return evidence",
+      "Choose response"
+    ],
+    "study": "A caller may handle “missing file” by creating one but handle “permission denied” by requesting access. A stable error category enables that choice, while context explains which operation failed.",
+    "parts": [
+      {
+        "title": "Guiding Principles",
+        "url": "https://samwho.dev/blog/api-design-errors/#guiding-principles"
+      },
+      {
+        "title": "Case study",
+        "url": "https://samwho.dev/blog/api-design-errors/#case-study"
+      },
+      {
+        "title": "Helpful error messages",
+        "url": "https://samwho.dev/blog/api-design-errors/#helpful-error-messages"
+      },
+      {
+        "title": "Different types of error",
+        "url": "https://samwho.dev/blog/api-design-errors/#different-types-of-error"
+      },
+      {
+        "title": "Go",
+        "url": "https://samwho.dev/blog/api-design-errors/#go"
+      },
+      {
+        "title": "Java",
+        "url": "https://samwho.dev/blog/api-design-errors/#java"
+      },
+      {
+        "title": "Python",
+        "url": "https://samwho.dev/blog/api-design-errors/#python"
+      },
+      {
+        "title": "Ruby",
+        "url": "https://samwho.dev/blog/api-design-errors/#ruby"
+      },
+      {
+        "title": "Conclusion",
+        "url": "https://samwho.dev/blog/api-design-errors/#conclusion"
+      }
+    ]
+  },
+  {
+    "title": "API Design: Optional Parameters",
+    "url": "https://samwho.dev/blog/api-design-optional-parameters/",
+    "date": "2019-03-26",
+    "theme": "API design",
+    "note": "Defaults make the common call short, while named settings or configuration objects keep less common behavior discoverable. Check how adding an option affects existing callers.",
+    "trace": [
+      "Choose defaults",
+      "Set options",
+      "Validate"
+    ],
+    "study": "A timeout is a common optional setting. Named options keep its unit and meaning visible as other parameters appear. A builder or options object can validate combinations before work starts.",
+    "parts": [
+      {
+        "title": "Guiding principles",
+        "url": "https://samwho.dev/blog/api-design-optional-parameters/#guiding-principles"
+      },
+      {
+        "title": "The case study",
+        "url": "https://samwho.dev/blog/api-design-optional-parameters/#the-case-study"
+      },
+      {
+        "title": "Go: adding parameters the wrong way",
+        "url": "https://samwho.dev/blog/api-design-optional-parameters/#go-adding-parameters-the-wrong-way"
+      },
+      {
+        "title": "Go: adding parameters a good way",
+        "url": "https://samwho.dev/blog/api-design-optional-parameters/#go-adding-parameters-a-good-way"
+      },
+      {
+        "title": "Pros",
+        "url": "https://samwho.dev/blog/api-design-optional-parameters/#pros"
+      },
+      {
+        "title": "Cons",
+        "url": "https://samwho.dev/blog/api-design-optional-parameters/#cons"
+      },
+      {
+        "title": "Go: adding parameters a better way",
+        "url": "https://samwho.dev/blog/api-design-optional-parameters/#go-adding-parameters-a-better-way"
+      },
+      {
+        "title": "Pros",
+        "url": "https://samwho.dev/blog/api-design-optional-parameters/#pros-1"
+      },
+      {
+        "title": "Cons",
+        "url": "https://samwho.dev/blog/api-design-optional-parameters/#cons-1"
+      },
+      {
+        "title": "\"But what about other languages?\"",
+        "url": "https://samwho.dev/blog/api-design-optional-parameters/#but-what-about-other-languages"
+      },
+      {
+        "title": "The case study in Java",
+        "url": "https://samwho.dev/blog/api-design-optional-parameters/#the-case-study-in-java"
+      },
+      {
+        "title": "Java: the method overloading approach (bad)",
+        "url": "https://samwho.dev/blog/api-design-optional-parameters/#java-the-method-overloading-approach-bad"
+      },
+      {
+        "title": "Pros",
+        "url": "https://samwho.dev/blog/api-design-optional-parameters/#pros-2"
+      },
+      {
+        "title": "Cons",
+        "url": "https://samwho.dev/blog/api-design-optional-parameters/#cons-2"
+      },
+      {
+        "title": "Java: the Good Solution",
+        "url": "https://samwho.dev/blog/api-design-optional-parameters/#java-the-good-solution"
+      },
+      {
+        "title": "Java: the idiomatic solution using builders",
+        "url": "https://samwho.dev/blog/api-design-optional-parameters/#java-the-idiomatic-solution-using-builders"
+      },
+      {
+        "title": "Pros",
+        "url": "https://samwho.dev/blog/api-design-optional-parameters/#pros-3"
+      },
+      {
+        "title": "Cons",
+        "url": "https://samwho.dev/blog/api-design-optional-parameters/#cons-3"
+      },
+      {
+        "title": "Why is this more idiomatic than the other method?",
+        "url": "https://samwho.dev/blog/api-design-optional-parameters/#why-is-this-more-idiomatic-than-the-other-method"
+      },
+      {
+        "title": "\"But what about languages that support optional parameters?\"",
+        "url": "https://samwho.dev/blog/api-design-optional-parameters/#but-what-about-languages-that-support-optional-parameters"
+      },
+      {
+        "title": "Python",
+        "url": "https://samwho.dev/blog/api-design-optional-parameters/#python"
+      },
+      {
+        "title": "Ruby",
+        "url": "https://samwho.dev/blog/api-design-optional-parameters/#ruby"
+      },
+      {
+        "title": "Pros",
+        "url": "https://samwho.dev/blog/api-design-optional-parameters/#pros-4"
+      },
+      {
+        "title": "Cons",
+        "url": "https://samwho.dev/blog/api-design-optional-parameters/#cons-4"
+      },
+      {
+        "title": "Cautionary words for dynamic languages",
+        "url": "https://samwho.dev/blog/api-design-optional-parameters/#cautionary-words-for-dynamic-languages"
+      },
+      {
+        "title": "Beware **kwargs",
+        "url": "https://samwho.dev/blog/api-design-optional-parameters/#beware-kwargs"
+      },
+      {
+        "title": "Beware mutable default values",
+        "url": "https://samwho.dev/blog/api-design-optional-parameters/#beware-mutable-default-values"
+      },
+      {
+        "title": "Conclusion",
+        "url": "https://samwho.dev/blog/api-design-optional-parameters/#conclusion"
+      }
+    ]
+  },
+  {
+    "title": "Life Skills Learned Playing World of Warcraft",
+    "url": "https://samwho.dev/blog/life-skills-learned-playing-wow/",
+    "date": "2019-03-05",
+    "theme": "Personal writing",
+    "note": "Rose connects coordinating groups in an online game with communication, persistence, and skills he later used at work.",
+    "parts": [
+      {
+        "title": "First half: what is a World of Warcraft?",
+        "url": "https://samwho.dev/blog/life-skills-learned-playing-wow/#first-half-what-is-a-world-of-warcraft"
+      },
+      {
+        "title": "Raiding full time",
+        "url": "https://samwho.dev/blog/life-skills-learned-playing-wow/#raiding-full-time"
+      },
+      {
+        "title": "C'thun (kuh-THOON)",
+        "url": "https://samwho.dev/blog/life-skills-learned-playing-wow/#c-thun-kuh-thoon"
+      },
+      {
+        "title": "Entering the room",
+        "url": "https://samwho.dev/blog/life-skills-learned-playing-wow/#entering-the-room"
+      },
+      {
+        "title": "Phase 1",
+        "url": "https://samwho.dev/blog/life-skills-learned-playing-wow/#phase-1"
+      },
+      {
+        "title": "Phase 2",
+        "url": "https://samwho.dev/blog/life-skills-learned-playing-wow/#phase-2"
+      },
+      {
+        "title": "Second half: and this helped you, did it?",
+        "url": "https://samwho.dev/blog/life-skills-learned-playing-wow/#second-half-and-this-helped-you-did-it"
+      },
+      {
+        "title": "1. No one gets it on the first try.",
+        "url": "https://samwho.dev/blog/life-skills-learned-playing-wow/#1-no-one-gets-it-on-the-first-try"
+      },
+      {
+        "title": "2. Preparation is essential.",
+        "url": "https://samwho.dev/blog/life-skills-learned-playing-wow/#2-preparation-is-essential"
+      },
+      {
+        "title": "3. There's only so much you can do alone.",
+        "url": "https://samwho.dev/blog/life-skills-learned-playing-wow/#3-there-s-only-so-much-you-can-do-alone"
+      },
+      {
+        "title": "4. Know when to quit.",
+        "url": "https://samwho.dev/blog/life-skills-learned-playing-wow/#4-know-when-to-quit"
+      },
+      {
+        "title": "Conclusion",
+        "url": "https://samwho.dev/blog/life-skills-learned-playing-wow/#conclusion"
+      }
+    ]
+  },
+  {
+    "title": "The dos and don'ts of large, online communities",
+    "url": "https://samwho.dev/blog/dos-and-donts-large-online-communities/",
+    "date": "2019-02-28",
+    "theme": "Community",
+    "note": "Make questions easy to answer, provide context, and respect volunteer time. Moderation and small acts of gratitude shape a large discussion space.",
+    "trace": [
+      "Describe the goal",
+      "Include evidence",
+      "Close the loop"
+    ],
+    "study": "A question that includes expected behavior, actual behavior, and a small example is easier for volunteers to answer. Returning with the result makes the exchange helpful to the next reader too.",
+    "parts": [
+      {
+        "title": "Don't ping everyone",
+        "url": "https://samwho.dev/blog/dos-and-donts-large-online-communities/#don-t-ping-everyone"
+      },
+      {
+        "title": "Do ask your whole question",
+        "url": "https://samwho.dev/blog/dos-and-donts-large-online-communities/#do-ask-your-whole-question"
+      },
+      {
+        "title": "Do ask your question well",
+        "url": "https://samwho.dev/blog/dos-and-donts-large-online-communities/#do-ask-your-question-well"
+      },
+      {
+        "title": "Do be mindful of others",
+        "url": "https://samwho.dev/blog/dos-and-donts-large-online-communities/#do-be-mindful-of-others"
+      },
+      {
+        "title": "Don't use enter as punctuation",
+        "url": "https://samwho.dev/blog/dos-and-donts-large-online-communities/#don-t-use-enter-as-punctuation"
+      },
+      {
+        "title": "Don't private message people",
+        "url": "https://samwho.dev/blog/dos-and-donts-large-online-communities/#don-t-private-message-people"
+      },
+      {
+        "title": "Do say thank you",
+        "url": "https://samwho.dev/blog/dos-and-donts-large-online-communities/#do-say-thank-you"
+      },
+      {
+        "title": "Conclusion",
+        "url": "https://samwho.dev/blog/dos-and-donts-large-online-communities/#conclusion"
+      }
+    ]
+  },
+  {
+    "title": "Language Interoperability From the Ground Up",
+    "url": "https://samwho.dev/blog/language-interoperability-from-the-ground-up/",
+    "date": "2018-04-29",
+    "theme": "Systems programming",
+    "note": "A cross-language call needs agreement about representation, argument passing, symbols, and execution. The essay builds from machine calls toward language runtimes.",
+    "trace": [
+      "Marshal values",
+      "Cross the ABI",
+      "Recover the result"
+    ],
+    "study": "Across a language boundary, code has to agree on the calling convention and on who owns returned memory. A C string, a managed string, and a pointer into a moving heap have different lifetime rules.",
+    "parts": [
+      {
+        "title": "Who should read this post?",
+        "url": "https://samwho.dev/blog/language-interoperability-from-the-ground-up/#who-should-read-this-post"
+      },
+      {
+        "title": "Why is language interoperability important?",
+        "url": "https://samwho.dev/blog/language-interoperability-from-the-ground-up/#why-is-language-interoperability-important"
+      },
+      {
+        "title": "The benefits of purity",
+        "url": "https://samwho.dev/blog/language-interoperability-from-the-ground-up/#the-benefits-of-purity"
+      },
+      {
+        "title": "Why start at the bottom and work up?",
+        "url": "https://samwho.dev/blog/language-interoperability-from-the-ground-up/#why-start-at-the-bottom-and-work-up"
+      },
+      {
+        "title": "Rock bottom: assembly language",
+        "url": "https://samwho.dev/blog/language-interoperability-from-the-ground-up/#rock-bottom-assembly-language"
+      },
+      {
+        "title": "What is a register?",
+        "url": "https://samwho.dev/blog/language-interoperability-from-the-ground-up/#what-is-a-register"
+      },
+      {
+        "title": "Program flow",
+        "url": "https://samwho.dev/blog/language-interoperability-from-the-ground-up/#program-flow"
+      },
+      {
+        "title": "Accessing memory",
+        "url": "https://samwho.dev/blog/language-interoperability-from-the-ground-up/#accessing-memory"
+      },
+      {
+        "title": "The stack",
+        "url": "https://samwho.dev/blog/language-interoperability-from-the-ground-up/#the-stack"
+      },
+      {
+        "title": "A brief detour into memory organisation",
+        "url": "https://samwho.dev/blog/language-interoperability-from-the-ground-up/#a-brief-detour-into-memory-organisation"
+      },
+      {
+        "title": "Back to the stack",
+        "url": "https://samwho.dev/blog/language-interoperability-from-the-ground-up/#back-to-the-stack"
+      },
+      {
+        "title": "So what do push and pop actually do?",
+        "url": "https://samwho.dev/blog/language-interoperability-from-the-ground-up/#so-what-do-push-and-pop-actually-do"
+      },
+      {
+        "title": "Functions in assembly",
+        "url": "https://samwho.dev/blog/language-interoperability-from-the-ground-up/#functions-in-assembly"
+      },
+      {
+        "title": "Conventions",
+        "url": "https://samwho.dev/blog/language-interoperability-from-the-ground-up/#conventions"
+      },
+      {
+        "title": "Object files",
+        "url": "https://samwho.dev/blog/language-interoperability-from-the-ground-up/#object-files"
+      },
+      {
+        "title": "Symbol tables",
+        "url": "https://samwho.dev/blog/language-interoperability-from-the-ground-up/#symbol-tables"
+      },
+      {
+        "title": "Calling a C function from C++",
+        "url": "https://samwho.dev/blog/language-interoperability-from-the-ground-up/#calling-a-c-function-from-c"
+      },
+      {
+        "title": "Name mangling",
+        "url": "https://samwho.dev/blog/language-interoperability-from-the-ground-up/#name-mangling"
+      },
+      {
+        "title": "Calling a C++ function from C",
+        "url": "https://samwho.dev/blog/language-interoperability-from-the-ground-up/#calling-a-c-function-from-c-1"
+      },
+      {
+        "title": "What about Java?",
+        "url": "https://samwho.dev/blog/language-interoperability-from-the-ground-up/#what-about-java"
+      },
+      {
+        "title": "What about Ruby?",
+        "url": "https://samwho.dev/blog/language-interoperability-from-the-ground-up/#what-about-ruby"
+      },
+      {
+        "title": "ffi",
+        "url": "https://samwho.dev/blog/language-interoperability-from-the-ground-up/#ffi"
+      },
+      {
+        "title": "Why doesn't Java have FFI?",
+        "url": "https://samwho.dev/blog/language-interoperability-from-the-ground-up/#why-doesn-t-java-have-ffi"
+      },
+      {
+        "title": "Why would anyone use a language's native interface if FFI is so much more convenient?",
+        "url": "https://samwho.dev/blog/language-interoperability-from-the-ground-up/#why-would-anyone-use-a-language-s-native-interface-if-ffi-is-so-much-more-convenient"
+      },
+      {
+        "title": "Hold up, so how does Kotlin call functions written in Java?",
+        "url": "https://samwho.dev/blog/language-interoperability-from-the-ground-up/#hold-up-so-how-does-kotlin-call-functions-written-in-java"
+      },
+      {
+        "title": "Conclusion",
+        "url": "https://samwho.dev/blog/language-interoperability-from-the-ground-up/#conclusion"
+      }
+    ]
+  },
+  {
+    "title": "Move Your Bugs to the Left",
+    "url": "https://samwho.dev/blog/move-your-bugs-to-the-left/",
+    "date": "2017-09-06",
+    "theme": "Engineering practice",
+    "note": "Each stage between writing and deploying code offers a chance to catch a defect. Fast feedback near the point of change makes diagnosis cheaper.",
+    "trace": [
+      "Check locally",
+      "Test integration",
+      "Learn in production"
+    ],
+    "study": "A compiler can catch a type mix-up before a run, while an integration test can detect two valid components that disagree about units. A postmortem can identify the earliest inexpensive check that would have caught a particular failure.",
+    "parts": [
+      {
+        "title": "Static analysis",
+        "url": "https://samwho.dev/blog/move-your-bugs-to-the-left/#static-analysis"
+      },
+      {
+        "title": "Compiler checks",
+        "url": "https://samwho.dev/blog/move-your-bugs-to-the-left/#compiler-checks"
+      },
+      {
+        "title": "Type systems",
+        "url": "https://samwho.dev/blog/move-your-bugs-to-the-left/#type-systems"
+      },
+      {
+        "title": "Unit testing",
+        "url": "https://samwho.dev/blog/move-your-bugs-to-the-left/#unit-testing"
+      },
+      {
+        "title": "Mutation testing",
+        "url": "https://samwho.dev/blog/move-your-bugs-to-the-left/#mutation-testing"
+      },
+      {
+        "title": "Integration testing",
+        "url": "https://samwho.dev/blog/move-your-bugs-to-the-left/#integration-testing"
+      },
+      {
+        "title": "Code review",
+        "url": "https://samwho.dev/blog/move-your-bugs-to-the-left/#code-review"
+      },
+      {
+        "title": "Style guides",
+        "url": "https://samwho.dev/blog/move-your-bugs-to-the-left/#style-guides"
+      },
+      {
+        "title": "QA and early access",
+        "url": "https://samwho.dev/blog/move-your-bugs-to-the-left/#qa-and-early-access"
+      },
+      {
+        "title": "User feedback",
+        "url": "https://samwho.dev/blog/move-your-bugs-to-the-left/#user-feedback"
+      },
+      {
+        "title": "Postmortem",
+        "url": "https://samwho.dev/blog/move-your-bugs-to-the-left/#postmortem"
+      },
+      {
+        "title": "Conclusion",
+        "url": "https://samwho.dev/blog/move-your-bugs-to-the-left/#conclusion"
+      }
+    ]
+  },
+  {
+    "title": "Emulating Bad Networks",
+    "url": "https://samwho.dev/blog/emulating-bad-networks/",
+    "date": "2017-04-22",
+    "theme": "Networking",
+    "note": "Controlled latency, loss, and jitter reveal behaviors hidden by a local connection. Compare application deadlines and recovery behavior under repeatable test conditions.",
+    "trace": [
+      "Add delay",
+      "Observe timeout",
+      "Restore baseline"
+    ],
+    "study": "In a controlled test, compare an application on a fast local connection with one experiencing variable delay and loss. Observe when a caller gives up and whether the server continues doing work after the deadline.",
+    "parts": [
+      {
+        "title": "NETEM",
+        "url": "https://samwho.dev/blog/emulating-bad-networks/#netem"
+      },
+      {
+        "title": "Wait, I got an error running that...",
+        "url": "https://samwho.dev/blog/emulating-bad-networks/#wait-i-got-an-error-running-that"
+      },
+      {
+        "title": "The NETEM kernel module",
+        "url": "https://samwho.dev/blog/emulating-bad-networks/#the-netem-kernel-module"
+      },
+      {
+        "title": "Network Namespaces",
+        "url": "https://samwho.dev/blog/emulating-bad-networks/#network-namespaces"
+      },
+      {
+        "title": "Step 1: creating the network namespace",
+        "url": "https://samwho.dev/blog/emulating-bad-networks/#step-1-creating-the-network-namespace"
+      },
+      {
+        "title": "Step 2: creating a virtual ethernet interface",
+        "url": "https://samwho.dev/blog/emulating-bad-networks/#step-2-creating-a-virtual-ethernet-interface"
+      },
+      {
+        "title": "Step 3: move veth-a into the \"bad\" namespace",
+        "url": "https://samwho.dev/blog/emulating-bad-networks/#step-3-move-veth-a-into-the-bad-namespace"
+      },
+      {
+        "title": "Step 4: bring up the virtual interfaces with their own IP addresses",
+        "url": "https://samwho.dev/blog/emulating-bad-networks/#step-4-bring-up-the-virtual-interfaces-with-their-own-ip-addresses"
+      },
+      {
+        "title": "Step 5: adding a default gateway for veth-a",
+        "url": "https://samwho.dev/blog/emulating-bad-networks/#step-5-adding-a-default-gateway-for-veth-a"
+      },
+      {
+        "title": "Step 6: forwarding packets from veth-b to your physical interface",
+        "url": "https://samwho.dev/blog/emulating-bad-networks/#step-6-forwarding-packets-from-veth-b-to-your-physical-interface"
+      },
+      {
+        "title": "Using NETEM through tc",
+        "url": "https://samwho.dev/blog/emulating-bad-networks/#using-netem-through-tc"
+      },
+      {
+        "title": "Wait, what's a \"qdisc\"?",
+        "url": "https://samwho.dev/blog/emulating-bad-networks/#wait-what-s-a-qdisc"
+      },
+      {
+        "title": "Putting all of this together",
+        "url": "https://samwho.dev/blog/emulating-bad-networks/#putting-all-of-this-together"
+      }
+    ]
+  },
+  {
+    "title": "Not Just Games: Stories",
+    "url": "https://samwho.dev/blog/not-just-games-part-1/",
+    "date": "2017-01-14",
+    "theme": "Personal writing",
+    "note": "Interactive stories let a player act within a narrative. Rose explores the different forms of attachment that participation can create.",
+    "parts": []
+  },
+  {
+    "title": "Visiting Kenya and Mary's Meals",
+    "url": "https://samwho.dev/blog/kenya-marys-meals/",
+    "date": "2017-01-06",
+    "theme": "Personal writing",
+    "note": "A visit to Turkana follows work to map early childhood development sites and understand how a school-meals program operates locally.",
+    "parts": []
+  },
+  {
+    "title": "Creative Writing: Hovering",
+    "url": "https://samwho.dev/blog/creative-writing-hovering/",
+    "date": "2016-05-01",
+    "theme": "Personal writing",
+    "note": "A short fiction exercise places the revelation near the beginning, leaving the reader to discover its implications.",
+    "parts": [
+      {
+        "title": "Hovering",
+        "url": "https://samwho.dev/blog/creative-writing-hovering/#hovering"
+      }
+    ]
+  },
+  {
+    "title": "Toying with Cryptography: Crib Dragging",
+    "url": "https://samwho.dev/blog/toying-with-cryptography-crib-dragging/",
+    "date": "2015-07-18",
+    "theme": "Cryptography",
+    "note": "Reusing the same one-time pad compromises confidentiality because two ciphertexts become related. The defensive lesson is unique key material and established authenticated encryption.",
+    "trace": [
+      "Unique key material",
+      "Encrypt",
+      "Protect confidentiality"
+    ],
+    "study": "For a one-time pad, safe use requires secret random material as long as the message and unique to that encryption. In an application, use a maintained authenticated-encryption interface and enforce its key and nonce requirements.",
+    "parts": [
+      {
+        "title": "Introduction",
+        "url": "https://samwho.dev/blog/toying-with-cryptography-crib-dragging/#introduction"
+      },
+      {
+        "title": "The one-time pad",
+        "url": "https://samwho.dev/blog/toying-with-cryptography-crib-dragging/#the-one-time-pad"
+      },
+      {
+        "title": "However...",
+        "url": "https://samwho.dev/blog/toying-with-cryptography-crib-dragging/#however"
+      },
+      {
+        "title": "Deriving the key from multiple messages",
+        "url": "https://samwho.dev/blog/toying-with-cryptography-crib-dragging/#deriving-the-key-from-multiple-messages"
+      },
+      {
+        "title": "Automating this process",
+        "url": "https://samwho.dev/blog/toying-with-cryptography-crib-dragging/#automating-this-process"
+      },
+      {
+        "title": "Wrapping up",
+        "url": "https://samwho.dev/blog/toying-with-cryptography-crib-dragging/#wrapping-up"
+      }
+    ]
+  },
+  {
+    "title": "A Beginner's Guide to Money After University",
+    "url": "https://samwho.dev/blog/a-beginners-guide-to-money-after-university/",
+    "date": "2015-03-29",
+    "theme": "Personal writing",
+    "note": "A historical UK-oriented introduction to reading a first compensation package, from salary deductions to pensions and take-home pay.",
+    "parts": [
+      {
+        "title": "Salaries",
+        "url": "https://samwho.dev/blog/a-beginners-guide-to-money-after-university/#salaries"
+      },
+      {
+        "title": "Is it worth doing an unpaid internship for the experience?",
+        "url": "https://samwho.dev/blog/a-beginners-guide-to-money-after-university/#is-it-worth-doing-an-unpaid-internship-for-the-experience"
+      },
+      {
+        "title": "Knowing what you're worth",
+        "url": "https://samwho.dev/blog/a-beginners-guide-to-money-after-university/#knowing-what-you-re-worth"
+      },
+      {
+        "title": "Knowing the minimum you'll accept",
+        "url": "https://samwho.dev/blog/a-beginners-guide-to-money-after-university/#knowing-the-minimum-you-ll-accept"
+      },
+      {
+        "title": "Holy crap that's a lot of tax",
+        "url": "https://samwho.dev/blog/a-beginners-guide-to-money-after-university/#holy-crap-that-s-a-lot-of-tax"
+      },
+      {
+        "title": "What is income tax?",
+        "url": "https://samwho.dev/blog/a-beginners-guide-to-money-after-university/#what-is-income-tax"
+      },
+      {
+        "title": "What is National Insurance?",
+        "url": "https://samwho.dev/blog/a-beginners-guide-to-money-after-university/#what-is-national-insurance"
+      },
+      {
+        "title": "Pensions",
+        "url": "https://samwho.dev/blog/a-beginners-guide-to-money-after-university/#pensions"
+      },
+      {
+        "title": "State Pension",
+        "url": "https://samwho.dev/blog/a-beginners-guide-to-money-after-university/#state-pension"
+      },
+      {
+        "title": "Salary Sacrifice",
+        "url": "https://samwho.dev/blog/a-beginners-guide-to-money-after-university/#salary-sacrifice"
+      },
+      {
+        "title": "Stock",
+        "url": "https://samwho.dev/blog/a-beginners-guide-to-money-after-university/#stock"
+      },
+      {
+        "title": "Capital Gains Tax",
+        "url": "https://samwho.dev/blog/a-beginners-guide-to-money-after-university/#capital-gains-tax"
+      },
+      {
+        "title": "Bonuses",
+        "url": "https://samwho.dev/blog/a-beginners-guide-to-money-after-university/#bonuses"
+      },
+      {
+        "title": "Time off",
+        "url": "https://samwho.dev/blog/a-beginners-guide-to-money-after-university/#time-off"
+      },
+      {
+        "title": "Wrapping Up",
+        "url": "https://samwho.dev/blog/a-beginners-guide-to-money-after-university/#wrapping-up"
+      }
+    ]
+  },
+  {
+    "title": "How does file copying work",
+    "url": "https://samwho.dev/blog/how-does-file-copying-work/",
+    "date": "2015-02-08",
+    "theme": "Systems programming",
+    "note": "Follow a file copy across the application and kernel boundary. Reads and writes move blocks of bytes, so a successful-looking loop must account for errors and partial transfers.",
+    "trace": [
+      "Open endpoints",
+      "Transfer bytes",
+      "Check completion"
+    ],
+    "study": "A read can return fewer bytes than requested, and a write can be partial. A faithful copy must handle both cases, surface errors, and decide what durability guarantee it owes the caller.",
+    "parts": []
+  },
+  {
+    "title": "Unpopular Opinion: I like the whiteboard interview",
+    "url": "https://samwho.dev/blog/unpopular-opinion-i-like-the-whiteboard-interview/",
+    "date": "2014-11-02",
+    "theme": "Engineering practice",
+    "note": "A reflection on whiteboard interviews as a chance to communicate reasoning and explore a problem collaboratively.",
+    "trace": [
+      "Clarify constraints",
+      "Sketch a model",
+      "Revise together"
+    ],
+    "study": "An interviewer can learn how someone handles incomplete requirements by changing one constraint and asking how the design changes. The exercise’s value depends on the signal being evaluated and how consistently it is assessed.",
+    "parts": [
+      {
+        "title": "What, pray tell, is a \"whiteboard interview\"?",
+        "url": "https://samwho.dev/blog/unpopular-opinion-i-like-the-whiteboard-interview/#what-pray-tell-is-a-whiteboard-interview"
+      },
+      {
+        "title": "But isn't that an unrealistic scenario?",
+        "url": "https://samwho.dev/blog/unpopular-opinion-i-like-the-whiteboard-interview/#but-isn-t-that-an-unrealistic-scenario"
+      },
+      {
+        "title": "So why do you think it's a Good Thing?",
+        "url": "https://samwho.dev/blog/unpopular-opinion-i-like-the-whiteboard-interview/#so-why-do-you-think-it-s-a-good-thing"
+      },
+      {
+        "title": "Still sounds unrealistic, bro",
+        "url": "https://samwho.dev/blog/unpopular-opinion-i-like-the-whiteboard-interview/#still-sounds-unrealistic-bro"
+      }
+    ]
+  },
+  {
+    "title": "On Being a World of Warcraft Addict",
+    "url": "https://samwho.dev/blog/on-being-a-world-of-warcraft-addict/",
+    "date": "2014-10-23",
+    "theme": "Personal writing",
+    "note": "Rose reflects on the time he spent playing an online game and the activities and relationships surrounding that period of his life.",
+    "parts": [
+      {
+        "title": "The beginning",
+        "url": "https://samwho.dev/blog/on-being-a-world-of-warcraft-addict/#the-beginning"
+      },
+      {
+        "title": "Falling into the rabbit hole",
+        "url": "https://samwho.dev/blog/on-being-a-world-of-warcraft-addict/#falling-into-the-rabbit-hole"
+      },
+      {
+        "title": "Hanging up my gloves: take 1",
+        "url": "https://samwho.dev/blog/on-being-a-world-of-warcraft-addict/#hanging-up-my-gloves-take-1"
+      },
+      {
+        "title": "Withdrawal",
+        "url": "https://samwho.dev/blog/on-being-a-world-of-warcraft-addict/#withdrawal"
+      },
+      {
+        "title": "Back down we go...",
+        "url": "https://samwho.dev/blog/on-being-a-world-of-warcraft-addict/#back-down-we-go"
+      },
+      {
+        "title": "Looking back",
+        "url": "https://samwho.dev/blog/on-being-a-world-of-warcraft-addict/#looking-back"
+      },
+      {
+        "title": "Closing statement",
+        "url": "https://samwho.dev/blog/on-being-a-world-of-warcraft-addict/#closing-statement"
+      }
+    ]
+  },
+  {
+    "title": "Phobias for the Non-Phobic",
+    "url": "https://samwho.dev/blog/phobias-for-the-non-phobic/",
+    "date": "2014-10-20",
+    "theme": "Personal writing",
+    "note": "Personal experiences with phobias help convey what an intense fear can feel like to someone who does not share it.",
+    "parts": [
+      {
+        "title": "Preamble",
+        "url": "https://samwho.dev/blog/phobias-for-the-non-phobic/#preamble"
+      },
+      {
+        "title": "So... spiders?",
+        "url": "https://samwho.dev/blog/phobias-for-the-non-phobic/#so-spiders"
+      },
+      {
+        "title": "Why?",
+        "url": "https://samwho.dev/blog/phobias-for-the-non-phobic/#why"
+      },
+      {
+        "title": "Phobias: how do they work?",
+        "url": "https://samwho.dev/blog/phobias-for-the-non-phobic/#phobias-how-do-they-work"
+      },
+      {
+        "title": "Bro, can't you just like... Face your fear?",
+        "url": "https://samwho.dev/blog/phobias-for-the-non-phobic/#bro-can-t-you-just-like-face-your-fear"
+      },
+      {
+        "title": "Lol okay but... *throws spider at you*",
+        "url": "https://samwho.dev/blog/phobias-for-the-non-phobic/#lol-okay-but-throws-spider-at-you"
+      },
+      {
+        "title": "But they help catch flies in your house!",
+        "url": "https://samwho.dev/blog/phobias-for-the-non-phobic/#but-they-help-catch-flies-in-your-house"
+      },
+      {
+        "title": "A lil' list of dos and don'ts",
+        "url": "https://samwho.dev/blog/phobias-for-the-non-phobic/#a-lil-list-of-dos-and-don-ts"
+      },
+      {
+        "title": "Do",
+        "url": "https://samwho.dev/blog/phobias-for-the-non-phobic/#do"
+      },
+      {
+        "title": "Don't",
+        "url": "https://samwho.dev/blog/phobias-for-the-non-phobic/#don-t"
+      }
+    ]
+  },
+  {
+    "title": "The Interweb Isn't Magic",
+    "url": "https://samwho.dev/blog/the-interweb-isnt-magic/",
+    "date": "2014-06-28",
+    "theme": "Networking",
+    "note": "Start with connected endpoints and build toward Internet communication. Sockets provide an application interface while transport and routing move data across machines.",
+    "trace": [
+      "Address a peer",
+      "Establish transport",
+      "Exchange bytes"
+    ],
+    "study": "A socket gives a program an endpoint. IP routing selects paths through networks, TCP supplies an ordered byte stream, and an application protocol gives those bytes boundaries and meaning.",
+    "parts": [
+      {
+        "title": "Humble beginnings: the Socket.",
+        "url": "https://samwho.dev/blog/the-interweb-isnt-magic/#humble-beginnings-the-socket"
+      },
+      {
+        "title": "Creating a socket",
+        "url": "https://samwho.dev/blog/the-interweb-isnt-magic/#creating-a-socket"
+      },
+      {
+        "title": "What's up with the dots and numbers notation for IP addresses?",
+        "url": "https://samwho.dev/blog/the-interweb-isnt-magic/#what-s-up-with-the-dots-and-numbers-notation-for-ip-addresses"
+      },
+      {
+        "title": "I keep seeing PF_INET on the interwebz, what gives?",
+        "url": "https://samwho.dev/blog/the-interweb-isnt-magic/#i-keep-seeing-pf-inet-on-the-interwebz-what-gives"
+      },
+      {
+        "title": "Soo... Socket::SOCK_STREAM ?",
+        "url": "https://samwho.dev/blog/the-interweb-isnt-magic/#soo-socket-sock-stream"
+      },
+      {
+        "title": "Binding a socket to an address",
+        "url": "https://samwho.dev/blog/the-interweb-isnt-magic/#binding-a-socket-to-an-address"
+      },
+      {
+        "title": "Valid hosts",
+        "url": "https://samwho.dev/blog/the-interweb-isnt-magic/#valid-hosts"
+      },
+      {
+        "title": "0.0.0.0 vs 127.0.0.1",
+        "url": "https://samwho.dev/blog/the-interweb-isnt-magic/#0-0-0-0-vs-127-0-0-1"
+      },
+      {
+        "title": "Valid ports",
+        "url": "https://samwho.dev/blog/the-interweb-isnt-magic/#valid-ports"
+      },
+      {
+        "title": "When I visit a web page, I don't specify a port. Why not?",
+        "url": "https://samwho.dev/blog/the-interweb-isnt-magic/#when-i-visit-a-web-page-i-don-t-specify-a-port-why-not"
+      },
+      {
+        "title": "Privileged ports",
+        "url": "https://samwho.dev/blog/the-interweb-isnt-magic/#privileged-ports"
+      },
+      {
+        "title": "Hello... Is there anybody in there?",
+        "url": "https://samwho.dev/blog/the-interweb-isnt-magic/#hello-is-there-anybody-in-there"
+      },
+      {
+        "title": "Q: I've run the script but I get an \"Address already in use\" error. Wut?",
+        "url": "https://samwho.dev/blog/the-interweb-isnt-magic/#q-i-ve-run-the-script-but-i-get-an-address-already-in-use-error-wut"
+      },
+      {
+        "title": "Communicating across processes",
+        "url": "https://samwho.dev/blog/the-interweb-isnt-magic/#communicating-across-processes"
+      },
+      {
+        "title": "Why does server.rb hang until client.rb runs?",
+        "url": "https://samwho.dev/blog/the-interweb-isnt-magic/#why-does-server-rb-hang-until-client-rb-runs"
+      },
+      {
+        "title": "Communicating across machines",
+        "url": "https://samwho.dev/blog/the-interweb-isnt-magic/#communicating-across-machines"
+      },
+      {
+        "title": "Finding the right IP address",
+        "url": "https://samwho.dev/blog/the-interweb-isnt-magic/#finding-the-right-ip-address"
+      },
+      {
+        "title": "Understanding traceroute output",
+        "url": "https://samwho.dev/blog/the-interweb-isnt-magic/#understanding-traceroute-output"
+      },
+      {
+        "title": "Routing traffic",
+        "url": "https://samwho.dev/blog/the-interweb-isnt-magic/#routing-traffic"
+      },
+      {
+        "title": "Network Address Translation",
+        "url": "https://samwho.dev/blog/the-interweb-isnt-magic/#network-address-translation"
+      },
+      {
+        "title": "Bringing all of this together",
+        "url": "https://samwho.dev/blog/the-interweb-isnt-magic/#bringing-all-of-this-together"
+      },
+      {
+        "title": "Wait a sec. Servers aren't supposed to die after one connection. What gives?",
+        "url": "https://samwho.dev/blog/the-interweb-isnt-magic/#wait-a-sec-servers-aren-t-supposed-to-die-after-one-connection-what-gives"
+      },
+      {
+        "title": "Wrapping up",
+        "url": "https://samwho.dev/blog/the-interweb-isnt-magic/#wrapping-up"
+      }
+    ]
+  },
+  {
+    "title": "Journey: A Story of Compassion in Video Games",
+    "url": "https://samwho.dev/blog/journey-a-story-of-compassion-in-video-games/",
+    "date": "2014-06-16",
+    "theme": "Personal writing",
+    "note": "The game Journey becomes a case study in how limited communication and shared movement can create a connection between strangers.",
+    "parts": [
+      {
+        "title": "About Ray",
+        "url": "https://samwho.dev/blog/journey-a-story-of-compassion-in-video-games/#about-ray"
+      },
+      {
+        "title": "About Journey",
+        "url": "https://samwho.dev/blog/journey-a-story-of-compassion-in-video-games/#about-journey"
+      },
+      {
+        "title": "Journeying with Ray",
+        "url": "https://samwho.dev/blog/journey-a-story-of-compassion-in-video-games/#journeying-with-ray"
+      },
+      {
+        "title": "Closing thoughts on the game",
+        "url": "https://samwho.dev/blog/journey-a-story-of-compassion-in-video-games/#closing-thoughts-on-the-game"
+      }
+    ]
+  },
+  {
+    "title": "From being rejected by McDonald's to working at Google",
+    "url": "https://samwho.dev/blog/from-being-rejected-by-mcdonalds-to-working-at-google/",
+    "date": "2014-06-08",
+    "theme": "Personal writing",
+    "note": "An account of the opportunities, support, and persistent experimentation behind an early engineering career.",
+    "parts": [
+      {
+        "title": "Memory Lane",
+        "url": "https://samwho.dev/blog/from-being-rejected-by-mcdonalds-to-working-at-google/#memory-lane"
+      },
+      {
+        "title": "2 + 2 = Insecurity",
+        "url": "https://samwho.dev/blog/from-being-rejected-by-mcdonalds-to-working-at-google/#2-2-insecurity"
+      },
+      {
+        "title": "Chickening out",
+        "url": "https://samwho.dev/blog/from-being-rejected-by-mcdonalds-to-working-at-google/#chickening-out"
+      },
+      {
+        "title": "Interviewing... I'll be quick, promise",
+        "url": "https://samwho.dev/blog/from-being-rejected-by-mcdonalds-to-working-at-google/#interviewing-i-ll-be-quick-promise"
+      },
+      {
+        "title": "Getting the job",
+        "url": "https://samwho.dev/blog/from-being-rejected-by-mcdonalds-to-working-at-google/#getting-the-job"
+      },
+      {
+        "title": "Feeling better",
+        "url": "https://samwho.dev/blog/from-being-rejected-by-mcdonalds-to-working-at-google/#feeling-better"
+      },
+      {
+        "title": "Words to the wise",
+        "url": "https://samwho.dev/blog/from-being-rejected-by-mcdonalds-to-working-at-google/#words-to-the-wise"
+      }
+    ]
+  },
+  {
+    "title": "A Journey Down the TCP Rabbit Hole",
+    "url": "https://samwho.dev/blog/a-journey-down-the-tcp-rabbit-hole/",
+    "date": "2014-03-30",
+    "theme": "Networking",
+    "note": "A slow file transfer leads through packet captures, flow control, and transport documentation. Receiver behavior can shape throughput even when the network is functioning.",
+    "trace": [
+      "Observe transfer",
+      "Inspect window",
+      "Compare timing"
+    ],
+    "study": "A receiver can advertise little space when its application reads slowly. In an investigation, compare when the sender stops, what the receiver reports, and when reading resumes before concluding the link itself is slow.",
+    "parts": [
+      {
+        "title": "The back-story",
+        "url": "https://samwho.dev/blog/a-journey-down-the-tcp-rabbit-hole/#the-back-story"
+      },
+      {
+        "title": "ECONNRESET",
+        "url": "https://samwho.dev/blog/a-journey-down-the-tcp-rabbit-hole/#econnreset"
+      },
+      {
+        "title": "Traffic Shaping",
+        "url": "https://samwho.dev/blog/a-journey-down-the-tcp-rabbit-hole/#traffic-shaping"
+      },
+      {
+        "title": "RTFM",
+        "url": "https://samwho.dev/blog/a-journey-down-the-tcp-rabbit-hole/#rtfm"
+      },
+      {
+        "title": "TCP and the sliding window",
+        "url": "https://samwho.dev/blog/a-journey-down-the-tcp-rabbit-hole/#tcp-and-the-sliding-window"
+      },
+      {
+        "title": "The problem with zero windows",
+        "url": "https://samwho.dev/blog/a-journey-down-the-tcp-rabbit-hole/#the-problem-with-zero-windows"
+      },
+      {
+        "title": "The solution",
+        "url": "https://samwho.dev/blog/a-journey-down-the-tcp-rabbit-hole/#the-solution"
+      }
+    ]
+  },
+  {
+    "title": "Ruby GDB Scripts",
+    "url": "https://samwho.dev/blog/ruby-gdb-scripts/",
+    "date": "2014-02-01",
+    "theme": "Debugging",
+    "note": "Debugger helpers can expose Ruby objects inside a running interpreter. Their safety and portability depend on interpreter state and platform calling conventions.",
+    "trace": [
+      "Attach debugger",
+      "Inspect runtime",
+      "Interpret value"
+    ],
+    "study": "A debugger command that asks a runtime to evaluate an expression may depend on the runtime’s internal state. During garbage collection, an apparently simple inspection can have different safety requirements.",
+    "parts": [
+      {
+        "title": "Problem with garbage collection",
+        "url": "https://samwho.dev/blog/ruby-gdb-scripts/#problem-with-garbage-collection"
+      },
+      {
+        "title": "Getting around the garbage collector problem",
+        "url": "https://samwho.dev/blog/ruby-gdb-scripts/#getting-around-the-garbage-collector-problem"
+      },
+      {
+        "title": "Unable to call function? Try harder!",
+        "url": "https://samwho.dev/blog/ruby-gdb-scripts/#unable-to-call-function-try-harder"
+      },
+      {
+        "title": "tl;dr: The modified script",
+        "url": "https://samwho.dev/blog/ruby-gdb-scripts/#tl-dr-the-modified-script"
+      }
+    ]
+  },
+  {
+    "title": "On Understanding Computers",
+    "url": "https://samwho.dev/blog/on-understanding-computers/",
+    "date": "2013-12-15",
+    "theme": "Engineering practice",
+    "note": "Learning what happens beneath an abstraction can improve diagnosis when its convenient model breaks down.",
+    "trace": [
+      "Use an abstraction",
+      "Encounter a leak",
+      "Inspect one layer"
+    ],
+    "study": "A queue API may hide persistence, transport, and retries. When a message appears twice, understanding the hidden delivery contract is more productive than guessing from the method name.",
+    "parts": [
+      {
+        "title": "Entitlement and the Cost of Abstraction",
+        "url": "https://samwho.dev/blog/on-understanding-computers/#entitlement-and-the-cost-of-abstraction"
+      },
+      {
+        "title": "Abstraction Example: Amazon SWF",
+        "url": "https://samwho.dev/blog/on-understanding-computers/#abstraction-example-amazon-swf"
+      },
+      {
+        "title": "Entitlement",
+        "url": "https://samwho.dev/blog/on-understanding-computers/#entitlement"
+      },
+      {
+        "title": "We're Manipulating an Array of Bytes",
+        "url": "https://samwho.dev/blog/on-understanding-computers/#we-re-manipulating-an-array-of-bytes"
+      },
+      {
+        "title": "Example: Ruby instance variables",
+        "url": "https://samwho.dev/blog/on-understanding-computers/#example-ruby-instance-variables"
+      },
+      {
+        "title": "Wrapping up",
+        "url": "https://samwho.dev/blog/on-understanding-computers/#wrapping-up"
+      }
+    ]
+  },
+  {
+    "title": "Duplicate Symbol? What?",
+    "url": "https://samwho.dev/blog/duplicate-symbol-what/",
+    "date": "2013-12-08",
+    "theme": "Systems programming",
+    "note": "A name defined by more than one compiled unit can collide during linking. Distinguish declaring a symbol from emitting its storage or implementation.",
+    "trace": [
+      "Compile units",
+      "Emit symbols",
+      "Resolve names"
+    ],
+    "study": "An include guard prevents repeated inclusion in one translation unit. Defining the same external variable in a header included by two units still creates competing definitions. A declaration and one owning definition solve different parts of the problem.",
+    "parts": [
+      {
+        "title": "A contrived example",
+        "url": "https://samwho.dev/blog/duplicate-symbol-what/#a-contrived-example"
+      },
+      {
+        "title": "Isn't this what the include guard is meant to prevent?",
+        "url": "https://samwho.dev/blog/duplicate-symbol-what/#isn-t-this-what-the-include-guard-is-meant-to-prevent"
+      },
+      {
+        "title": "Compiler drivers",
+        "url": "https://samwho.dev/blog/duplicate-symbol-what/#compiler-drivers"
+      },
+      {
+        "title": "What the hell is an object file?",
+        "url": "https://samwho.dev/blog/duplicate-symbol-what/#what-the-hell-is-an-object-file"
+      },
+      {
+        "title": "What the hell is a symbol table?",
+        "url": "https://samwho.dev/blog/duplicate-symbol-what/#what-the-hell-is-a-symbol-table"
+      },
+      {
+        "title": "Aha!",
+        "url": "https://samwho.dev/blog/duplicate-symbol-what/#aha"
+      },
+      {
+        "title": "The solution!",
+        "url": "https://samwho.dev/blog/duplicate-symbol-what/#the-solution"
+      },
+      {
+        "title": "Q: What if I want to access the name variable in main.c ?",
+        "url": "https://samwho.dev/blog/duplicate-symbol-what/#q-what-if-i-want-to-access-the-name-variable-in-main-c"
+      }
+    ]
+  },
+  {
+    "title": "Poking Around Inside Ruby",
+    "url": "https://samwho.dev/blog/poking-around-inside-ruby/",
+    "date": "2013-11-02",
+    "theme": "Debugging",
+    "note": "Tracing the Ruby interpreter with a debugger connects a source-level expression to the runtime functions that execute it.",
+    "trace": [
+      "Pick an expression",
+      "Trace execution",
+      "Identify runtime work"
+    ],
+    "study": "Following one Ruby expression through the interpreter can reveal allocation and dispatch that source syntax hides. Compare equivalent expressions while keeping the interpreter version and observation method fixed.",
+    "parts": [
+      {
+        "title": "ltrace, dtrace, strace",
+        "url": "https://samwho.dev/blog/poking-around-inside-ruby/#ltrace-dtrace-strace"
+      },
+      {
+        "title": "gdb!",
+        "url": "https://samwho.dev/blog/poking-around-inside-ruby/#gdb"
+      },
+      {
+        "title": "Auto generating the gdb script",
+        "url": "https://samwho.dev/blog/poking-around-inside-ruby/#auto-generating-the-gdb-script"
+      },
+      {
+        "title": "Gluing it all together",
+        "url": "https://samwho.dev/blog/poking-around-inside-ruby/#gluing-it-all-together"
+      },
+      {
+        "title": "Analysing the output",
+        "url": "https://samwho.dev/blog/poking-around-inside-ruby/#analysing-the-output"
+      },
+      {
+        "title": "So what does the output look like?",
+        "url": "https://samwho.dev/blog/poking-around-inside-ruby/#so-what-does-the-output-look-like"
+      },
+      {
+        "title": "Working with the data",
+        "url": "https://samwho.dev/blog/poking-around-inside-ruby/#working-with-the-data"
+      },
+      {
+        "title": "Spelunking in a C code base",
+        "url": "https://samwho.dev/blog/poking-around-inside-ruby/#spelunking-in-a-c-code-base"
+      },
+      {
+        "title": "To GET_THREAD or not to GET_THREAD",
+        "url": "https://samwho.dev/blog/poking-around-inside-ruby/#to-get-thread-or-not-to-get-thread"
+      },
+      {
+        "title": "UNLIKELY?",
+        "url": "https://samwho.dev/blog/poking-around-inside-ruby/#unlikely"
+      },
+      {
+        "title": "GC in 2.0 but not in 1.9",
+        "url": "https://samwho.dev/blog/poking-around-inside-ruby/#gc-in-2-0-but-not-in-1-9"
+      },
+      {
+        "title": "Wrapping up",
+        "url": "https://samwho.dev/blog/poking-around-inside-ruby/#wrapping-up"
+      }
+    ]
+  },
+  {
+    "title": "Improving Careers Days",
+    "url": "https://samwho.dev/blog/improving-careers-days/",
+    "date": "2013-10-27",
+    "theme": "Community",
+    "note": "Organizing a careers event becomes an experiment in giving young people realistic, accessible encounters with technical work.",
+    "trace": [
+      "Expose roles",
+      "Invite questions",
+      "Review feedback"
+    ],
+    "study": "A careers event can let a learner meet a working engineer and ask what a normal day looks like. Observation and participant feedback help distinguish an engaging activity from one that merely looked impressive on the schedule.",
+    "parts": [
+      {
+        "title": "Standard Careers Days",
+        "url": "https://samwho.dev/blog/improving-careers-days/#standard-careers-days"
+      },
+      {
+        "title": "Keele University",
+        "url": "https://samwho.dev/blog/improving-careers-days/#keele-university"
+      },
+      {
+        "title": "\"Discover a Career in Tech\"",
+        "url": "https://samwho.dev/blog/improving-careers-days/#discover-a-career-in-tech"
+      },
+      {
+        "title": "So how did it go?",
+        "url": "https://samwho.dev/blog/improving-careers-days/#so-how-did-it-go"
+      },
+      {
+        "title": "\"in future\", you say?",
+        "url": "https://samwho.dev/blog/improving-careers-days/#in-future-you-say"
+      }
+    ]
+  },
+  {
+    "title": "Context Switching on x86",
+    "url": "https://samwho.dev/blog/context-switching-on-x86/",
+    "date": "2013-06-01",
+    "theme": "Operating systems",
+    "note": "A scheduler can pause a process by saving execution state and restore another process’s state to resume it. The article works through the x86 context behind this switch.",
+    "trace": [
+      "Save context",
+      "Select runnable task",
+      "Restore context"
+    ],
+    "study": "Imagine two processes sharing a CPU. The scheduler must preserve enough register, stack, and address-space state for the first to continue at the right instruction after the second has run.",
+    "parts": [
+      {
+        "title": "Before we begin",
+        "url": "https://samwho.dev/blog/context-switching-on-x86/#before-we-begin"
+      },
+      {
+        "title": "The Basics",
+        "url": "https://samwho.dev/blog/context-switching-on-x86/#the-basics"
+      },
+      {
+        "title": "What is a process?",
+        "url": "https://samwho.dev/blog/context-switching-on-x86/#what-is-a-process"
+      },
+      {
+        "title": "Kernel Stacks",
+        "url": "https://samwho.dev/blog/context-switching-on-x86/#kernel-stacks"
+      },
+      {
+        "title": "Interrupts and Trap Frames",
+        "url": "https://samwho.dev/blog/context-switching-on-x86/#interrupts-and-trap-frames"
+      },
+      {
+        "title": "Disabling and re-enabling interrupts",
+        "url": "https://samwho.dev/blog/context-switching-on-x86/#disabling-and-re-enabling-interrupts"
+      },
+      {
+        "title": "Detailed steps for context switching",
+        "url": "https://samwho.dev/blog/context-switching-on-x86/#detailed-steps-for-context-switching"
+      },
+      {
+        "title": "vector.S",
+        "url": "https://samwho.dev/blog/context-switching-on-x86/#vector-s"
+      },
+      {
+        "title": "Continuing the example...",
+        "url": "https://samwho.dev/blog/context-switching-on-x86/#continuing-the-example"
+      },
+      {
+        "title": "Hardware context switching",
+        "url": "https://samwho.dev/blog/context-switching-on-x86/#hardware-context-switching"
+      },
+      {
+        "title": "Segment Selectors",
+        "url": "https://samwho.dev/blog/context-switching-on-x86/#segment-selectors"
+      },
+      {
+        "title": "Wrapping up",
+        "url": "https://samwho.dev/blog/context-switching-on-x86/#wrapping-up"
+      }
+    ]
+  },
+  {
+    "title": "Stack Overflows and Tail Call Optimisation",
+    "url": "https://samwho.dev/blog/stack-overflows-and-tall-call-optimisation/",
+    "date": "2013-05-11",
+    "theme": "Systems programming",
+    "note": "Function calls can consume stack frames until the stack limit is reached. A tail call can reuse a frame when the language and compiler implement that optimization.",
+    "trace": [
+      "Call",
+      "Allocate frame",
+      "Return or reuse"
+    ],
+    "study": "A recursive function that still has work after its recursive call needs to remember that work. When the call is in tail position and the implementation supports it, the existing frame can be reused.",
+    "parts": [
+      {
+        "title": "Program Memory Layout",
+        "url": "https://samwho.dev/blog/stack-overflows-and-tall-call-optimisation/#program-memory-layout"
+      },
+      {
+        "title": "Tangent: Clearing up some niggling questions",
+        "url": "https://samwho.dev/blog/stack-overflows-and-tall-call-optimisation/#tangent-clearing-up-some-niggling-questions"
+      },
+      {
+        "title": "Virtual Memory",
+        "url": "https://samwho.dev/blog/stack-overflows-and-tall-call-optimisation/#virtual-memory"
+      },
+      {
+        "title": "Back to reality",
+        "url": "https://samwho.dev/blog/stack-overflows-and-tall-call-optimisation/#back-to-reality"
+      },
+      {
+        "title": "Basic stack operations",
+        "url": "https://samwho.dev/blog/stack-overflows-and-tall-call-optimisation/#basic-stack-operations"
+      },
+      {
+        "title": "Pushing onto the stack",
+        "url": "https://samwho.dev/blog/stack-overflows-and-tall-call-optimisation/#pushing-onto-the-stack"
+      },
+      {
+        "title": "Popping off the stack",
+        "url": "https://samwho.dev/blog/stack-overflows-and-tall-call-optimisation/#popping-off-the-stack"
+      },
+      {
+        "title": "Function calls and calling conventions",
+        "url": "https://samwho.dev/blog/stack-overflows-and-tall-call-optimisation/#function-calls-and-calling-conventions"
+      },
+      {
+        "title": "Stack alignment? What?",
+        "url": "https://samwho.dev/blog/stack-overflows-and-tall-call-optimisation/#stack-alignment-what"
+      },
+      {
+        "title": "Stack frames",
+        "url": "https://samwho.dev/blog/stack-overflows-and-tall-call-optimisation/#stack-frames"
+      },
+      {
+        "title": "Stack local variables",
+        "url": "https://samwho.dev/blog/stack-overflows-and-tall-call-optimisation/#stack-local-variables"
+      },
+      {
+        "title": "Recursion",
+        "url": "https://samwho.dev/blog/stack-overflows-and-tall-call-optimisation/#recursion"
+      },
+      {
+        "title": "Tail Call Optimisation",
+        "url": "https://samwho.dev/blog/stack-overflows-and-tall-call-optimisation/#tail-call-optimisation"
+      },
+      {
+        "title": "Why?",
+        "url": "https://samwho.dev/blog/stack-overflows-and-tall-call-optimisation/#why"
+      },
+      {
+        "title": "Conclusion",
+        "url": "https://samwho.dev/blog/stack-overflows-and-tall-call-optimisation/#conclusion"
+      },
+      {
+        "title": "Edits",
+        "url": "https://samwho.dev/blog/stack-overflows-and-tall-call-optimisation/#edits"
+      }
+    ]
+  },
+  {
+    "title": "The Birth and Death of a Running Program",
+    "url": "https://samwho.dev/blog/the-birth-and-death-of-a-running-program/",
+    "date": "2013-04-13",
+    "theme": "Systems programming",
+    "note": "Follow a program from compilation and linking through loading, runtime initialization, execution, and operating-system cleanup.",
+    "trace": [
+      "Compile",
+      "Link",
+      "Load and run"
+    ],
+    "study": "The compiler produces object code with unresolved references. The linker constructs an executable, and the loader maps it into a process before runtime initialization reaches the program’s entry logic.",
+    "parts": [
+      {
+        "title": "The Birth of a Program",
+        "url": "https://samwho.dev/blog/the-birth-and-death-of-a-running-program/#the-birth-of-a-program"
+      },
+      {
+        "title": "Compiling from C to assembly",
+        "url": "https://samwho.dev/blog/the-birth-and-death-of-a-running-program/#compiling-from-c-to-assembly"
+      },
+      {
+        "title": "Assembling into machine code",
+        "url": "https://samwho.dev/blog/the-birth-and-death-of-a-running-program/#assembling-into-machine-code"
+      },
+      {
+        "title": "Linking into an executable",
+        "url": "https://samwho.dev/blog/the-birth-and-death-of-a-running-program/#linking-into-an-executable"
+      },
+      {
+        "title": "Running the program",
+        "url": "https://samwho.dev/blog/the-birth-and-death-of-a-running-program/#running-the-program"
+      },
+      {
+        "title": "The Death of a Running Program",
+        "url": "https://samwho.dev/blog/the-birth-and-death-of-a-running-program/#the-death-of-a-running-program"
+      },
+      {
+        "title": "Wrapping up",
+        "url": "https://samwho.dev/blog/the-birth-and-death-of-a-running-program/#wrapping-up"
+      }
+    ]
+  },
+  {
+    "title": "Assam: A VM in Ruby",
+    "url": "https://samwho.dev/blog/assam-a-vm-in-ruby/",
+    "date": "2013-03-30",
+    "theme": "Programming languages",
+    "note": "A small virtual machine written in Ruby models registers, memory, and an instruction loop. A guest instruction changes simulated machine state.",
+    "trace": [
+      "Fetch instruction",
+      "Decode operands",
+      "Update VM"
+    ],
+    "study": "Consider an add instruction in a toy machine. The interpreter fetches its encoded opcode, reads two simulated operands, writes the result to a simulated register, and advances its instruction pointer.",
+    "parts": [
+      {
+        "title": "Introducing Assam",
+        "url": "https://samwho.dev/blog/assam-a-vm-in-ruby/#introducing-assam"
+      },
+      {
+        "title": "Sample Assam assembly file",
+        "url": "https://samwho.dev/blog/assam-a-vm-in-ruby/#sample-assam-assembly-file"
+      },
+      {
+        "title": "Assam's RAM",
+        "url": "https://samwho.dev/blog/assam-a-vm-in-ruby/#assam-s-ram"
+      },
+      {
+        "title": "The Utils.pack_for and Utils.unpack_for methods",
+        "url": "https://samwho.dev/blog/assam-a-vm-in-ruby/#the-utils-pack-for-and-utils-unpack-for-methods"
+      },
+      {
+        "title": "Registers",
+        "url": "https://samwho.dev/blog/assam-a-vm-in-ruby/#registers"
+      },
+      {
+        "title": "Instruction set",
+        "url": "https://samwho.dev/blog/assam-a-vm-in-ruby/#instruction-set"
+      },
+      {
+        "title": "MemoryLocation class",
+        "url": "https://samwho.dev/blog/assam-a-vm-in-ruby/#memorylocation-class"
+      },
+      {
+        "title": "Running a program",
+        "url": "https://samwho.dev/blog/assam-a-vm-in-ruby/#running-a-program"
+      },
+      {
+        "title": "Binary file formats",
+        "url": "https://samwho.dev/blog/assam-a-vm-in-ruby/#binary-file-formats"
+      },
+      {
+        "title": "Wait... wasn't this about branch prediction?",
+        "url": "https://samwho.dev/blog/assam-a-vm-in-ruby/#wait-wasn-t-this-about-branch-prediction"
+      },
+      {
+        "title": "Going forward",
+        "url": "https://samwho.dev/blog/assam-a-vm-in-ruby/#going-forward"
+      }
+    ]
+  },
+  {
+    "title": "GiveMondays, People-Watching and Being Suspicious",
+    "url": "https://samwho.dev/blog/givemondays/",
+    "date": "2013-01-21",
+    "theme": "Personal writing",
+    "note": "A first-person account of anonymous acts of kindness and how differently an unexpected gesture can be interpreted.",
+    "parts": [
+      {
+        "title": "A run in with the popo",
+        "url": "https://samwho.dev/blog/givemondays/#a-run-in-with-the-popo"
+      },
+      {
+        "title": "People can be frustrating",
+        "url": "https://samwho.dev/blog/givemondays/#people-can-be-frustrating"
+      },
+      {
+        "title": "People can also be awesome",
+        "url": "https://samwho.dev/blog/givemondays/#people-can-also-be-awesome"
+      }
+    ]
+  },
+  {
+    "title": "C Declarations",
+    "url": "https://samwho.dev/blog/c-declarations/",
+    "date": "2013-01-20",
+    "theme": "Programming languages",
+    "note": "C pointer, array, and function syntax can nest in surprising ways. Parsing from the identifier outward makes a declaration easier to explain.",
+    "trace": [
+      "Locate the name",
+      "Follow binding",
+      "Read the type"
+    ],
+    "study": "A pointer to an array and an array of pointers have different layouts. Grouping and operator binding determine which object the name denotes before the base element type is applied.",
+    "parts": []
+  },
+  {
+    "title": "Moventy-thirteen",
+    "url": "https://samwho.dev/blog/moventy-thirteen/",
+    "date": "2013-01-12",
+    "theme": "Personal writing",
+    "note": "A fundraising commitment for Movember turns into a longer personal challenge.",
+    "parts": []
+  },
+  {
+    "title": "Interesting Findings While Teaching Kids How to Code",
+    "url": "https://samwho.dev/blog/interesting-findings-while-teaching-kids-how-to-code/",
+    "date": "2013-01-06",
+    "theme": "Community",
+    "note": "Observations from teaching children to program emphasize feedback, curiosity, and taking learners’ own projects seriously.",
+    "trace": [
+      "Try a change",
+      "Observe a result",
+      "Ask why"
+    ],
+    "study": "A short feedback loop lets a learner connect an edit with a visible effect. Asking them to explain their own project exposes what they already understand and which concept to introduce next.",
+    "parts": [
+      {
+        "title": "The negatives",
+        "url": "https://samwho.dev/blog/interesting-findings-while-teaching-kids-how-to-code/#the-negatives"
+      },
+      {
+        "title": "The positives!",
+        "url": "https://samwho.dev/blog/interesting-findings-while-teaching-kids-how-to-code/#the-positives"
+      }
+    ]
+  },
+  {
+    "title": "London, Charity, Forward",
+    "url": "https://samwho.dev/blog/london/",
+    "date": "2012-12-15",
+    "theme": "Personal writing",
+    "note": "An early-career update connects graduation, a move to London, new work, and local charity projects.",
+    "parts": [
+      {
+        "title": "Deciding against education",
+        "url": "https://samwho.dev/blog/london/#deciding-against-education"
+      },
+      {
+        "title": "Applying for jobs",
+        "url": "https://samwho.dev/blog/london/#applying-for-jobs"
+      },
+      {
+        "title": "Applying for Forward",
+        "url": "https://samwho.dev/blog/london/#applying-for-forward"
+      },
+      {
+        "title": "Moving to London",
+        "url": "https://samwho.dev/blog/london/#moving-to-london"
+      },
+      {
+        "title": "Starting at Forward",
+        "url": "https://samwho.dev/blog/london/#starting-at-forward"
+      },
+      {
+        "title": "Charity",
+        "url": "https://samwho.dev/blog/london/#charity"
+      },
+      {
+        "title": "Hackney Pirates",
+        "url": "https://samwho.dev/blog/london/#hackney-pirates"
+      },
+      {
+        "title": "Wrapping up",
+        "url": "https://samwho.dev/blog/london/#wrapping-up"
+      }
+    ]
+  },
+  {
+    "title": "Access Control in Ruby",
+    "url": "https://samwho.dev/blog/access-control-in-ruby/",
+    "date": "2012-07-08",
+    "theme": "Programming languages",
+    "note": "Ruby method visibility communicates intended use between objects. Runtime introspection also illustrates why a language convention has different goals from a trust boundary.",
+    "trace": [
+      "Name an interface",
+      "Set visibility",
+      "Call through it"
+    ],
+    "study": "A public method is a promise to normal callers. Private or protected methods help express implementation boundaries. Isolating untrusted code requires a separate security design.",
+    "parts": [
+      {
+        "title": "What is access control?",
+        "url": "https://samwho.dev/blog/access-control-in-ruby/#what-is-access-control"
+      },
+      {
+        "title": "Circumventing Access Control",
+        "url": "https://samwho.dev/blog/access-control-in-ruby/#circumventing-access-control"
+      },
+      {
+        "title": "Instance variables",
+        "url": "https://samwho.dev/blog/access-control-in-ruby/#instance-variables"
+      },
+      {
+        "title": "Private methods",
+        "url": "https://samwho.dev/blog/access-control-in-ruby/#private-methods"
+      },
+      {
+        "title": "Accessing private methods with send",
+        "url": "https://samwho.dev/blog/access-control-in-ruby/#accessing-private-methods-with-send"
+      },
+      {
+        "title": "Accessing private methods with instance_eval",
+        "url": "https://samwho.dev/blog/access-control-in-ruby/#accessing-private-methods-with-instance-eval"
+      },
+      {
+        "title": "Defending against send and instance_eval",
+        "url": "https://samwho.dev/blog/access-control-in-ruby/#defending-against-send-and-instance-eval"
+      },
+      {
+        "title": "Another technique worth mentioning...",
+        "url": "https://samwho.dev/blog/access-control-in-ruby/#another-technique-worth-mentioning"
+      },
+      {
+        "title": "So what's the point of access control?",
+        "url": "https://samwho.dev/blog/access-control-in-ruby/#so-what-s-the-point-of-access-control"
+      },
+      {
+        "title": "Conclusion",
+        "url": "https://samwho.dev/blog/access-control-in-ruby/#conclusion"
+      },
+      {
+        "title": "Disclaimer",
+        "url": "https://samwho.dev/blog/access-control-in-ruby/#disclaimer"
+      }
+    ]
+  },
+  {
+    "title": "Vim Sessions: A Little Something",
+    "url": "https://samwho.dev/blog/vim-sessions-a-little-something/",
+    "date": "2012-07-01",
+    "theme": "Tools",
+    "note": "Vim sessions capture open files and layout. Directory-specific sessions let the author switch projects and resume a previous editing context.",
+    "trace": [
+      "Save session",
+      "Switch project",
+      "Restore layout"
+    ],
+    "study": "A session can restore open buffers and windows for a project. Decide when the session is written so that closing a temporary window cannot accidentally replace the layout you wanted to remember.",
+    "parts": [
+      {
+        "title": "Exiting Vim",
+        "url": "https://samwho.dev/blog/vim-sessions-a-little-something/#exiting-vim"
+      }
+    ]
+  },
+  {
+    "title": "Adventures in Arduino",
+    "url": "https://samwho.dev/blog/adventures-in-arduino/",
+    "date": "2012-07-01",
+    "theme": "Hardware",
+    "note": "A small Arduino dice game connects input, program state, and physical output, making a first electronics project observable one step at a time.",
+    "trace": [
+      "Read input",
+      "Update state",
+      "Drive output"
+    ],
+    "study": "A button press can start a dice roll, a small program chooses a value, and outputs display it. Separating input, state, and output makes it easier to diagnose which part of the circuit or program failed.",
+    "parts": []
+  },
+  {
+    "title": "Command Line Blogging in 2 Commands",
+    "url": "https://samwho.dev/blog/command-line-blogging-in-2-commands/",
+    "date": "2012-04-28",
+    "theme": "Tools",
+    "note": "A small publishing workflow turns a terminal-authored post into a deployed page. The example ties local editing to a remote service.",
+    "trace": [
+      "Create post",
+      "Preview locally",
+      "Publish"
+    ],
+    "study": "A command-line publishing script can reduce the work of starting and previewing a post. Keep the generated content identifiable so continuing an unfinished draft does not overwrite a previous entry.",
+    "parts": [
+      {
+        "title": "Writing a Post",
+        "url": "https://samwho.dev/blog/command-line-blogging-in-2-commands/#writing-a-post"
+      },
+      {
+        "title": "Deployment",
+        "url": "https://samwho.dev/blog/command-line-blogging-in-2-commands/#deployment"
+      },
+      {
+        "title": "Wait, how does that work?",
+        "url": "https://samwho.dev/blog/command-line-blogging-in-2-commands/#wait-how-does-that-work"
+      },
+      {
+        "title": "Deployment",
+        "url": "https://samwho.dev/blog/command-line-blogging-in-2-commands/#deployment-1"
+      },
+      {
+        "title": "Post creation",
+        "url": "https://samwho.dev/blog/command-line-blogging-in-2-commands/#post-creation"
+      },
+      {
+        "title": "Previewing posts",
+        "url": "https://samwho.dev/blog/command-line-blogging-in-2-commands/#previewing-posts"
+      },
+      {
+        "title": "Continuing where you left off",
+        "url": "https://samwho.dev/blog/command-line-blogging-in-2-commands/#continuing-where-you-left-off"
+      },
+      {
+        "title": "Setting up on your machine",
+        "url": "https://samwho.dev/blog/command-line-blogging-in-2-commands/#setting-up-on-your-machine"
+      },
+      {
+        "title": "Add the bin/ directory to your PATH",
+        "url": "https://samwho.dev/blog/command-line-blogging-in-2-commands/#add-the-bin-directory-to-your-path"
+      },
+      {
+        "title": "Adding your Heroku remote",
+        "url": "https://samwho.dev/blog/command-line-blogging-in-2-commands/#adding-your-heroku-remote"
+      },
+      {
+        "title": "Moving forward",
+        "url": "https://samwho.dev/blog/command-line-blogging-in-2-commands/#moving-forward"
+      }
+    ]
+  },
+  {
+    "title": "Pipes: How They Work and How to Use Them",
+    "url": "https://samwho.dev/blog/pipes-how-they-work-and-how-to-use-them/",
+    "date": "2011-12-03",
+    "theme": "Operating systems",
+    "note": "A Unix pipe joins a writer’s standard output to a reader’s standard input. Independent programs can cooperate through the byte stream.",
+    "trace": [
+      "Producer writes",
+      "Kernel buffers",
+      "Consumer reads"
+    ],
+    "study": "A consumer reading standard input can accept a file or another process’s output. When the consumer is slow, the finite pipe buffer eventually applies backpressure to the producer.",
+    "parts": [
+      {
+        "title": "Pipes",
+        "url": "https://samwho.dev/blog/pipes-how-they-work-and-how-to-use-them/#pipes"
+      },
+      {
+        "title": "Command line input",
+        "url": "https://samwho.dev/blog/pipes-how-they-work-and-how-to-use-them/#command-line-input"
+      },
+      {
+        "title": "Modifying our program for piping",
+        "url": "https://samwho.dev/blog/pipes-how-they-work-and-how-to-use-them/#modifying-our-program-for-piping"
+      },
+      {
+        "title": "Summing up",
+        "url": "https://samwho.dev/blog/pipes-how-they-work-and-how-to-use-them/#summing-up"
+      }
+    ]
+  },
+  {
+    "title": "Facebook Chat From the Command Line",
+    "url": "https://samwho.dev/blog/facebook-chat-from-the-command-line/",
+    "date": "2011-11-16",
+    "theme": "Tools",
+    "note": "A historical terminal chat setup combines an XMPP client with event hooks. The interesting mechanism is the small interface between incoming messages and local tools.",
+    "trace": [
+      "Receive event",
+      "Run local hook",
+      "Display message"
+    ],
+    "study": "The historical chat setup uses a terminal client plus event callbacks. A small adapter can turn a message event into a local notification without reimplementing the whole protocol.",
+    "parts": [
+      {
+        "title": "mcabber",
+        "url": "https://samwho.dev/blog/facebook-chat-from-the-command-line/#mcabber"
+      },
+      {
+        "title": "Scripting mcabber",
+        "url": "https://samwho.dev/blog/facebook-chat-from-the-command-line/#scripting-mcabber"
+      }
+    ]
+  },
+  {
+    "title": "Static: What, why, and how?",
+    "url": "https://samwho.dev/blog/static-what-why-how/",
+    "date": "2011-09-25",
+    "theme": "Programming languages",
+    "note": "A Java static member belongs to the class. Compare shared class state with per-object fields to understand lifetime and access.",
+    "trace": [
+      "Load class",
+      "Share member",
+      "Access from callers"
+    ],
+    "study": "Two Java objects each have their own instance fields but can observe the same static field. Shared mutable state needs coordination if several threads can change it.",
+    "parts": [
+      {
+        "title": "The Static Usecase",
+        "url": "https://samwho.dev/blog/static-what-why-how/#the-static-usecase"
+      },
+      {
+        "title": "The Singleton Usecase",
+        "url": "https://samwho.dev/blog/static-what-why-how/#the-singleton-usecase"
+      }
+    ]
+  }
+]

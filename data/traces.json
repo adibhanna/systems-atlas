@@ -1,0 +1,1562 @@
+{
+  "leader-and-followers": {
+    "labels": [
+      "Leader",
+      "Follower A",
+      "Follower B"
+    ],
+    "states": [
+      [
+        "Seat 12 logged",
+        "Waiting",
+        "Waiting"
+      ],
+      [
+        "Entry stored",
+        "Entry stored",
+        "Catching up"
+      ],
+      [
+        "Confirmed",
+        "Durable copy",
+        "Catching up"
+      ]
+    ]
+  },
+  "clock-bound-wait": {
+    "labels": [
+      "Time bound",
+      "Commit stamp",
+      "Client"
+    ],
+    "states": [
+      [
+        "[100, 104] ms",
+        "104 ms",
+        "Waiting"
+      ],
+      [
+        "Earliest ≤ 104",
+        "104 ms",
+        "Waiting"
+      ],
+      [
+        "Earliest > 104",
+        "104 ms",
+        "Reply received"
+      ]
+    ]
+  },
+  "consistent-core": {
+    "labels": [
+      "Shard 7",
+      "Coordination group",
+      "Routing table"
+    ],
+    "states": [
+      [
+        "Owner A",
+        "Move proposed",
+        "A"
+      ],
+      [
+        "Transferring",
+        "Revision 19",
+        "A"
+      ],
+      [
+        "Owner B",
+        "Revision 19",
+        "B"
+      ]
+    ]
+  },
+  "emergent-leader": {
+    "labels": [
+      "Cedar",
+      "Elm",
+      "Ash"
+    ],
+    "states": [
+      [
+        "Oldest member",
+        "Second",
+        "Third"
+      ],
+      [
+        "Left group",
+        "Oldest member",
+        "Second"
+      ],
+      [
+        "Offline",
+        "Coordinator",
+        "Peer"
+      ]
+    ]
+  },
+  "fixed-partitions": {
+    "labels": [
+      "Account 58",
+      "Bucket 12",
+      "Routing"
+    ],
+    "states": [
+      [
+        "Hash → 12",
+        "Owned by A",
+        "Route to A"
+      ],
+      [
+        "Hash → 12",
+        "Copying to D",
+        "Route to A"
+      ],
+      [
+        "Hash → 12",
+        "Owned by D",
+        "Route to D"
+      ]
+    ]
+  },
+  "follower-reads": {
+    "labels": [
+      "Leader",
+      "Local replica",
+      "Client"
+    ],
+    "states": [
+      [
+        "Position 82",
+        "Position 80",
+        "Token 82"
+      ],
+      [
+        "Position 82",
+        "Still at 80",
+        "Needs 82"
+      ],
+      [
+        "Position 82",
+        "Applied 82",
+        "Read allowed"
+      ]
+    ]
+  },
+  "generation-clock": {
+    "labels": [
+      "Former leader",
+      "Current leader",
+      "Replica"
+    ],
+    "states": [
+      [
+        "A · term 6",
+        "A · term 6",
+        "Accepts term 6"
+      ],
+      [
+        "A · paused",
+        "B · term 7",
+        "Stores term 7"
+      ],
+      [
+        "A · sends 6",
+        "B · term 7",
+        "Rejects 6"
+      ]
+    ]
+  },
+  "gossip-dissemination": {
+    "labels": [
+      "First peer",
+      "Next peers",
+      "Rest of group"
+    ],
+    "states": [
+      [
+        "Has update",
+        "Unaware",
+        "Unaware"
+      ],
+      [
+        "Forwards",
+        "Have update",
+        "Exchanging"
+      ],
+      [
+        "Has update",
+        "Forwarding",
+        "Converging"
+      ]
+    ]
+  },
+  "heartbeat": {
+    "labels": [
+      "Worker C",
+      "Observer",
+      "Group"
+    ],
+    "states": [
+      [
+        "Sending",
+        "Pulse received",
+        "Owner C"
+      ],
+      [
+        "Silent",
+        "Deadline passed",
+        "Checking"
+      ],
+      [
+        "Uncertain",
+        "Suspects C",
+        "Fenced handoff"
+      ]
+    ]
+  },
+  "high-water-mark": {
+    "labels": [
+      "Log tail",
+      "Commit boundary",
+      "Consumer"
+    ],
+    "states": [
+      [
+        "41",
+        "40",
+        "Reads through 40"
+      ],
+      [
+        "41 replicated",
+        "40",
+        "Waiting"
+      ],
+      [
+        "41",
+        "41",
+        "Reads entry 41"
+      ]
+    ]
+  },
+  "hybrid-clock": {
+    "labels": [
+      "Sender",
+      "Receiver",
+      "Timestamp"
+    ],
+    "states": [
+      [
+        "Clock 700",
+        "Clock 699",
+        "(700, 0)"
+      ],
+      [
+        "Sends (700, 0)",
+        "Sees 700",
+        "Merge"
+      ],
+      [
+        "Clock 700",
+        "Counter 1",
+        "(700, 1)"
+      ]
+    ]
+  },
+  "idempotent-receiver": {
+    "labels": [
+      "Client",
+      "Operation 813",
+      "Account"
+    ],
+    "states": [
+      [
+        "Send 813",
+        "Recorded",
+        "Credited once"
+      ],
+      [
+        "Retry 813",
+        "Result retained",
+        "Credited once"
+      ],
+      [
+        "Receives result",
+        "Replayed reply",
+        "Credited once"
+      ]
+    ]
+  },
+  "key-range-partitions": {
+    "labels": [
+      "A–F",
+      "G–P",
+      "Q–Z"
+    ],
+    "states": [
+      [
+        "Owner A",
+        "Owner B",
+        "Owner C"
+      ],
+      [
+        "Skipped",
+        "Scan L–P",
+        "Scan Q–R"
+      ],
+      [
+        "No reads",
+        "First slice",
+        "Second slice"
+      ]
+    ]
+  },
+  "lamport-clock": {
+    "labels": [
+      "Server A",
+      "Message",
+      "Server B"
+    ],
+    "states": [
+      [
+        "Counter 6",
+        "Stamp 6",
+        "Counter 3"
+      ],
+      [
+        "Counter 6",
+        "Delivered",
+        "Counter 7"
+      ],
+      [
+        "Counter 6",
+        "Consumed",
+        "Counter 8"
+      ]
+    ]
+  },
+  "lease": {
+    "labels": [
+      "Worker A",
+      "Coordinator",
+      "Storage"
+    ],
+    "states": [
+      [
+        "Token 14",
+        "Leased to A",
+        "Accepts 14"
+      ],
+      [
+        "Expired",
+        "Leased to B",
+        "B writes 15"
+      ],
+      [
+        "Sends 14",
+        "Current token 15",
+        "Rejects 14"
+      ]
+    ]
+  },
+  "low-water-mark": {
+    "labels": [
+      "Snapshot",
+      "Required readers",
+      "Reclamation"
+    ],
+    "states": [
+      [
+        "Through 100",
+        "92 and 85",
+        "Evaluate"
+      ],
+      [
+        "Through 100",
+        "Minimum 85",
+        "Safe through 85"
+      ],
+      [
+        "Through 100",
+        "Still need 86+",
+        "Segment ≤ 80 gone"
+      ]
+    ]
+  },
+  "majority-quorum": {
+    "labels": [
+      "Group size",
+      "Eligible replies",
+      "Decision"
+    ],
+    "states": [
+      [
+        "5 members",
+        "0 of 3",
+        "Waiting"
+      ],
+      [
+        "5 members",
+        "3 of 3",
+        "Quorum reached"
+      ],
+      [
+        "Split 3 and 2",
+        "3 on one side",
+        "Majority side proceeds"
+      ]
+    ]
+  },
+  "paxos": {
+    "labels": [
+      "Proposer",
+      "Acceptors",
+      "Slot"
+    ],
+    "states": [
+      [
+        "Prepare 12",
+        "3 promises",
+        "Undecided"
+      ],
+      [
+        "Adopt blue",
+        "Prior blue reported",
+        "Undecided"
+      ],
+      [
+        "Send blue",
+        "3 accept",
+        "Blue chosen"
+      ]
+    ]
+  },
+  "replicated-log": {
+    "labels": [
+      "Leader",
+      "Follower",
+      "Cart"
+    ],
+    "states": [
+      [
+        "11 add, 12 remove",
+        "Awaiting log",
+        "Empty"
+      ],
+      [
+        "Entries ordered",
+        "Stores 11, 12",
+        "Awaiting apply"
+      ],
+      [
+        "Committed prefix",
+        "Applies 11, 12",
+        "Empty again"
+      ]
+    ]
+  },
+  "request-batch": {
+    "labels": [
+      "Buffer",
+      "Connection",
+      "Peer"
+    ],
+    "states": [
+      [
+        "4 records",
+        "Idle",
+        "Waiting"
+      ],
+      [
+        "Sealed batch",
+        "1 frame",
+        "Receiving"
+      ],
+      [
+        "Buffer clear",
+        "Results return",
+        "4 outcomes"
+      ]
+    ]
+  },
+  "request-pipeline": {
+    "labels": [
+      "Request A",
+      "Request B",
+      "Request C"
+    ],
+    "states": [
+      [
+        "In flight",
+        "Ready",
+        "Ready"
+      ],
+      [
+        "Processing",
+        "In flight",
+        "In flight"
+      ],
+      [
+        "Reply matched",
+        "Reply matched",
+        "Reply matched"
+      ]
+    ]
+  },
+  "request-waiting-list": {
+    "labels": [
+      "Operation 27",
+      "Acknowledgments",
+      "Client"
+    ],
+    "states": [
+      [
+        "Registered",
+        "None",
+        "Waiting"
+      ],
+      [
+        "Pending",
+        "Arriving",
+        "Waiting"
+      ],
+      [
+        "Removed",
+        "Rule met",
+        "Result received"
+      ]
+    ]
+  },
+  "segmented-log": {
+    "labels": [
+      "Segment 1",
+      "Segment 101",
+      "Active target"
+    ],
+    "states": [
+      [
+        "1–100",
+        "Absent",
+        "First file"
+      ],
+      [
+        "Sealed",
+        "Open",
+        "Second file"
+      ],
+      [
+        "Retain or reclaim",
+        "Appending",
+        "Second file"
+      ]
+    ]
+  },
+  "single-socket-channel": {
+    "labels": [
+      "Sender",
+      "TCP stream",
+      "Receiver"
+    ],
+    "states": [
+      [
+        "Connected",
+        "Open",
+        "Connected"
+      ],
+      [
+        "Two frames",
+        "Ordered bytes",
+        "Parses frames"
+      ],
+      [
+        "Reconnects",
+        "New stream",
+        "Checks sequence"
+      ]
+    ]
+  },
+  "singular-update-queue": {
+    "labels": [
+      "Queue",
+      "Inventory",
+      "Result"
+    ],
+    "states": [
+      [
+        "2 requests",
+        "1 unit",
+        "Both waiting"
+      ],
+      [
+        "1 request",
+        "0 units",
+        "First reserved"
+      ],
+      [
+        "Empty",
+        "0 units",
+        "Second rejected"
+      ]
+    ]
+  },
+  "state-watch": {
+    "labels": [
+      "Client",
+      "Server",
+      "Subscription"
+    ],
+    "states": [
+      [
+        "Revision 31",
+        "Snapshot 31",
+        "After 31"
+      ],
+      [
+        "Waiting",
+        "Changes to 32",
+        "Emits 32"
+      ],
+      [
+        "At revision 32",
+        "Current state",
+        "Resume or refresh"
+      ]
+    ]
+  },
+  "two-phase-commit": {
+    "labels": [
+      "Debit ledger",
+      "Coordinator",
+      "Credit ledger"
+    ],
+    "states": [
+      [
+        "Prepared",
+        "Waiting for votes",
+        "Prepared"
+      ],
+      [
+        "Holds resources",
+        "Commit recorded",
+        "Holds resources"
+      ],
+      [
+        "Commits debit",
+        "Decision delivered",
+        "Commits credit"
+      ]
+    ]
+  },
+  "version-vector": {
+    "labels": [
+      "Replica A",
+      "Replica B",
+      "Relation"
+    ],
+    "states": [
+      [
+        "(2, 1)",
+        "(2, 1)",
+        "Equal"
+      ],
+      [
+        "(3, 1)",
+        "(2, 2)",
+        "Compare"
+      ],
+      [
+        "(3, 1)",
+        "(2, 2)",
+        "Concurrent"
+      ]
+    ]
+  },
+  "versioned-value": {
+    "labels": [
+      "Revision 4",
+      "Revision 5",
+      "Checkout"
+    ],
+    "states": [
+      [
+        "Price 20",
+        "Absent",
+        "Snapshot 4"
+      ],
+      [
+        "Price 20",
+        "Price 22",
+        "Snapshot 4"
+      ],
+      [
+        "Selected",
+        "Later revision",
+        "Reads 20"
+      ]
+    ]
+  },
+  "write-ahead-log": {
+    "labels": [
+      "Durable log",
+      "Memory",
+      "Checkpoint"
+    ],
+    "states": [
+      [
+        "Change recorded",
+        "Old count",
+        "Old count"
+      ],
+      [
+        "Change durable",
+        "New count",
+        "Old count"
+      ],
+      [
+        "Replayed",
+        "New count",
+        "Loaded baseline"
+      ]
+    ]
+  },
+  "security-and-reliability": {
+    "labels": [
+      "Vault",
+      "Recovery path",
+      "Audit"
+    ],
+    "states": [
+      [
+        "Unavailable",
+        "Depends on vault",
+        "Unknown"
+      ],
+      [
+        "Unavailable",
+        "Independent access",
+        "Required"
+      ],
+      [
+        "Restored",
+        "Tested",
+        "Action recorded"
+      ]
+    ]
+  },
+  "understanding-adversaries": {
+    "labels": [
+      "Asset",
+      "Exposure",
+      "Control"
+    ],
+    "states": [
+      [
+        "Account ownership",
+        "Being assessed",
+        "Baseline"
+      ],
+      [
+        "Account ownership",
+        "Fraud or misuse",
+        "Evaluating"
+      ],
+      [
+        "Account ownership",
+        "High-impact changes",
+        "Independent review"
+      ]
+    ]
+  },
+  "safe-proxies": {
+    "labels": [
+      "Operator",
+      "Proxy",
+      "Backend"
+    ],
+    "states": [
+      [
+        "One region",
+        "Request received",
+        "Waiting"
+      ],
+      [
+        "Authenticated",
+        "Scope approved",
+        "Invoked"
+      ],
+      [
+        "Receives outcome",
+        "Audit recorded",
+        "Action bounded"
+      ]
+    ]
+  },
+  "design-tradeoffs": {
+    "labels": [
+      "Checkout",
+      "Mail service",
+      "Receipt"
+    ],
+    "states": [
+      [
+        "Needs low latency",
+        "Outside dependency",
+        "Required"
+      ],
+      [
+        "Durable event",
+        "Async delivery",
+        "Can wait"
+      ],
+      [
+        "Completion tracked",
+        "Time budget",
+        "Delay monitored"
+      ]
+    ]
+  },
+  "least-privilege": {
+    "labels": [
+      "Publisher",
+      "Policy",
+      "Setting"
+    ],
+    "states": [
+      [
+        "One service",
+        "Scope requested",
+        "Version supplied"
+      ],
+      [
+        "Authenticated",
+        "Approved window",
+        "Validated"
+      ],
+      [
+        "Grant expires",
+        "Audit retained",
+        "Published"
+      ]
+    ]
+  },
+  "understandable-systems": {
+    "labels": [
+      "Gateway",
+      "Report service",
+      "Storage"
+    ],
+    "states": [
+      [
+        "User identity",
+        "Tenant rule",
+        "Ownership rule"
+      ],
+      [
+        "Authenticated",
+        "Tenant carried",
+        "Tenant scoped"
+      ],
+      [
+        "Cache checked",
+        "Job checked",
+        "Link checked"
+      ]
+    ]
+  },
+  "designing-for-change": {
+    "labels": [
+      "Library",
+      "Service cohort",
+      "Fleet"
+    ],
+    "states": [
+      [
+        "Version found",
+        "Inventory",
+        "Inventory"
+      ],
+      [
+        "Patched build",
+        "Canary updated",
+        "Older versions"
+      ],
+      [
+        "Verified",
+        "Healthy",
+        "Coverage checked"
+      ]
+    ]
+  },
+  "design-for-resilience": {
+    "labels": [
+      "Zone A",
+      "Zone B",
+      "Zone C"
+    ],
+    "states": [
+      [
+        "Serving",
+        "Serving",
+        "Serving"
+      ],
+      [
+        "Offline",
+        "Checkout first",
+        "Checkout first"
+      ],
+      [
+        "Isolated",
+        "Capacity checked",
+        "Capacity checked"
+      ]
+    ]
+  },
+  "design-for-recovery": {
+    "labels": [
+      "Artifact",
+      "Access",
+      "Service"
+    ],
+    "states": [
+      [
+        "Digest verified",
+        "Ordinary path down",
+        "Impaired"
+      ],
+      [
+        "Known good",
+        "Emergency path",
+        "Staging"
+      ],
+      [
+        "Trusted revision",
+        "Audited",
+        "Restored slice"
+      ]
+    ]
+  },
+  "denial-of-service-defense": {
+    "labels": [
+      "Arrivals",
+      "Admission",
+      "Checkout"
+    ],
+    "states": [
+      [
+        "Surge",
+        "Queue growing",
+        "Slowing"
+      ],
+      [
+        "Excess rejected",
+        "Reserved share",
+        "Progressing"
+      ],
+      [
+        "Backoff spread",
+        "Queue drains",
+        "Recovering"
+      ]
+    ]
+  },
+  "operating-a-certificate-authority": {
+    "labels": [
+      "Validation",
+      "Signing",
+      "Certificate"
+    ],
+    "states": [
+      [
+        "Names checked",
+        "Waiting",
+        "Requested"
+      ],
+      [
+        "Authorized",
+        "Key protected",
+        "Issued"
+      ],
+      [
+        "Record retained",
+        "Audited",
+        "Chain verified"
+      ]
+    ]
+  },
+  "writing-secure-code": {
+    "labels": [
+      "Comment",
+      "Renderer",
+      "Page"
+    ],
+    "states": [
+      [
+        "Plain text",
+        "Template separate",
+        "Pending"
+      ],
+      [
+        "Untrusted value",
+        "Safe text API",
+        "Text output"
+      ],
+      [
+        "Test fixture",
+        "Callers checked",
+        "Verified context"
+      ]
+    ]
+  },
+  "testing-code": {
+    "labels": [
+      "Decoder",
+      "Test input",
+      "Evidence"
+    ],
+    "states": [
+      [
+        "Length invariant",
+        "Normal record",
+        "Property defined"
+      ],
+      [
+        "Controlled errors",
+        "Truncated record",
+        "Boundaries checked"
+      ],
+      [
+        "Shared contract",
+        "CI corpus",
+        "Regression retained"
+      ]
+    ]
+  },
+  "deploying-code": {
+    "labels": [
+      "Build",
+      "Admission",
+      "Production"
+    ],
+    "states": [
+      [
+        "Digest produced",
+        "Awaiting proof",
+        "Old release"
+      ],
+      [
+        "Attested source",
+        "Policy allows",
+        "Staging"
+      ],
+      [
+        "Digest recorded",
+        "Checks complete",
+        "Digest verified"
+      ]
+    ]
+  },
+  "investigating-systems": {
+    "labels": [
+      "Symptom",
+      "Hypothesis",
+      "Evidence"
+    ],
+    "states": [
+      [
+        "Regional timeouts",
+        "Unknown cause",
+        "Time window"
+      ],
+      [
+        "Affected cohort",
+        "Config change",
+        "Traces compared"
+      ],
+      [
+        "Scope recorded",
+        "Rechecked",
+        "Timeline retained"
+      ]
+    ]
+  },
+  "disaster-planning": {
+    "labels": [
+      "Scenario",
+      "Responders",
+      "Findings"
+    ],
+    "states": [
+      [
+        "Regional loss",
+        "Roles assigned",
+        "Objectives set"
+      ],
+      [
+        "Bounded drill",
+        "Recover service",
+        "Times recorded"
+      ],
+      [
+        "Exercise closed",
+        "Owners named",
+        "Actions tracked"
+      ]
+    ]
+  },
+  "crisis-management": {
+    "labels": [
+      "Command",
+      "Operations",
+      "Communications"
+    ],
+    "states": [
+      [
+        "Declared",
+        "Lead assigned",
+        "Channel ready"
+      ],
+      [
+        "Sets priorities",
+        "Stabilizing",
+        "Timed updates"
+      ],
+      [
+        "Role transferred",
+        "Work handed over",
+        "Status confirmed"
+      ]
+    ]
+  },
+  "recovery-and-aftermath": {
+    "labels": [
+      "Affected assets",
+      "Trusted state",
+      "Follow-up"
+    ],
+    "states": [
+      [
+        "Scope mapped",
+        "Evidence kept",
+        "Plan open"
+      ],
+      [
+        "Isolated",
+        "Rebuilt and rotated",
+        "Checks running"
+      ],
+      [
+        "Verified",
+        "Service restored",
+        "Owners assigned"
+      ]
+    ]
+  },
+  "the-chrome-security-team": {
+    "labels": [
+      "Content process",
+      "Boundary",
+      "Users"
+    ],
+    "states": [
+      [
+        "Untrusted input",
+        "Scope reviewed",
+        "Existing release"
+      ],
+      [
+        "Constrained",
+        "Isolation tested",
+        "Canary cohort"
+      ],
+      [
+        "Isolated",
+        "Checks passed",
+        "Update rolls out"
+      ]
+    ]
+  },
+  "roles-and-responsibilities": {
+    "labels": [
+      "Service team",
+      "Specialists",
+      "Follow-up"
+    ],
+    "states": [
+      [
+        "Owns service",
+        "Available",
+        "Targets named"
+      ],
+      [
+        "Supplies context",
+        "Review design",
+        "Findings listed"
+      ],
+      [
+        "Owns changes",
+        "Verifies support",
+        "Owners tracked"
+      ]
+    ]
+  },
+  "a-culture-of-security-and-reliability": {
+    "labels": [
+      "Engineer",
+      "Team",
+      "Leadership"
+    ],
+    "states": [
+      [
+        "Reports near miss",
+        "Listens",
+        "Makes space"
+      ],
+      [
+        "Tests preview",
+        "Adds review",
+        "Funds repair"
+      ],
+      [
+        "Shares feedback",
+        "Tracks friction",
+        "Reviews outcomes"
+      ]
+    ]
+  },
+  "disaster-risk-assessment-matrix": {
+    "labels": [
+      "Likelihood",
+      "Impact",
+      "Priority"
+    ],
+    "states": [
+      [
+        "Define 1–5",
+        "Define 1–5",
+        "Local scales"
+      ],
+      [
+        "Local 4, region 2",
+        "Local 2, region 5",
+        "Scores 8 and 10"
+      ],
+      [
+        "Review evidence",
+        "Check dependencies",
+        "Choose exercise"
+      ]
+    ]
+  },
+  "bringing-security-and-reliability-together": {
+    "labels": [
+      "Design",
+      "Operations",
+      "Team"
+    ],
+    "states": [
+      [
+        "Outcome defined",
+        "Target agreed",
+        "Shared owners"
+      ],
+      [
+        "Assumption tested",
+        "Drill observed",
+        "Compare results"
+      ],
+      [
+        "Design revised",
+        "Repeat check",
+        "Action owned"
+      ]
+    ]
+  },
+  "load-balancing": {
+    "labels": [
+      "Worker A",
+      "Worker B",
+      "Worker C"
+    ],
+    "states": [
+      [
+        "3 active",
+        "1 active",
+        "0 active"
+      ],
+      [
+        "3 active",
+        "1 active",
+        "Selected least busy"
+      ],
+      [
+        "3 active",
+        "1 active",
+        "1 active"
+      ]
+    ]
+  },
+  "big-o": {
+    "labels": [
+      "Input size",
+      "Full scan",
+      "Binary search"
+    ],
+    "states": [
+      [
+        "64 items",
+        "Up to 64",
+        "At most 7"
+      ],
+      [
+        "32 remain",
+        "Sequential",
+        "Half discarded"
+      ],
+      [
+        "128 items",
+        "Up to 128",
+        "At most 8"
+      ]
+    ]
+  },
+  "reservoir-sampling": {
+    "labels": [
+      "Event A",
+      "Event B",
+      "Event C"
+    ],
+    "states": [
+      [
+        "Chance 1",
+        "Unseen",
+        "Unseen"
+      ],
+      [
+        "Chance ½",
+        "Chance ½",
+        "Unseen"
+      ],
+      [
+        "Chance ⅓",
+        "Chance ⅓",
+        "Chance ⅓"
+      ]
+    ]
+  },
+  "turing-machines": {
+    "labels": [
+      "Tape",
+      "Head",
+      "State"
+    ],
+    "states": [
+      [
+        "1 1 1 □",
+        "First mark",
+        "Scan"
+      ],
+      [
+        "1 1 1 □",
+        "First blank",
+        "Scan"
+      ],
+      [
+        "1 1 1 1",
+        "Final mark",
+        "Halt"
+      ]
+    ]
+  },
+  "bloom-filters": {
+    "labels": [
+      "Bit 1",
+      "Bit 3",
+      "Bit 5"
+    ],
+    "states": [
+      [
+        "Set by fern",
+        "Zero",
+        "Set by fern"
+      ],
+      [
+        "One",
+        "Set by moss",
+        "Shared bit"
+      ],
+      [
+        "Query hits 1",
+        "Query hits 3",
+        "Possible match"
+      ]
+    ]
+  },
+  "hashing": {
+    "labels": [
+      "Input",
+      "Bucket",
+      "Table"
+    ],
+    "states": [
+      [
+        "Encoded key",
+        "Unselected",
+        "Waiting"
+      ],
+      [
+        "Hash computed",
+        "Index 2",
+        "Key stored"
+      ],
+      [
+        "Different key",
+        "Same index",
+        "Compare keys"
+      ]
+    ]
+  },
+  "memory-allocation": {
+    "labels": [
+      "Left 3",
+      "Middle 4",
+      "Right 3"
+    ],
+    "states": [
+      [
+        "Occupied",
+        "Occupied",
+        "Occupied"
+      ],
+      [
+        "Free",
+        "Occupied",
+        "Free"
+      ],
+      [
+        "Only 3 free",
+        "Still occupied",
+        "Only 3 free"
+      ]
+    ]
+  },
+  "queueing": {
+    "labels": [
+      "Worker",
+      "Buffer",
+      "Deadlines"
+    ],
+    "states": [
+      [
+        "Busy",
+        "4 arrivals",
+        "Ticking"
+      ],
+      [
+        "Requests finish",
+        "Select next",
+        "Compare"
+      ],
+      [
+        "Useful work",
+        "Expired removed",
+        "Checked at start"
+      ]
+    ]
+  },
+  "retries": {
+    "labels": [
+      "Caller",
+      "Backoff",
+      "Server"
+    ],
+    "states": [
+      [
+        "Timed out",
+        "Budget checked",
+        "Outcome unknown"
+      ],
+      [
+        "Waiting",
+        "Delay sampled",
+        "Recovering"
+      ],
+      [
+        "Result received",
+        "Attempts stop",
+        "Same operation"
+      ]
+    ]
+  },
+  "prompt-caching": {
+    "labels": [
+      "Prefix",
+      "Cache",
+      "Suffix"
+    ],
+    "states": [
+      [
+        "Instructions",
+        "State retained",
+        "Question A"
+      ],
+      [
+        "Same tokens",
+        "Prefix hits",
+        "Question B"
+      ],
+      [
+        "Reused state",
+        "Compatible",
+        "New computation"
+      ]
+    ]
+  },
+  "quantization": {
+    "labels": [
+      "Weight",
+      "Level",
+      "Reconstructed"
+    ],
+    "states": [
+      [
+        "0.62",
+        "Pick scale",
+        "Pending"
+      ],
+      [
+        "0.62",
+        "Round to 2",
+        "0.50"
+      ],
+      [
+        "Error 0.12",
+        "Compact storage",
+        "Quality measured"
+      ]
+    ]
+  },
+  "kubernetes-probes": {
+    "labels": [
+      "Startup",
+      "Readiness",
+      "Liveness"
+    ],
+    "states": [
+      [
+        "Initializing",
+        "Gated",
+        "Gated"
+      ],
+      [
+        "Succeeded",
+        "Accept traffic",
+        "Monitoring"
+      ],
+      [
+        "Complete",
+        "Withdraw if unready",
+        "Restart if stuck"
+      ]
+    ]
+  }
+}
