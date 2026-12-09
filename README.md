@@ -1,6 +1,6 @@
 # Systems Atlas
 
-An illustrated Next.js handbook for distributed systems, security, reliability, and computing fundamentals. Each of its 65 lessons develops an idea through a short introduction, a deeper explanation, an interactive three-step example, a design tradeoff, and a question with a reasoned answer. Each lesson links back to its original reading.
+An illustrated Next.js handbook for system design, distributed systems, security, reliability, and computing fundamentals. Each of its 97 lessons develops an idea through a short introduction, a deeper explanation, an interactive three-step example, a design tradeoff, and a question with a reasoned answer. Each lesson links to its technical reading.
 
 [Read the published handbook](https://systems-atlas-pi.vercel.app)
 
@@ -30,6 +30,8 @@ The engineering directory retains upstream publication addresses. Historical sit
 
 ## Site structure
 
-The Next.js App Router serves individual lessons at `/learn/[slug]`. The three collection syllabi at `/collections/[track]` group related lessons into reading sequences. The complete lesson index lives at `/topics`. Keyboard search includes lesson explanations, source sections, the engineering directory, and the annotated essay archive. The reading list is stored in the current browser.
+The Next.js App Router serves individual lessons at `/learn/[slug]`. The four collection syllabi at `/collections/[track]` group related lessons into reading sequences. The complete lesson index lives at `/topics`. Keyboard search includes lesson explanations, architecture briefs, source sections, the engineering directory, and the annotated essay archive. The reading list is stored in the current browser.
 
-Lesson text and citations live in `data/`. Each lesson has a three-step SVG illustration in `components/scenes/` and a matching text description of each state in `data/traces.json`. The glossary defines 80 terms, links each one to a lesson, and supplies the vocabulary notes in each reader. Seven hands-on experiments cover replication, quorums, logical clocks, resilience, load balancing, Bloom filters, and disaster risk assessment. The site serves its content, illustrations, diagrams, search index, and fonts locally.
+The [System Design collection](https://systems-atlas-pi.vercel.app/collections/system-design) contains 22 design lessons and ten end-to-end case studies. The cases include architecture maps, API contracts, data models, request paths, worked capacity estimates, and recovery plans. Capacity and cost figures are illustrative assumptions. Each case links to the specifications or engineering references behind its mechanisms.
+
+Lesson text and citations live in `data/`. Each lesson has a three-step SVG illustration in `components/scenes/` and a matching text description of each state in `data/traces.json`. The glossary defines 100 terms, links each one to a lesson, and supplies the vocabulary notes in each reader. Nine hands-on experiments cover replication, quorums, logical clocks, resilience, load balancing, Bloom filters, disaster risk assessment, fleet sizing, and cache misses. The site serves its content, illustrations, diagrams, search index, and fonts locally.

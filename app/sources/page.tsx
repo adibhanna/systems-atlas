@@ -7,7 +7,7 @@ import {
   ExternalLink,
   LibraryBig,
 } from "lucide-react";
-import { collectionCounts as counts, sources } from "@/lib/catalog";
+import { collectionCounts as counts, lessons, sources } from "@/lib/catalog";
 import { TopicDiagram } from "@/components/diagrams";
 import bookIndex from "@/data/book-index.json";
 import type { Illustration, Track } from "@/lib/types";
@@ -66,6 +66,16 @@ const collections: {
     href: "/engineering-blogs",
     action: "Open the directory",
   },
+  {
+    id: "system-design",
+    track: "system-design",
+    art: "layers",
+    detail:
+      "Original design lessons and service case studies draw on protocol specifications, database documentation, and engineering field guides. Capacity figures are worked examples.",
+    count: counts["system-design"] + " lessons · 10 case studies included",
+    href: "/collections/system-design",
+    action: "Open System Design",
+  },
 ];
 const samExtras = [
   ["All posts", "https://samwho.dev/blog"],
@@ -90,9 +100,8 @@ export default function SourcesPage() {
           Original <em>sources.</em>
         </h1>
         <p>
-          The four collections behind Systems Atlas. Each lesson pairs an
-          original explanation and worked example with a link to the author’s
-          treatment.
+          The readings behind Systems Atlas. Each lesson pairs an original
+          explanation and worked example with its technical references.
         </p>
       </div>
       <div className="source-grid">
@@ -114,10 +123,16 @@ export default function SourcesPage() {
                   {c.action}
                   <ArrowRight size={14} />
                 </Link>
-                <a href={sources[c.id].url} target="_blank" rel="noreferrer">
-                  Original source
-                  <ExternalLink size={12} />
-                </a>
+                {c.id === "system-design" ? (
+                  <a href="#design-references">
+                    Technical references <ChevronRight size={12} />
+                  </a>
+                ) : (
+                  <a href={sources[c.id].url} target="_blank" rel="noreferrer">
+                    Original source
+                    <ExternalLink size={12} />
+                  </a>
+                )}
                 {c.id === "fundamentals" && (
                   <Link href="/archive">
                     Essay archive
@@ -131,6 +146,27 @@ export default function SourcesPage() {
       </div>
       <div className="source-appendix">
         <h2>Source indexes</h2>
+        <details className="outline-section" id="design-references">
+          <summary>
+            <ChevronRight size={15} />
+            <span>System Design technical references by lesson</span>
+          </summary>
+          <div className="source-index-list">
+            {lessons
+              .filter((lesson) => lesson.track === "system-design")
+              .map((lesson) => (
+                <a
+                  key={lesson.slug}
+                  href={lesson.source}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {lesson.title} · {lesson.sourceTitle}{" "}
+                  <ArrowUpRight size={12} />
+                </a>
+              ))}
+          </div>
+        </details>
         <details className="outline-section">
           <summary>
             <ChevronRight size={15} />

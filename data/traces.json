@@ -1558,5 +1558,773 @@
         "Restart if stuck"
       ]
     ]
+  },
+  "design-requirements": {
+    "labels": [
+      "Bike 42",
+      "Bo",
+      "Evidence"
+    ],
+    "states": [
+      [
+        "Available on map",
+        "Requests bike",
+        "Two attempts"
+      ],
+      [
+        "Held by Ava",
+        "Claim rejected",
+        "One claim"
+      ],
+      [
+        "Unlocked",
+        "May choose another",
+        "Dock confirmation"
+      ]
+    ]
+  },
+  "design-capacity": {
+    "labels": [
+      "Demand",
+      "Concurrency",
+      "Fleet"
+    ],
+    "states": [
+      [
+        "100/s average",
+        "Average load",
+        "Unmeasured"
+      ],
+      [
+        "600/s peak",
+        "120 at peak",
+        "150/s usable each"
+      ],
+      [
+        "600/s peak",
+        "120 at peak",
+        "4 healthy + 1 spare"
+      ]
+    ]
+  },
+  "design-latency": {
+    "labels": [
+      "Gateway and assembly",
+      "Longest branch",
+      "Page"
+    ],
+    "states": [
+      [
+        "40 ms total",
+        "140 ms",
+        "180 ms"
+      ],
+      [
+        "40 ms total",
+        "230 ms",
+        "270 ms"
+      ],
+      [
+        "40 ms total",
+        "150 ms cutoff",
+        "190 ms"
+      ]
+    ]
+  },
+  "design-boundaries": {
+    "labels": [
+      "Order and stock",
+      "Receipt",
+      "Mail outage"
+    ],
+    "states": [
+      [
+        "One transaction",
+        "Inside checkout path",
+        "Coupled latency"
+      ],
+      [
+        "Committed with event",
+        "Durable event",
+        "Pending delivery"
+      ],
+      [
+        "Accepted",
+        "Independent worker",
+        "Backlog grows"
+      ]
+    ]
+  },
+  "design-api-contracts": {
+    "labels": [
+      "Ordered IDs",
+      "Cursor",
+      "Page"
+    ],
+    "states": [
+      [
+        "90, 80, 70, 60",
+        "After 80",
+        "90, 80"
+      ],
+      [
+        "95, 90, 80, 70, 60",
+        "After 80",
+        "Offset would repeat 80"
+      ],
+      [
+        "95, 90, 80, 70, 60",
+        "After 60",
+        "70, 60"
+      ]
+    ]
+  },
+  "design-request-routing": {
+    "labels": [
+      "Client",
+      "Backend A",
+      "Backend B"
+    ],
+    "states": [
+      [
+        "Address cached",
+        "Two requests",
+        "Ready"
+      ],
+      [
+        "Connection stays open",
+        "Draining",
+        "New request"
+      ],
+      [
+        "Same edge",
+        "Stopped",
+        "Serving"
+      ]
+    ]
+  },
+  "design-caching": {
+    "labels": [
+      "Stored price",
+      "Cache guard",
+      "Reader"
+    ],
+    "states": [
+      [
+        "20 at v7",
+        "Miss",
+        "Holds v7"
+      ],
+      [
+        "22 at v8",
+        "Minimum v8",
+        "Delayed fill"
+      ],
+      [
+        "22 at v8",
+        "Rejects v7",
+        "Fetches v8"
+      ]
+    ]
+  },
+  "design-rate-limiting": {
+    "labels": [
+      "Available tokens",
+      "Requests admitted",
+      "Sixth request"
+    ],
+    "states": [
+      [
+        "5",
+        "0",
+        "Arrives in burst"
+      ],
+      [
+        "0",
+        "5",
+        "Asked to retry"
+      ],
+      [
+        "1 before retry",
+        "6 total",
+        "Can proceed"
+      ]
+    ]
+  },
+  "design-data-models": {
+    "labels": [
+      "Order 12",
+      "Image",
+      "Report"
+    ],
+    "states": [
+      [
+        "Two lines committed",
+        "Existing asset",
+        "Behind"
+      ],
+      [
+        "Object reference saved",
+        "Immutable object",
+        "Behind"
+      ],
+      [
+        "Authoritative order",
+        "Same object",
+        "Projection updated"
+      ]
+    ]
+  },
+  "design-indexes": {
+    "labels": [
+      "Tenant range",
+      "Status",
+      "Result"
+    ],
+    "states": [
+      [
+        "B selected",
+        "All B statuses",
+        "Range located"
+      ],
+      [
+        "B selected",
+        "Open only",
+        "19, 17, 12"
+      ],
+      [
+        "B selected",
+        "Open only",
+        "Return 19 and 17"
+      ]
+    ]
+  },
+  "design-sharding": {
+    "labels": [
+      "Hot stadium",
+      "Lane rate",
+      "Timeline read"
+    ],
+    "states": [
+      [
+        "900/s on one shard",
+        "Above 400/s",
+        "One owner"
+      ],
+      [
+        "Three lanes",
+        "About 300/s each",
+        "Needs three owners"
+      ],
+      [
+        "Three sorted slices",
+        "Within tested limit",
+        "Merged page"
+      ]
+    ]
+  },
+  "design-consistency": {
+    "labels": [
+      "Session",
+      "Local replica",
+      "Read path"
+    ],
+    "states": [
+      [
+        "Requires 18",
+        "At 16",
+        "Pending"
+      ],
+      [
+        "Requires 18",
+        "Below minimum",
+        "Cannot serve locally"
+      ],
+      [
+        "Reads 18",
+        "Still at 16",
+        "Current copy"
+      ]
+    ]
+  },
+  "design-transactions": {
+    "labels": [
+      "Available",
+      "Ava",
+      "Bo"
+    ],
+    "states": [
+      [
+        "1",
+        "Requested",
+        "Requested"
+      ],
+      [
+        "0",
+        "Reservation A",
+        "Waiting on decision"
+      ],
+      [
+        "0",
+        "Same result on retry",
+        "Sold out"
+      ]
+    ]
+  },
+  "design-messaging": {
+    "labels": [
+      "Job 31",
+      "Thumbnail",
+      "Deliveries"
+    ],
+    "states": [
+      [
+        "Claimed by A",
+        "Absent",
+        "1"
+      ],
+      [
+        "Outstanding",
+        "Written once",
+        "Redelivery pending"
+      ],
+      [
+        "Acknowledged by B",
+        "Same output",
+        "2"
+      ]
+    ]
+  },
+  "design-workflows": {
+    "labels": [
+      "Order 73",
+      "Outbox E9",
+      "Inventory"
+    ],
+    "states": [
+      [
+        "Pending",
+        "Committed",
+        "Available"
+      ],
+      [
+        "Stock held",
+        "Delivered",
+        "Reserved once"
+      ],
+      [
+        "Cancelled",
+        "Recorded",
+        "Released"
+      ]
+    ]
+  },
+  "design-stream-processing": {
+    "labels": [
+      "Window",
+      "Trip count",
+      "Late event"
+    ],
+    "states": [
+      [
+        "10:00–10:05",
+        "12 seen",
+        "Still offline"
+      ],
+      [
+        "First result",
+        "12 at revision 1",
+        "Outstanding"
+      ],
+      [
+        "Corrected",
+        "13 at revision 2",
+        "Applied once"
+      ]
+    ]
+  },
+  "design-regions": {
+    "labels": [
+      "Primary",
+      "Standby",
+      "Recovery"
+    ],
+    "states": [
+      [
+        "Writes through 12:00",
+        "Through 11:59:55",
+        "Five seconds at risk"
+      ],
+      [
+        "Fenced",
+        "Promoted",
+        "Traffic moving"
+      ],
+      [
+        "Remains fenced",
+        "Serving",
+        "Seven minutes elapsed"
+      ]
+    ]
+  },
+  "design-observability": {
+    "labels": [
+      "Budget",
+      "Short window",
+      "Burn rate"
+    ],
+    "states": [
+      [
+        "1,000 bad allowed",
+        "No observation",
+        "Target 1×"
+      ],
+      [
+        "100 spent",
+        "100 of 10,000 bad",
+        "Observed 10×"
+      ],
+      [
+        "900 remain",
+        "1% bad",
+        "Investigate"
+      ]
+    ]
+  },
+  "design-isolation": {
+    "labels": [
+      "Identity",
+      "Primary",
+      "Derived copies"
+    ],
+    "states": [
+      [
+        "Tenant A, report 9",
+        "Present",
+        "Cache and index"
+      ],
+      [
+        "Same scoped key",
+        "Deleted",
+        "Cleanup pending"
+      ],
+      [
+        "B’s report independent",
+        "Deletion reapplied",
+        "Restore checked"
+      ]
+    ]
+  },
+  "design-migrations": {
+    "labels": [
+      "Schema",
+      "Readers",
+      "Backfill"
+    ],
+    "states": [
+      [
+        "Old and new field",
+        "Old path",
+        "Pending"
+      ],
+      [
+        "Both maintained",
+        "Shadow comparison",
+        "Revision guarded"
+      ],
+      [
+        "New field only",
+        "New path",
+        "Verified complete"
+      ]
+    ]
+  },
+  "design-cost": {
+    "labels": [
+      "Demand",
+      "Compute required",
+      "Optional work"
+    ],
+    "states": [
+      [
+        "200/s",
+        "1,000 units/s",
+        "All 200"
+      ],
+      [
+        "300/s",
+        "1,500 units/s",
+        "Over budget"
+      ],
+      [
+        "300/s",
+        "Up to 999 units/s",
+        "At most 133/s"
+      ]
+    ]
+  },
+  "design-review": {
+    "labels": [
+      "Arrival rate",
+      "Service rate",
+      "Excess work"
+    ],
+    "states": [
+      [
+        "120/s",
+        "100/s",
+        "20/s"
+      ],
+      [
+        "120/s",
+        "100/s",
+        "200 after 10 s"
+      ],
+      [
+        "120/s",
+        "100/s",
+        "20/s rejected"
+      ]
+    ]
+  },
+  "design-url-shortener": {
+    "labels": [
+      "Mapping",
+      "Edge",
+      "Click"
+    ],
+    "states": [
+      [
+        "q7a → A, v3",
+        "Hit v3",
+        "Destination A"
+      ],
+      [
+        "q7a → B, v4",
+        "Invalidate",
+        "May see prior response"
+      ],
+      [
+        "v4 authoritative",
+        "Hit v4",
+        "Destination B on this edge"
+      ]
+    ]
+  },
+  "design-chat": {
+    "labels": [
+      "History",
+      "Phone cursor",
+      "Send M7"
+    ],
+    "states": [
+      [
+        "Through 41",
+        "40",
+        "Sequence 41"
+      ],
+      [
+        "Through 42",
+        "40, offline",
+        "Same ID on retry"
+      ],
+      [
+        "Through 42",
+        "42, contiguous",
+        "One message"
+      ]
+    ]
+  },
+  "design-feed": {
+    "labels": [
+      "Ordinary author",
+      "Popular author",
+      "Reader"
+    ],
+    "states": [
+      [
+        "3 inbox writes",
+        "No new post",
+        "Inbox candidates"
+      ],
+      [
+        "Post in inboxes",
+        "1 timeline write",
+        "Two sources"
+      ],
+      [
+        "Candidate available",
+        "Read on demand",
+        "Merged visible feed"
+      ]
+    ]
+  },
+  "design-media": {
+    "labels": [
+      "Original",
+      "Renditions",
+      "Manifest"
+    ],
+    "states": [
+      [
+        "V5 uploaded",
+        "Queued",
+        "Hidden"
+      ],
+      [
+        "Durable input",
+        "Low ready, high incomplete",
+        "Still hidden"
+      ],
+      [
+        "Retained per policy",
+        "Both verified",
+        "V5 published"
+      ]
+    ]
+  },
+  "design-search": {
+    "labels": [
+      "blue",
+      "mug",
+      "Matches"
+    ],
+    "states": [
+      [
+        "2, 5, 8",
+        "1, 5, 8",
+        "Lists ready"
+      ],
+      [
+        "2, 5, 8",
+        "1, 5, 8",
+        "5 and 8"
+      ],
+      [
+        "8 retired",
+        "8 retired",
+        "5"
+      ]
+    ]
+  },
+  "design-ticketing": {
+    "labels": [
+      "Seat B12",
+      "Clock",
+      "Payment"
+    ],
+    "states": [
+      [
+        "Held by H1",
+        "10:01",
+        "Ava pending"
+      ],
+      [
+        "Held by H2",
+        "10:03",
+        "Outcome unresolved"
+      ],
+      [
+        "Still held by H2",
+        "Late H1 callback",
+        "Reconcile Ava"
+      ]
+    ]
+  },
+  "design-ledger": {
+    "labels": [
+      "Account A",
+      "Account B",
+      "Transfer T9"
+    ],
+    "states": [
+      [
+        "100",
+        "20",
+        "Requested"
+      ],
+      [
+        "70",
+        "50",
+        "Durable, reply lost"
+      ],
+      [
+        "70",
+        "50",
+        "Original receipt"
+      ]
+    ]
+  },
+  "design-file-sync": {
+    "labels": [
+      "Base",
+      "Laptop",
+      "Phone"
+    ],
+    "states": [
+      [
+        "Revision 6",
+        "A B C",
+        "A B C"
+      ],
+      [
+        "Revision 7 on server",
+        "A D C",
+        "Offline"
+      ],
+      [
+        "Phone expected 6",
+        "Published variant",
+        "A B E preserved"
+      ]
+    ]
+  },
+  "design-notifications": {
+    "labels": [
+      "Intent",
+      "Time",
+      "Provider"
+    ],
+    "states": [
+      [
+        "N7 accepted",
+        "14:00",
+        "Eligible"
+      ],
+      [
+        "Pending retry",
+        "14:03",
+        "Requests backoff"
+      ],
+      [
+        "Expired",
+        "14:11",
+        "No new send"
+      ]
+    ]
+  },
+  "design-metrics": {
+    "labels": [
+      "Combinations",
+      "Interval",
+      "Ingestion"
+    ],
+    "states": [
+      [
+        "10 × 4 = 40",
+        "10 seconds",
+        "4/s with one outcome"
+      ],
+      [
+        "40 × 3 = 120",
+        "10 seconds",
+        "12 samples/s"
+      ],
+      [
+        "120 active series",
+        "10 seconds",
+        "1,036,800 per day"
+      ]
+    ]
   }
 }

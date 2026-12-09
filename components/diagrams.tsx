@@ -45,6 +45,14 @@ const trackMetal = {
   patterns: cobalt,
   reliability: jade,
   fundamentals: copper,
+  "system-design": {
+    rim: "#5a4680",
+    top: "#e8dcf3",
+    left: "#b39bce",
+    right: "#8c74aa",
+    light: "#513e72",
+    inset: "#f4eef8",
+  },
 };
 
 function Slab({

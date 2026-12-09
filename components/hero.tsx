@@ -44,9 +44,9 @@ export default function Hero() {
           <em>work.</em>
         </h1>
         <p>
-          Explore how computers agree, how services survive failure, and how
-          everyday algorithms work. Learn one idea at a time with illustrated
-          lessons and hands-on experiments.
+          Design a service, follow a write across machines, and see how systems
+          behave under load and failure. Work through illustrated lessons,
+          hands-on experiments, and complete system designs.
         </p>
         <div className="hero-actions">
           <Link href="/learn/leader-and-followers" className="btn btn-primary">

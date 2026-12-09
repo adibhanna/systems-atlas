@@ -1,4 +1,5 @@
-export type Track = "patterns" | "reliability" | "fundamentals";
+export type Track =
+  "patterns" | "reliability" | "fundamentals" | "system-design";
 
 export type Illustration =
   | "cluster"
@@ -47,6 +48,15 @@ export type Lesson = {
   sourceTitle: string;
   sections: Section[];
   order: number;
+  related?: string[];
+  designBrief?: {
+    requirements: string;
+    api: string;
+    data: string;
+    path: string;
+    scale: string;
+    recovery: string;
+  };
 };
 
 export type TopicCard = Pick<
@@ -79,5 +89,10 @@ export const tracks: Record<
     short: "Fundamentals",
     name: "Fundamentals",
     color: "#99441e",
+  },
+  "system-design": {
+    short: "System Design",
+    name: "System Design",
+    color: "#584383",
   },
 };

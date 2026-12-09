@@ -8,12 +8,19 @@ const read = async (name) =>
       "utf8",
     ),
   );
-const [patterns, book, essays, archive, blogs, traces] = await Promise.all(
-  ["patterns", "reliability", "fundamentals", "archive", "blogs", "traces"].map(
-    read,
-  ),
-);
-const lessons = [...patterns, ...book, ...essays];
+const [patterns, book, essays, systemDesign, archive, blogs, traces] =
+  await Promise.all(
+    [
+      "patterns",
+      "reliability",
+      "fundamentals",
+      "system-design",
+      "archive",
+      "blogs",
+      "traces",
+    ].map(read),
+  );
+const lessons = [...patterns, ...book, ...essays, ...systemDesign];
 const vocabulary = await read("vocabulary");
 const lessonSlugs = new Set(lessons.map((lesson) => lesson.slug));
 const usedTerms = new Set();
@@ -97,6 +104,31 @@ assert.equal(
   lessons.length,
 );
 assert.equal(usedTerms.size, Object.keys(vocabulary).length);
+assert.equal(systemDesign.length, 32);
+assert.equal(systemDesign.filter((lesson) => lesson.designBrief).length, 10);
+for (const [index, lesson] of systemDesign.entries()) {
+  assert.equal(lesson.track, "system-design");
+  assert.equal(lesson.order, index + 1);
+  assert(lesson.sections.length >= 2);
+  assert(lesson.related.length >= 2);
+  for (const slug of lesson.related)
+    assert(slug !== lesson.slug && lessonSlugs.has(slug), slug);
+  if (lesson.designBrief) {
+    for (const key of [
+      "requirements",
+      "api",
+      "data",
+      "path",
+      "scale",
+      "recovery",
+    ]) {
+      assert(
+        lesson.designBrief[key]?.length > 50,
+        lesson.slug + " lacks " + key,
+      );
+    }
+  }
+}
 for (const post of archive) {
   webUrl(post.url);
   assert(post.note.trim() && post.date);

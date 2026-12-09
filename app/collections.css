@@ -57,6 +57,47 @@
 .collection-intro .btn {
   margin-top: 18px;
 }
+.design-cases-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 15px 0 0 15px;
+  color: var(--track-color);
+  font-weight: 600;
+  font-size: 13px;
+}
+.design-cases-link:hover,
+.design-syllabus-nav a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.design-syllabus-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 23px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.design-syllabus-nav a {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--track-color);
+}
+.design-syllabus-nav span {
+  font: 10px var(--mono);
+}
+@media (max-width: 450px) {
+  .design-cases-link {
+    margin-left: 0;
+    display: flex;
+    width: fit-content;
+  }
+  .design-syllabus-nav {
+    gap: 7px 14px;
+  }
+}
 .collection-page-plate {
   position: relative;
   aspect-ratio: 1.82;

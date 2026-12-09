@@ -4,7 +4,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, BookOpen, ChevronRight, Library } from "lucide-react";
 import { collectionCounts, topicCards } from "@/lib/catalog";
-import { collectionIds, collectionParts, collections } from "@/lib/collections";
+import {
+  collectionIds,
+  collectionParts,
+  collectionPlate,
+  collections,
+} from "@/lib/collections";
 import { BookmarkButton } from "@/components/bookmarks";
 import type { Track } from "@/lib/types";
 
@@ -46,17 +51,39 @@ export default async function CollectionPage({ params }: Props) {
             <BookOpen size={16} /> Start this collection{" "}
             <ArrowRight size={15} />
           </Link>
+          {track === "system-design" && (
+            <a className="design-cases-link" href="#part-6">
+              Jump to case studies <ArrowRight size={15} />
+            </a>
+          )}
         </div>
         <div className="collection-page-plate">
           <Image
-            src={"/plates/" + track + ".webp"}
-            alt=""
+            src={collectionPlate(track)}
+            alt={
+              track === "system-design"
+                ? "A service in three layers, from the edge through application workers to durable storage."
+                : ""
+            }
             fill
             sizes="(max-width: 690px) 90vw, 36vw"
             preload
           />
         </div>
       </header>
+      {track === "system-design" && (
+        <nav
+          className="design-syllabus-nav"
+          aria-label="System Design syllabus"
+        >
+          {parts.map((part, i) => (
+            <a key={part.title} href={"#part-" + (i + 1)}>
+              <span>{String(i + 1).padStart(2, "0")}</span>
+              {part.title}
+            </a>
+          ))}
+        </nav>
+      )}
       <div className="syllabus">
         {parts.map((part, i) => (
           <section

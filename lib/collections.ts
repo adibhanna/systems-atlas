@@ -4,6 +4,7 @@ export const collectionIds: Track[] = [
   "patterns",
   "reliability",
   "fundamentals",
+  "system-design",
 ];
 
 type Part = { title: string; introduction: string; orders: number[] };
@@ -16,6 +17,58 @@ type Collection = {
 };
 
 export const collections: Record<Track, Collection> = {
+  "system-design": {
+    title: "System Design",
+    description:
+      "Design a service from the first requirement to the day a dependency fails.",
+    introduction:
+      "Start with a promise to a user. Estimate the traffic, choose who owns the data, and trace what happens when a machine goes quiet. Then put those decisions together in ten complete service designs.",
+    firstLesson: "design-requirements",
+    parts: [
+      {
+        title: "Frame the design",
+        introduction:
+          "Turn a product request into invariants, traffic estimates, latency budgets, and ownership boundaries.",
+        orders: [1, 2, 3, 4],
+      },
+      {
+        title: "Serve a request",
+        introduction:
+          "Follow a client from its first DNS lookup to an authorized response. Decide where to cache, how to page, and who waits during a burst.",
+        orders: [5, 6, 7, 8],
+      },
+      {
+        title: "Own and organize data",
+        introduction:
+          "Start from the queries, choose the record layout, and reason through a hot shard, a stale replica, and two competing writes.",
+        orders: [9, 10, 11, 12, 13],
+      },
+      {
+        title: "Move work through time",
+        introduction:
+          "Trace a message past a crash, an order across services, and a late event into a corrected report.",
+        orders: [14, 15, 16],
+      },
+      {
+        title: "Run and evolve the service",
+        introduction:
+          "Put recovery, observability, tenant isolation, migrations, cost, and the design review into the operating plan.",
+        orders: [17, 18, 19, 20, 21, 22],
+      },
+      {
+        title: "Case studies · serving content",
+        introduction:
+          "Design redirects, chat, feeds, streaming video, and product search. Each case includes a contract, a data model, and a failure exercise.",
+        orders: [23, 24, 25, 26, 27],
+      },
+      {
+        title: "Case studies · coordinating change",
+        introduction:
+          "Reserve a seat, post a transfer, sync a file, send a notification, and ingest metrics. Follow each acknowledgment back to the state that justifies it.",
+        orders: [28, 29, 30, 31, 32],
+      },
+    ],
+  },
   patterns: {
     title: "Distributed systems",
     description:
@@ -128,4 +181,8 @@ export function collectionParts(id: Track, cards: TopicCard[]) {
     ...part,
     lessons: part.orders.map((order) => byOrder.get(order)!),
   }));
+}
+
+export function collectionPlate(id: Track) {
+  return "/plates/" + id + (id === "system-design" ? ".svg" : ".webp");
 }

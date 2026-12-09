@@ -27,6 +27,8 @@ import { BookmarkButton } from "@/components/bookmarks";
 import { LessonScene, lessonFrames } from "@/components/scenes";
 import { ReplicationPlate } from "@/components/replication-plate";
 import { Lab } from "@/components/labs";
+import { DesignTopologyFigure } from "@/components/design-topology";
+import { designTopologies } from "@/lib/design-topologies";
 import { SourceOutline, Walkthrough } from "@/components/walkthrough";
 
 export const dynamicParams = false;
@@ -42,17 +44,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function LessonPage({ params }: Props) {
   const lesson = getLesson((await params).slug);
   if (!lesson) notFound();
-  const { slug, title, track, sections, guide } = lesson;
+  const { slug, title, track, sections, guide, designBrief } = lesson;
   const source = sources[track];
   const experiment = isExperiment(slug);
-  const related = orderedLessons
-    .filter((l) => l.track === track && l.slug !== slug)
-    .sort(
-      (a, b) =>
-        Number(b.illustration === lesson.illustration) -
-        Number(a.illustration === lesson.illustration),
-    )
-    .slice(0, 3);
+  const related = lesson.related
+    ? lesson.related.map((slug) => getLesson(slug)!)
+    : orderedLessons
+        .filter((l) => l.track === track && l.slug !== slug)
+        .sort(
+          (a, b) =>
+            Number(b.illustration === lesson.illustration) -
+            Number(a.illustration === lesson.illustration),
+        )
+        .slice(0, 3);
   const sequence = collectionParts(track, topicCards).flatMap(
     (part) => part.lessons,
   );
@@ -62,12 +66,16 @@ export default async function LessonPage({ params }: Props) {
   const pageLinks = [
     ["idea", "The idea in brief"],
     ["mechanics", "A closer look"],
+    ...(designBrief ? [["design-brief", "Architecture brief"]] : []),
     ["example", "Worked example"],
     ...(experiment ? [["experiment", "Try it yourself"]] : []),
     ["tradeoffs", "What to watch for"],
     ["checkpoint", "Check your understanding"],
     ...(sections.length ? [["outline", outlineTitle]] : []),
-    ["original", "Original reading"],
+    [
+      "original",
+      track === "system-design" ? "Technical reference" : "Original reading",
+    ],
   ];
   const outlineLinks = pageLinks.map(([id, label]) => (
     <a key={id} href={"#" + id}>
@@ -81,6 +89,7 @@ export default async function LessonPage({ params }: Props) {
           <div className="reader-label">
             <Link href={"/collections/" + track}>{tracks[track].name}</Link>
             <span>/</span>Lesson {String(lesson.order).padStart(2, "0")}
+            {designBrief ? " · Case study" : ""}
           </div>
           <h1>{title}</h1>
           <p>{lesson.summary}</p>
@@ -152,6 +161,36 @@ export default async function LessonPage({ params }: Props) {
               </Link>
             </details>
           </section>
+          {designBrief && (
+            <section
+              id="design-brief"
+              className="reading-section architecture-brief"
+            >
+              <h2>Architecture brief</h2>
+              <DesignTopologyFigure
+                graph={designTopologies[slug]}
+                slug={slug}
+                title={title}
+              />
+              <dl>
+                {(
+                  [
+                    ["requirements", "Requirements"],
+                    ["api", "API contract"],
+                    ["data", "Data model"],
+                    ["path", "Request path"],
+                    ["scale", "Capacity estimate"],
+                    ["recovery", "Failure and recovery"],
+                  ] as const
+                ).map(([field, label]) => (
+                  <div key={field}>
+                    <dt>{label}</dt>
+                    <dd>{designBrief[field]}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          )}
           <section id="example" className="reading-section">
             <Walkthrough
               steps={lesson.steps}
@@ -190,11 +229,16 @@ export default async function LessonPage({ params }: Props) {
           )}
           <section id="original" className="original-source">
             <div className="eyebrow">
-              <BookOpen size={14} /> Original reading
+              <BookOpen size={14} />{" "}
+              {track === "system-design"
+                ? "Technical reference"
+                : "Original reading"}
             </div>
             <h3>{lesson.sourceTitle}</h3>
             <p>
-              {source.author} · {source.name}
+              {track === "system-design"
+                ? new URL(lesson.source).hostname
+                : source.author + " · " + source.name}
             </p>
             <a
               href={lesson.source}
@@ -202,7 +246,10 @@ export default async function LessonPage({ params }: Props) {
               rel="noreferrer"
               className="quiet-link"
             >
-              Read the original <ExternalLink size={14} />
+              {track === "system-design"
+                ? "Read the reference"
+                : "Read the original"}{" "}
+              <ExternalLink size={14} />
             </a>
           </section>
           <Link

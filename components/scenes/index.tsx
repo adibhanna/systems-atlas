@@ -3,6 +3,11 @@ import traces from "@/data/traces.json";
 import type { Lesson } from "@/lib/types";
 import { algorithmScenes } from "./algorithms";
 import { computingScenes } from "./computing";
+import { designFoundations } from "./design-foundations";
+import { designData } from "./design-data";
+import { designOperations } from "./design-operations";
+import { designContentCases } from "./design-content-cases";
+import { designCoordinationCases } from "./design-coordination-cases";
 import { coordinationScenes } from "./coordination";
 import { messagingScenes } from "./messaging";
 import { operationsScenes } from "./operations";
@@ -16,6 +21,11 @@ import type { Phase, SceneProps } from "./drawing";
 const scenes = {
   ...algorithmScenes,
   ...computingScenes,
+  ...designFoundations,
+  ...designData,
+  ...designOperations,
+  ...designContentCases,
+  ...designCoordinationCases,
   ...coordinationScenes,
   ...messagingScenes,
   ...operationsScenes,

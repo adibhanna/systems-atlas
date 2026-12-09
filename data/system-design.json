@@ -1,0 +1,1905 @@
+[
+  {
+    "slug": "design-requirements",
+    "title": "From requirements to invariants",
+    "track": "system-design",
+    "order": 1,
+    "illustration": "scope",
+    "summary": "Turn a product promise into a design you can test, including what must hold during a failure.",
+    "idea": "Suppose two people try to rent the same bike. “Make rentals fast” tells the team very little about that race. “At most one active rental per bike” tells it exactly which outcome the storage layer must prevent. A measurable response-time target answers a different question about the rider’s experience.",
+    "guide": {
+      "heading": "Start with the rider at the dock",
+      "paragraphs": [
+        "Write down the actor, the operation, and the point at which the rider can rely on the answer. A rider pressing Unlock cares about the latch opening. An HTTP response that arrived before the latch jammed is useful evidence for diagnosis, but it misses the customer outcome. Define what the service can observe, which attempts count, how long an attempt may take, and what happens when a device reports late.",
+        "Classify each promise. Two active rentals for one bike break a business invariant even during a network partition. A nearby availability map can be a few seconds old. The same system can therefore serve the map from a replica and make the rental decision at one authoritative owner. Record the assumption about disconnected docks. If the product later demands offline rentals, the team must revisit who can grant an exclusive claim."
+      ],
+      "terms": [
+        "Invariant",
+        "Service objective"
+      ],
+      "question": "Can the map show an available bike after another rider has claimed it?",
+      "answer": "Yes, within the map’s stated freshness limit. The authoritative claim must still reject the second request. Measure stale map impressions separately from conflicting grants so a usability problem cannot conceal a correctness failure."
+    },
+    "scenario": "Two riders choose bike 42",
+    "steps": [
+      {
+        "label": "Identify the promise",
+        "detail": "Riders Ava and Bo both see bike 42 available on the map. Their views may be stale. The promise applies when the service grants the rental."
+      },
+      {
+        "label": "Choose an owner",
+        "detail": "Both requests reach the owner of bike 42. A conditional change from available to held admits Ava and makes the competing claim fail."
+      },
+      {
+        "label": "Define success",
+        "detail": "The dock confirms the unlock. Count the customer-visible outcome in the unlock indicator and retain the claim identifier so a timed-out rider can check the result."
+      }
+    ],
+    "tradeoff": "A stricter promise costs coordination. Requiring every map marker to be perfectly current would increase read latency while doing little to prevent two riders from claiming one bike.",
+    "source": "https://sre.google/workbook/implementing-slos/",
+    "sourceTitle": "Implementing SLOs · Google SRE Workbook",
+    "sections": [
+      {
+        "title": "What belongs in the design brief?",
+        "note": "List the primary journey, excluded features, expected workload, the invariant, an observable target, and one failure the system must survive. Write the decision owner beside any unresolved assumption.",
+        "url": "https://sre.google/workbook/non-abstract-design/"
+      },
+      {
+        "title": "How would the team measure an unlock?",
+        "note": "Join the request and dock acknowledgment using a rental identifier. Count missing confirmations as unsuccessful after the agreed deadline. Check whether disconnected docks introduce a blind spot in the measurement.",
+        "url": "https://sre.google/workbook/implementing-slos/"
+      }
+    ],
+    "related": [
+      "design-capacity",
+      "understandable-systems"
+    ]
+  },
+  {
+    "slug": "design-capacity",
+    "title": "Capacity planning and estimation",
+    "track": "system-design",
+    "order": 2,
+    "illustration": "balance",
+    "summary": "Convert daily demand into peak requests, concurrent work, storage growth, and a fleet size you can challenge.",
+    "idea": "A million requests per day sounds large until you divide by 86,400 seconds. The result is an average arrival rate. Your design must also accommodate the busy minute, the size of each response, and the work left after one machine fails. Keep those assumptions beside the arithmetic.",
+    "guide": {
+      "heading": "Carry the units through the estimate",
+      "paragraphs": [
+        "Consider a directory serving 8.64 million lookups per day. That averages 100 requests per second. A measured peak factor of six gives 600 per second. At 20 kB per response that is 12 MB per second of response payload, before headers or encryption overhead. If mean time in the service is 0.2 seconds at that steady rate, approximately 120 requests are in flight. A p99 latency is a poor substitute for the mean in that calculation.",
+        "Now benchmark one instance with realistic reads, writes, and cache misses. Suppose it sustains 200 requests per second while meeting the latency target. Running at 75% of that tested rate leaves 150 usable requests per second per healthy instance. Four healthy instances cover the peak. Provision five if the requirement includes losing one instance at peak. Check the database, connections, network, and storage separately. Adding application servers cannot raise a saturated database’s write rate."
+      ],
+      "terms": [
+        "Throughput",
+        "Headroom",
+        "Concurrency"
+      ],
+      "question": "If response size doubles but request rate stays fixed, what must you resize?",
+      "answer": "The response payload bandwidth doubles from 12 to 24 MB per second. Serialization CPU and transfer time may rise too. Instance count changes only if a new measurement shows less usable capacity or a different bottleneck."
+    },
+    "scenario": "Size a fleet for the busy minute",
+    "steps": [
+      {
+        "label": "Convert the day",
+        "detail": "8.64 million requests divided by 86,400 seconds gives 100 requests per second on average."
+      },
+      {
+        "label": "Apply the peak",
+        "detail": "A peak factor of six gives 600 requests per second. At 0.2 seconds mean response time this workload has about 120 concurrent requests."
+      },
+      {
+        "label": "Reserve a spare",
+        "detail": "Four instances at 150 usable requests per second carry the peak. A fifth preserves that capacity during one instance failure."
+      }
+    ],
+    "tradeoff": "A smooth daily average can hide both synchronized bursts and one expensive request class. Recompute the estimate with a cold cache and with the biggest tenant’s traffic before treating it as a deployment plan.",
+    "source": "https://sre.google/workbook/non-abstract-design/",
+    "sourceTitle": "Non-Abstract Large System Design · Google SRE Workbook",
+    "sections": [
+      {
+        "title": "How much storage does a write path need?",
+        "note": "At 50 writes per second and 2 kB per record, one day adds 8.64 GB in decimal units. Multiply by retention and physical copies, then budget separately for indexes, old versions, and backups.",
+        "url": "https://sre.google/workbook/non-abstract-design/"
+      },
+      {
+        "title": "Which experiment makes the estimate credible?",
+        "note": "Replay the relevant mix at a fixed arrival rate, observe tail latency and saturation, then take one instance out. Record the first resource that becomes constrained and the rate at which the queue stops draining.",
+        "url": "https://grafana.com/docs/k6/latest/using-k6/scenarios/concepts/open-vs-closed/"
+      }
+    ],
+    "related": [
+      "design-latency",
+      "load-balancing"
+    ]
+  },
+  {
+    "slug": "design-latency",
+    "title": "Latency budgets and the slow tail",
+    "track": "system-design",
+    "order": 3,
+    "illustration": "clock",
+    "summary": "Follow a request through serial and parallel work and find the dependency that controls the response time.",
+    "idea": "A product page reads inventory and recommendations. If both must finish before the page can render, the slower branch decides when the join can proceed. A fast average for each dependency can coexist with a frustratingly slow page for some customers.",
+    "guide": {
+      "heading": "Follow the longest dependency path",
+      "paragraphs": [
+        "Draw the operations that must finish before the response. Add durations along serial dependencies. For calls launched together, the join waits for the longest required branch. Include queueing, network time, and response assembly in the measurement. A trace can explain a single slow page. A histogram over many requests tells you how frequently customers experience it. Adding each service’s p99 generally does not give the end-to-end p99.",
+        "A request contacting 20 independent replicas with a 1% chance of slowness per replica has about an 18.2% chance of seeing at least one slow reply. Shared dependencies can change that probability. Decide which branches are essential. Reserve time to serialize the answer, pass a shrinking deadline to downstream calls, and cancel optional work that can no longer help. A recommendation fallback is acceptable only if the product can deliver a useful page without it."
+      ],
+      "terms": [
+        "Latency",
+        "Deadline",
+        "Critical path"
+      ],
+      "question": "Why can a page miss its goal even if every dependency reports a healthy median?",
+      "answer": "The customer waits for an entire critical path. Different requests can encounter a different slow branch, and queues can add time before service metrics begin. Observe end-to-end percentiles and trace requests in the slow tail."
+    },
+    "scenario": "Fit a product page into 200 milliseconds",
+    "steps": [
+      {
+        "label": "Trace the critical path",
+        "detail": "The gateway takes 20 ms. Inventory takes 60 ms in parallel with 140 ms of recommendations. Assembly takes another 20 ms. The page finishes in 180 ms."
+      },
+      {
+        "label": "Inject a slow reply",
+        "detail": "Recommendations now take 230 ms. Waiting for both branches would make the total 270 ms and exceed the customer’s 200 ms budget."
+      },
+      {
+        "label": "Bound optional work",
+        "detail": "Give recommendations a 150 ms branch budget. Return a saved list when it expires, then assemble the page. This example now finishes in 190 ms."
+      }
+    ],
+    "tradeoff": "Fallbacks can hide a permanently broken dependency. Measure how often the fallback is used and whether it changes the customer outcome alongside the overall latency target.",
+    "source": "https://research.google/pubs/the-tail-at-scale/",
+    "sourceTitle": "The Tail at Scale · Jeffrey Dean and Luiz André Barroso",
+    "sections": [
+      {
+        "title": "When does concurrency help?",
+        "note": "Independent reads can overlap in time. A later operation that needs the output of an earlier one still lies on the same serial path. Mark that dependency before changing the number of worker threads.",
+        "url": "https://research.google/pubs/the-tail-at-scale/"
+      },
+      {
+        "title": "Where should a deadline start?",
+        "note": "Start the user-facing budget when the system accepts the request. Include time waiting for admission. Pass remaining time to each stage so queued or retried work cannot outlive the customer’s request.",
+        "url": "https://sre.google/sre-book/handling-overload/"
+      }
+    ],
+    "related": [
+      "design-capacity",
+      "request-pipeline"
+    ]
+  },
+  {
+    "slug": "design-boundaries",
+    "title": "Modules, services, and ownership",
+    "track": "system-design",
+    "order": 4,
+    "illustration": "cluster",
+    "summary": "Choose what belongs in one transaction and which responsibilities can change or fail independently.",
+    "idea": "A service boundary gives a team an interface and an operational responsibility. A module boundary gives code a clear owner inside one deployment. Start by locating the decisions that must be atomic, the data each decision owns, and the work that can happen later.",
+    "guide": {
+      "heading": "Draw ownership before drawing processes",
+      "paragraphs": [
+        "In a shop, accepting an order and reserving stock may need to commit together. If one database transaction can express that rule, two modules within one deployment are a reasonable starting point. A receipt is different. The order remains accepted while a mail provider is slow. Give the receipt worker a durable input, a retry policy, and a way to recognize a duplicate. Now it can restart independently.",
+        "Extract a service when a concrete pressure justifies a network boundary. A new team may need independent releases, a workload may need a different scaling unit, or a failure may need containment. The boundary also introduces compatibility work, latency, and partial failure. Record who owns writes, who operates the dependency, and which call is allowed to fail. A diagram of boxes with arrows cannot answer these questions by itself."
+      ],
+      "terms": [
+        "Invariant",
+        "Control plane",
+        "Bounded context"
+      ],
+      "question": "Would extracting the receipt worker make it safe to write the order and publish its event separately?",
+      "answer": "No. The process may stop between those writes. Commit an outbox record alongside the order or use another documented atomic handoff. The worker can then restart and deduplicate any repeated delivery."
+    },
+    "scenario": "Split receipt delivery from order acceptance",
+    "steps": [
+      {
+        "label": "Protect the invariant",
+        "detail": "The order and stock reservation are written together under a single transaction owner. A failed commit leaves both unchanged."
+      },
+      {
+        "label": "Find the slow dependency",
+        "detail": "Waiting on email would hold up checkout. Store the receipt event in the same transaction as the accepted order."
+      },
+      {
+        "label": "Give delivery an owner",
+        "detail": "A worker reads committed events and retries delivery using an event ID. A mail outage builds a receipt backlog while new orders can still commit."
+      }
+    ],
+    "tradeoff": "An independently deployed service carries an on-call and compatibility cost. If two teams constantly coordinate releases or repair half-finished writes, the chosen boundary deserves another review.",
+    "source": "https://learn.microsoft.com/en-us/azure/architecture/microservices/model/domain-analysis",
+    "sourceTitle": "Domain analysis for microservices · Azure Architecture Center",
+    "sections": [
+      {
+        "title": "What distinguishes a module from a service?",
+        "note": "A module can enforce an interface and isolate business logic without a network hop. Moving it into a separate process adds independent deployment, communication failure, and the need for explicit ownership of data.",
+        "url": "https://martinfowler.com/bliki/MonolithFirst.html"
+      },
+      {
+        "title": "Where do control-plane decisions belong?",
+        "note": "Configuration authors publish a validated revision. Serving processes consume a last-known-good version and can keep handling requests during a temporary control-plane outage. Give each plane its own health measures.",
+        "url": "https://learn.microsoft.com/en-us/azure/architecture/microservices/model/domain-analysis"
+      }
+    ],
+    "related": [
+      "design-workflows",
+      "consistent-core"
+    ]
+  },
+  {
+    "slug": "design-api-contracts",
+    "title": "API contracts and stable pagination",
+    "track": "system-design",
+    "order": 5,
+    "illustration": "flow",
+    "summary": "Make list and write endpoints predictable when data changes, a client retries, or an older app stays online.",
+    "idea": "An API contract includes ordering, errors, ownership, and retry behavior. A JSON example tells the reader which fields exist. A useful contract also says what happens when a new record arrives halfway through reading a list.",
+    "guide": {
+      "heading": "Put a bookmark in an ordered history",
+      "paragraphs": [
+        "Imagine a list of orders sorted by creation time descending. Two orders can share a timestamp, so add the order ID as a tie-breaker. The first response includes an opaque cursor for its last item. The next request continues after that pair in the same order. A newly inserted record ahead of the cursor does not shift the boundary. Ordinary keyset pagination does not freeze edits or deletions. A reproducible export needs a snapshot or a documented cutoff with suitable versioning.",
+        "Bind the cursor to its tenant, filters, and sort order. Each page still needs authorization. Keep cursors opaque so the internal index can evolve. On a create operation, define how an idempotency key maps a retry to the first result and what happens when a client reuses it with different input. Make the distinction between an invalid cursor, an expired snapshot, and an empty final page actionable for the caller."
+      ],
+      "terms": [
+        "Compatibility",
+        "Cursor",
+        "Authorization"
+      ],
+      "question": "Can a client use a cursor from one tenant to read another tenant’s orders?",
+      "answer": "The server must validate scope and authorize the new request. A cursor identifies a position. Treating possession as permission could reveal records after a role change or tenant switch."
+    },
+    "scenario": "Page through orders while a new order arrives",
+    "steps": [
+      {
+        "label": "Read two orders",
+        "detail": "In descending ID order the first page returns 90 and 80. Its cursor marks the boundary immediately after 80."
+      },
+      {
+        "label": "Insert at the front",
+        "detail": "Order 95 arrives. The first two positions now hold 95 and 90. Skipping two positions would return 80 again."
+      },
+      {
+        "label": "Continue by key",
+        "detail": "The next request asks for IDs below 80 in the same scope. It returns 70 and 60. The later insertion appears when the client refreshes from the beginning."
+      }
+    ],
+    "tradeoff": "A cursor is efficient for sequential traversal. Jumping directly to page 8,000 or producing an exact historical export may call for a different interface with different storage costs.",
+    "source": "https://google.aip.dev/158",
+    "sourceTitle": "AIP-158 pagination · Google API Improvement Proposals",
+    "sections": [
+      {
+        "title": "What makes adding a field safe?",
+        "note": "Older readers must tolerate the new field. Adding a required request field or changing the meaning of an existing response can break them. Exercise a previous client version against the proposed contract.",
+        "url": "https://www.rfc-editor.org/rfc/rfc9110.html"
+      },
+      {
+        "title": "What signals the end of a collection?",
+        "note": "Return the documented end marker, such as an absent next-page token. A short page alone can be ambiguous when the server filters or enforces an internal read budget.",
+        "url": "https://google.aip.dev/158"
+      }
+    ],
+    "related": [
+      "state-watch",
+      "design-indexes"
+    ]
+  },
+  {
+    "slug": "design-request-routing",
+    "title": "From DNS to a healthy backend",
+    "track": "system-design",
+    "order": 6,
+    "illustration": "flow",
+    "summary": "Trace name resolution, connection establishment, edge routing, and draining during a backend rollout.",
+    "idea": "A hostname lets a client discover an address. A load balancer at that address can send a new request to one of several healthy backends. Those choices happen at different times, and each can remain in effect for a different length of time.",
+    "guide": {
+      "heading": "Follow the lifetime of the connection",
+      "paragraphs": [
+        "A client asks its resolver for an address. Cached DNS answers can persist for the record’s time to live, and a client can keep an existing connection beyond that period. With HTTPS, the endpoint and client establish a protected connection and the client verifies the server identity. At an HTTP-aware ingress, the host and path can select a service. The load balancer then needs a current set of eligible backends and a policy for selecting among them.",
+        "A rollout is easier if withdrawal is explicit. Stop sending new work to a retiring backend, wait for ordinary requests to finish, and cap the drain period. Long-lived streams need reconnect and resume semantics of their own. A ready replacement must be able to serve real traffic, including access to critical dependencies. A successful process health check alone cannot establish that the whole request path works."
+      ],
+      "terms": [
+        "Readiness",
+        "Failure domain",
+        "Time to live"
+      ],
+      "question": "Why might changing a DNS record leave some traffic on the old site?",
+      "answer": "Resolvers and clients can hold an unexpired address, and existing connections can remain open. Keep the old site able to drain or safely forward traffic during the transition and observe where connections actually land."
+    },
+    "scenario": "Retire an instance behind a stable hostname",
+    "steps": [
+      {
+        "label": "Resolve the edge",
+        "detail": "The client resolves api.example to the edge and opens a connection. The backend fleet remains private to the service."
+      },
+      {
+        "label": "Drain backend A",
+        "detail": "A still has two active requests. The router removes A from new assignments and directs the next request to ready backend B."
+      },
+      {
+        "label": "Finish the handoff",
+        "detail": "A’s two requests finish before the drain deadline. The operator can stop A while the client continues through the same edge address."
+      }
+    ],
+    "tradeoff": "DNS is a coarse traffic steering mechanism. Fast backend withdrawals usually belong inside the serving path. Test long-lived connections and clients with cached answers before relying on a regional change.",
+    "source": "https://www.rfc-editor.org/rfc/rfc1034.html",
+    "sourceTitle": "Domain Names — Concepts and Facilities · RFC 1034",
+    "sections": [
+      {
+        "title": "Where does routing information change?",
+        "note": "DNS selects an address. A connection-level balancer can distribute connections. An HTTP-aware proxy can also route individual requests using application metadata. Decide where authentication and TLS termination occur.",
+        "url": "https://www.rfc-editor.org/rfc/rfc1034.html"
+      },
+      {
+        "title": "What distinguishes readiness from liveness?",
+        "note": "A live process may be warming its indexes or waiting on configuration. Readiness decides whether to give it new work. A bounded drain accounts for work already admitted.",
+        "url": "https://sre.google/sre-book/handling-overload/"
+      }
+    ],
+    "related": [
+      "load-balancing",
+      "kubernetes-probes"
+    ]
+  },
+  {
+    "slug": "design-caching",
+    "title": "Cache placement and invalidation",
+    "track": "system-design",
+    "order": 7,
+    "illustration": "layers",
+    "summary": "Choose the cache key, freshness rule, and miss path before counting the load a cache can save.",
+    "idea": "A cache holds a reusable answer. For a public catalog image that answer might be shared across continents. For a tenant’s price, the key and permissions decide who can reuse it. Start with the cost of a wrong answer and the cost of rebuilding it.",
+    "guide": {
+      "heading": "Follow one price through two stores",
+      "paragraphs": [
+        "In cache-aside, the reader checks a cache and loads missing data from the authoritative store. The hit ratio gives a first estimate of origin traffic. At 1,000 reads per second and 95% hits, roughly 50 reads per second reach the origin if each miss triggers one lookup. After a restart, that assumption can disappear. Concurrent misses for the same key can multiply work unless the application coalesces them.",
+        "A writer can update storage and invalidate a cached value, yet a reader that started earlier may fill the cache afterward with the old value. Use version-aware fills, immutable keys by revision, a bounded freshness policy, or an authoritative read where correctness requires it. HTTP caches additionally use response directives and request attributes to decide what may be shared. Personalization changes the key space and may rule out a shared cache entirely."
+      ],
+      "terms": [
+        "Cache hit ratio",
+        "Time to live",
+        "Revision"
+      ],
+      "question": "If hit ratio drops from 95% to 80% at a constant 1,000 reads per second, what changes?",
+      "answer": "Assuming one origin read per miss, origin load rises from 50 to 200 reads per second. That is four times the former demand. A modest change in a top-line percentage can exhaust the origin."
+    },
+    "scenario": "Prevent an old fill from reviving a stale price",
+    "steps": [
+      {
+        "label": "Miss on revision 7",
+        "detail": "A reader misses the cache, reads price 20 at revision 7, and pauses before filling the cache."
+      },
+      {
+        "label": "Change the price",
+        "detail": "A writer commits price 22 at revision 8. The cache records revision 8 as the minimum acceptable fill for this key."
+      },
+      {
+        "label": "Finish the older read",
+        "detail": "The late fill carries revision 7. The guarded cache rejects it. A later lookup fetches revision 8 and can cache price 22."
+      }
+    ],
+    "tradeoff": "Version guards themselves need a lifetime and an ordering rule. If a guard disappears while an old read is still in flight, the stale-fill race can return. Critical authorization decisions may require a stronger path.",
+    "source": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside",
+    "sourceTitle": "Cache-Aside pattern · Azure Architecture Center",
+    "sections": [
+      {
+        "title": "Where can caching happen?",
+        "note": "A browser can reuse a response for one user, an edge can share eligible responses, and a process or distributed cache can suppress database reads. Draw the lookup and invalidation boundary at each layer.",
+        "url": "https://www.rfc-editor.org/rfc/rfc9111.html"
+      },
+      {
+        "title": "What happens when a hot key expires?",
+        "note": "Coalesce concurrent fills for the same key, spread expiry times, and bound the work allowed into the origin. Serving an older value during refresh is a product decision with an explicit freshness limit.",
+        "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+      }
+    ],
+    "related": [
+      "high-water-mark",
+      "design-url-shortener"
+    ]
+  },
+  {
+    "slug": "design-rate-limiting",
+    "title": "Rate limits, bursts, and fairness",
+    "track": "system-design",
+    "order": 8,
+    "illustration": "balance",
+    "summary": "Allocate a finite service capacity across callers without turning a short burst into an unbounded queue.",
+    "idea": "A token bucket has a refill rate and a maximum balance. The rate sets a long-term allowance. The balance lets an idle caller save enough permission for a short burst. A system may need a separate limit on concurrent work when requests vary greatly in duration.",
+    "guide": {
+      "heading": "Decide whose allowance is being spent",
+      "paragraphs": [
+        "For a tenant bucket holding five tokens and refilling two per second, five simultaneous unit-cost requests can enter when the bucket is full. A sixth waits or receives a retry response according to the contract. After half a second, one token is available. Cap the refill at the bucket size. Otherwise a tenant that has been idle for a day can accumulate a burst large enough to overwhelm everyone else.",
+        "Pick the scope that matches the resource. Five independent gateways each enforcing ten requests per second can collectively admit fifty. A central counter can enforce a tighter total at the cost of a dependency on every decision. Another design leases small allowances to gateways. That reduces coordination and leaves a bounded amount of unused or extra capacity during a failure. Count expensive operations by cost and reserve capacity for essential work."
+      ],
+      "terms": [
+        "Admission control",
+        "Token bucket",
+        "Backpressure"
+      ],
+      "question": "If the fleet doubles with a full local bucket on every instance, is the tenant’s global burst unchanged?",
+      "answer": "It can double. The documented allowance needs either shared coordination, portions allocated across gateways, or a clear statement that the limit applies per instance. Measure admitted work across the full scope."
+    },
+    "scenario": "Spend five tokens at one gateway",
+    "steps": [
+      {
+        "label": "Begin full",
+        "detail": "The bucket contains five tokens. Its refill rate is two per second and each request costs one token."
+      },
+      {
+        "label": "Admit the burst",
+        "detail": "Six requests arrive together. Five spend the balance. The sixth receives a retry response under this policy."
+      },
+      {
+        "label": "Refill one token",
+        "detail": "Half a second later one token has accrued. A retry can spend it. A longer wait could refill only up to five."
+      }
+    ],
+    "tradeoff": "A per-tenant request rate cannot on its own protect memory against long-running work. Combine a rate allowance with a bounded in-flight count, deadlines, and a policy for clients that retry.",
+    "source": "https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/local_rate_limit_filter",
+    "sourceTitle": "Local rate limit · Envoy documentation",
+    "sections": [
+      {
+        "title": "Should excess work wait or be rejected?",
+        "note": "A bounded queue is useful when waiting still leaves enough time to finish. Reject work early when its deadline or the queue budget would be exceeded, and expose a retry policy the caller can honor.",
+        "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/rate-limiting-pattern"
+      },
+      {
+        "title": "What makes two requests unequal?",
+        "note": "A cached lookup and a bulk export can have very different costs. Separate resource classes or charge a weighted token cost, then test that one workload cannot exhaust another’s reserved capacity.",
+        "url": "https://sre.google/sre-book/handling-overload/"
+      }
+    ],
+    "related": [
+      "denial-of-service-defense",
+      "design-cost"
+    ]
+  },
+  {
+    "slug": "design-data-models",
+    "title": "Model data around access patterns",
+    "track": "system-design",
+    "order": 9,
+    "illustration": "layers",
+    "summary": "Choose relational tables, documents, key-value items, objects, and analytical tables by the questions they must answer.",
+    "idea": "A shop has product photos, orders, and a daily revenue report. All three are data. A photo needs durable byte storage, an order needs an atomic update, and a report needs efficient scans over many records. Giving each workload a name is the first useful storage decision.",
+    "guide": {
+      "heading": "Start with three reads and one write",
+      "paragraphs": [
+        "Write the queries in plain language. A buyer opens one order with all its lines. The warehouse lists unpaid orders by age. An analyst totals items sold by category for a month. Give orders and lines stable identifiers and describe the transaction that creates them. Relational constraints and joins suit that relationship. A document can be convenient when an aggregate is bounded and usually read together. A key-value model works best when the lookup key is already available.",
+        "Store the product image as an immutable object and keep its identifier in metadata. An analytical projection can copy order lines into a scan-friendly layout later. Identify the source of truth for each field and publish how far the projection may lag. Extra stores buy specialized access at the cost of replication, recovery procedures, and extra failure modes. A small system can start with a single relational store and move a measured workload later."
+      ],
+      "terms": [
+        "Atomicity",
+        "Access pattern",
+        "Durable storage"
+      ],
+      "question": "Should changing today’s catalog price rewrite last month’s order lines?",
+      "answer": "No. The amount agreed at purchase is part of the order’s history. Store the sale price with the line. A current-price display can join or project from the catalog under a different freshness rule."
+    },
+    "scenario": "Place the pieces of an order",
+    "steps": [
+      {
+        "label": "Commit the purchase",
+        "detail": "Order 12 and its two line items are recorded together. The buyer can retrieve the accepted order by ID."
+      },
+      {
+        "label": "Attach bytes by reference",
+        "detail": "The product image already has an object key. The order stores a reference or immutable product snapshot where historical accuracy requires it."
+      },
+      {
+        "label": "Build the report",
+        "detail": "A committed order event feeds an analytical projection. The report displays its data cutoff so readers can interpret the latest totals."
+      }
+    ],
+    "tradeoff": "Denormalizing a current product name into every purchase can make updates expensive. Snapshot a historical sale deliberately, and distinguish it from a live catalog projection that is expected to change.",
+    "source": "https://learn.microsoft.com/en-us/azure/architecture/data-guide/technology-choices/understand-data-store-models",
+    "sourceTitle": "Understand data store models · Azure Architecture Center",
+    "sections": [
+      {
+        "title": "When can one document grow too large?",
+        "note": "A document with every comment on a popular item grows without a natural bound. Paginate the children or give them separate keys while keeping the product aggregate small.",
+        "url": "https://learn.microsoft.com/en-us/azure/architecture/data-guide/technology-choices/understand-data-store-models"
+      },
+      {
+        "title": "How do you prove a projection can be restored?",
+        "note": "Keep authoritative records or a replayable change history long enough to rebuild. Compare counts and sampled totals at a common cutoff before sending reporting traffic to the rebuilt projection.",
+        "url": "https://kafka.apache.org/41/design/design/"
+      }
+    ],
+    "related": [
+      "design-indexes",
+      "design-media"
+    ]
+  },
+  {
+    "slug": "design-indexes",
+    "title": "Indexes and efficient query paths",
+    "track": "system-design",
+    "order": 10,
+    "illustration": "partition",
+    "summary": "Make a common query cheap by arranging an index in the order the query needs to traverse it.",
+    "idea": "A table can hold the right data and still do too much work to find it. An index is another arrangement of keys and references. Its value comes from reducing the portion of the data that a query must examine.",
+    "guide": {
+      "heading": "Read one tenant’s newest invoices",
+      "paragraphs": [
+        "Suppose the API requests the newest 20 open invoices for one tenant. A candidate B-tree index is ordered by tenant, status, creation time descending, and ID descending. The equality conditions select a contiguous range. Within that range the rows are already in the desired order, and the ID breaks time ties. The engine may stop after finding 20 eligible rows. Review the actual plan and row counts because filters, visibility, and data distribution affect the work.",
+        "An index ordered by time alone might inspect many invoices belonging to other tenants. An index on status alone can be poor when almost every invoice is open. Including a field needed only for display can reduce table lookups in suitable plans, but widens each entry. Every insert or indexed-field change does more work. Measure write latency, index size, and cache behavior before adding an index for an occasional report."
+      ],
+      "terms": [
+        "Access pattern",
+        "Cursor",
+        "Write amplification"
+      ],
+      "question": "If almost every invoice is open, will an index on status alone greatly reduce the rows visited?",
+      "answer": "Usually it offers little selectivity for that filter. The tenant and requested ordering can narrow the range more effectively. Compare the planner’s estimates with the actual rows examined before committing to a change."
+    },
+    "scenario": "Find the newest two open invoices",
+    "steps": [
+      {
+        "label": "Narrow the tenant",
+        "detail": "The search enters the portion of the index for tenant B. Tenant A’s invoices fall outside the range."
+      },
+      {
+        "label": "Narrow the status",
+        "detail": "Within tenant B, the open range begins at invoice 19, followed by invoice 17 and then 12 in this example."
+      },
+      {
+        "label": "Stop after two",
+        "detail": "The page returns 19 and 17. The continuation records the last sort key, allowing the next page to resume at 12."
+      }
+    ],
+    "tradeoff": "An index optimized for a tenant-scoped read may do little for a cross-tenant report. Use measured query plans and realistic skew to evaluate the benefit against the added write cost.",
+    "source": "https://www.postgresql.org/docs/current/indexes-multicolumn.html",
+    "sourceTitle": "Multicolumn Indexes · PostgreSQL documentation",
+    "sections": [
+      {
+        "title": "What makes an index covering?",
+        "note": "An index that carries all values a query needs can enable a plan with fewer table visits. Database visibility rules and the particular engine still affect whether the engine must consult the table.",
+        "url": "https://www.postgresql.org/docs/current/indexes-multicolumn.html"
+      },
+      {
+        "title": "How does pagination share the same ordering?",
+        "note": "Encode the last ordered values in an opaque continuation. Apply the same tenant, status, and stable sort when resuming. A cursor based only on time could skip invoices sharing a timestamp.",
+        "url": "https://google.aip.dev/158"
+      }
+    ],
+    "related": [
+      "design-api-contracts",
+      "key-range-partitions"
+    ]
+  },
+  {
+    "slug": "design-sharding",
+    "title": "Shard keys and hot partitions",
+    "track": "system-design",
+    "order": 11,
+    "illustration": "partition",
+    "summary": "Choose a routing key that distributes work, preserves useful locality, and can be moved under live traffic.",
+    "idea": "A database can have ample total capacity while one shard is overloaded. Imagine an event service that uses one partition per stadium. The busiest stadium during a final can exceed a shard’s write budget even if every other shard is almost empty.",
+    "guide": {
+      "heading": "Split the busiest key on purpose",
+      "paragraphs": [
+        "Estimate the peak rate of the hottest key as well as the aggregate. Hashing stadium IDs distributes stadiums, yet every event for the same stadium still goes to one owner. Add a small lane number chosen from the event ID if independent inserts can be spread. Reads for one stadium now query its lanes and merge their ordered results. Strong ordering within an entire stadium would require more coordination than this layout provides.",
+        "Migration is a protocol. Copy a consistent base, capture changes arriving during the copy, and publish a routing revision when the destination catches up. Fence the old writer or forward requests under a documented handoff rule. Keep a validation path for counts, duplicates, and missing events. A hash change deployed simultaneously by every client can create two owners or lose track of records during a staggered rollout."
+      ],
+      "terms": [
+        "Partition",
+        "Hotspot",
+        "Write amplification"
+      ],
+      "question": "Does hashing the stadium ID again solve the single-stadium hotspot?",
+      "answer": "No. All of that stadium’s events still share a routing value. The workload needs another dimension with useful variation, or a different write path such as aggregation or batching."
+    },
+    "scenario": "Divide a stadium’s write load",
+    "steps": [
+      {
+        "label": "Identify the hot key",
+        "detail": "One stadium receives 900 events per second. Its current shard sustains 400 at the latency target."
+      },
+      {
+        "label": "Add three lanes",
+        "detail": "Hash each event ID into one of three lanes. Under the example’s even mix, each lane receives about 300 writes per second on separate capacity."
+      },
+      {
+        "label": "Read across the lanes",
+        "detail": "A timeline query fetches candidates from all three lanes and merges by time and event ID. Measure tail latency and the work per page."
+      }
+    ],
+    "tradeoff": "More lanes reduce concentrated writes but increase the width of reads and the complexity of ownership changes. An uneven event distribution can leave a new lane hot despite the arithmetic.",
+    "source": "https://learn.microsoft.com/en-us/azure/architecture/patterns/sharding",
+    "sourceTitle": "Sharding pattern · Azure Architecture Center",
+    "sections": [
+      {
+        "title": "Which queries become scatter-gather operations?",
+        "note": "Queries lacking the routing key must visit multiple partitions or use a secondary index. Count that fan-out in the read budget and define what happens when one partition misses its deadline.",
+        "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/sharding"
+      },
+      {
+        "title": "What must a move preserve?",
+        "note": "One authoritative write path per routing revision, a means of carrying concurrent changes, and a way to verify completion. Split logical buckets from physical nodes to reduce the scope of a move.",
+        "url": "https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf"
+      }
+    ],
+    "related": [
+      "fixed-partitions",
+      "design-feed"
+    ]
+  },
+  {
+    "slug": "design-consistency",
+    "title": "Consistency as a product guarantee",
+    "track": "system-design",
+    "order": 12,
+    "illustration": "replication",
+    "summary": "Choose a read guarantee for each user journey and specify what a partitioned region is allowed to do.",
+    "idea": "A profile editor expects to see a saved name immediately. Another reader might tolerate a few seconds of delay. Selling the final seat has a different cost of error. Describe the history each caller is allowed to observe before choosing where reads and writes go.",
+    "guide": {
+      "heading": "Decide which histories are acceptable",
+      "paragraphs": [
+        "With asynchronous replication a nearby follower can serve an older revision. A session token can carry the latest revision a caller has observed. On a subsequent read, serve a replica that has reached the token, wait within a deadline, or route to an authoritative owner. This provides a specific session guarantee. It does not force every unrelated reader to see the same order at the same instant.",
+        "During a network partition, two sides cannot both guarantee a successful answer to every request and a single linearizable history for a shared mutable object. A system can make different choices for different operations. It may show cached profiles while refusing an inventory reservation it cannot safely coordinate. Quorum overlap is a building block. The write protocol, membership, conflict rules, and read procedure determine the actual guarantee."
+      ],
+      "terms": [
+        "Quorum",
+        "Revision",
+        "Read-your-writes"
+      ],
+      "question": "Does a read-your-writes guarantee prevent two unrelated editors from overwriting each other?",
+      "answer": "No. It describes visibility to a session. Preventing lost updates also requires a write contract, such as comparing a stored revision with the revision the editor read and resolving a mismatch."
+    },
+    "scenario": "Read your own profile edit",
+    "steps": [
+      {
+        "label": "Save revision 18",
+        "detail": "The primary commits the new name at revision 18 and returns that revision in the session."
+      },
+      {
+        "label": "Visit a nearby copy",
+        "detail": "The local replica has applied through 16. It can serve other stale-tolerant views but cannot satisfy this session’s minimum revision."
+      },
+      {
+        "label": "Choose a safe read",
+        "detail": "The router sends this read to a copy at 18. If no suitable copy responds by the deadline, the interface reports a pending refresh."
+      }
+    ],
+    "tradeoff": "Routing an occasional recent writer across regions makes reads slower for that session. Forcing all profile reads across regions increases cost and latency for readers who do not require that guarantee.",
+    "source": "https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf",
+    "sourceTitle": "Dynamo · DeCandia and colleagues",
+    "sections": [
+      {
+        "title": "How should the UI handle a pending edit?",
+        "note": "Retain the operation identifier and last confirmed revision. Display a pending state where the outcome is uncertain, and reconcile against authoritative state before issuing another mutation.",
+        "url": "https://www.postgresql.org/docs/current/transaction-iso.html"
+      },
+      {
+        "title": "Which failures belong in the test?",
+        "note": "Delay one replica, move a client between regions, retry a timed-out write, and isolate an owner. Assert the documented history for each operation and identify when it must wait or fail.",
+        "url": "https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf"
+      }
+    ],
+    "related": [
+      "follower-reads",
+      "version-vector"
+    ]
+  },
+  {
+    "slug": "design-transactions",
+    "title": "Transactions and concurrent updates",
+    "track": "system-design",
+    "order": 13,
+    "illustration": "quorum",
+    "summary": "Protect a business rule when multiple requests read and change overlapping records.",
+    "idea": "Two checkout requests each see one unit in stock. If each reads first and writes zero later, both can believe they succeeded. Correctness depends on what the database can make atomic and which concurrent histories its isolation level permits.",
+    "guide": {
+      "heading": "Make the decision inside the write",
+      "paragraphs": [
+        "For a single item, update the row only if its available count is positive, and inspect the affected row count. The transaction that changes one unit to zero wins. Create its reservation in the same transaction so a crash cannot consume stock without leaving a record. A unique operation key lets a retry discover the original outcome when the response is lost. Each part protects a different failure mode.",
+        "Rules spanning several rows can need more. Suppose two clinicians may each leave a shift only while someone else remains. Both can observe the other on duty, update different rows, and violate the rule under some isolation levels. Lock a shared guard, express the invariant as a database constraint where feasible, or run a serializable transaction and retry serialization failures. Keep the transaction short and validate the behavior of the chosen database."
+      ],
+      "terms": [
+        "Atomicity",
+        "Invariant",
+        "Isolation"
+      ],
+      "question": "A user times out just after the database commits. Is running the guarded update again sufficient?",
+      "answer": "The stock check alone could return sold out to the original winner. Look up the operation key in the same authoritative system so the client can recover its committed reservation and distinguish it from a competing sale."
+    },
+    "scenario": "Reserve the final unit",
+    "steps": [
+      {
+        "label": "Two requests arrive",
+        "detail": "Ava and Bo each request the final unit. The authoritative row currently has available equal to one."
+      },
+      {
+        "label": "Commit a winner",
+        "detail": "Ava’s guarded update changes one to zero and inserts reservation A in the same transaction."
+      },
+      {
+        "label": "Check the loser",
+        "detail": "Bo’s update finds no row satisfying available greater than zero. It returns sold out. A repeat of Ava’s operation looks up reservation A."
+      }
+    ],
+    "tradeoff": "Broader locks can reduce concurrency and increase deadlock risk. Acquire multiple resources in a consistent order and retry the transaction as a unit when the database aborts it.",
+    "source": "https://www.postgresql.org/docs/current/transaction-iso.html",
+    "sourceTitle": "Transaction Isolation · PostgreSQL documentation",
+    "sections": [
+      {
+        "title": "What does serializable buy?",
+        "note": "Committed transactions must behave like some serial ordering. An engine may abort a transaction to preserve that property. Application retries have to repeat the full decision using a fresh view.",
+        "url": "https://www.postgresql.org/docs/current/transaction-iso.html"
+      },
+      {
+        "title": "How long should a lock live?",
+        "note": "Hold it around the smallest local decision that enforces the rule. Persist a time-limited reservation if a person or payment provider must respond later. An open database transaction is a poor waiting room.",
+        "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
+      }
+    ],
+    "related": [
+      "singular-update-queue",
+      "design-ticketing"
+    ]
+  },
+  {
+    "slug": "design-messaging",
+    "title": "Queues, streams, and delivery guarantees",
+    "track": "system-design",
+    "order": 14,
+    "illustration": "log",
+    "summary": "Choose how work is assigned, how long history survives, and what a consumer must remember after a crash.",
+    "idea": "A work queue hands jobs to workers that share the workload. A retained log lets different groups read the same ordered partition at their own pace. In both designs there is a gap between doing the work and telling the transport it can move on.",
+    "guide": {
+      "heading": "Follow an acknowledgment across a crash",
+      "paragraphs": [
+        "An image worker receives job 31 and writes a thumbnail. If it crashes before acknowledging the job, another worker can receive it again. If it acknowledges first and crashes before writing, the thumbnail can disappear. Often the simplest contract is at-least-once delivery with an idempotent effect. Store the thumbnail under a deterministic key or transactionally record a job ID with the change. A broker’s delivery promise covers only the boundary it describes.",
+        "A retained stream makes replay and additional readers possible. Each consumer group tracks progress per partition, and its workers divide those partitions. The retention period limits how far a slow group can fall behind and still recover by replay. Measure the age of the oldest outstanding item and the speed at which workers can drain the backlog while new items arrive. Retrying one permanently invalid message forever can block later work."
+      ],
+      "terms": [
+        "Offset",
+        "Backpressure",
+        "Consumer lag"
+      ],
+      "question": "Does moving the acknowledgment before the thumbnail write guarantee exactly one thumbnail?",
+      "answer": "It can turn duplication into loss. If the worker stops just after acknowledging, no worker owes the output. Couple state and progress atomically when possible or make the repeated external effect safe."
+    },
+    "scenario": "Deliver job 31 across a worker restart",
+    "steps": [
+      {
+        "label": "Claim a job",
+        "detail": "Worker A receives job 31. The queue still regards it as outstanding until it sees an acknowledgment."
+      },
+      {
+        "label": "Lose the reply",
+        "detail": "A creates thumbnail 31 and stops before acknowledging. The broker can hand the outstanding job to worker B."
+      },
+      {
+        "label": "Repeat the effect safely",
+        "detail": "B finds the same completed thumbnail under its deterministic key and acknowledges. One visible output remains after two deliveries."
+      }
+    ],
+    "tradeoff": "Ordering is normally scoped to a queue or partition and can change when retries run concurrently. Choose the ordering key deliberately and separate invalid messages with enough context for a reviewed replay.",
+    "source": "https://kafka.apache.org/41/design/design/",
+    "sourceTitle": "Design · Apache Kafka documentation",
+    "sections": [
+      {
+        "title": "When would two consumers both need the event?",
+        "note": "Billing and analytics may each need every order. Independent groups on a retained log can advance at different speeds. Workers within one group can share the work.",
+        "url": "https://kafka.apache.org/41/design/design/"
+      },
+      {
+        "title": "What does a worker acknowledgment mean?",
+        "note": "Define it as completion of a particular durable effect. Broker acknowledgments, durable persistence, and end-to-end customer success are distinct boundaries that deserve separate monitoring.",
+        "url": "https://www.rabbitmq.com/tutorials/tutorial-two-python"
+      }
+    ],
+    "related": [
+      "idempotent-receiver",
+      "request-batch"
+    ]
+  },
+  {
+    "slug": "design-workflows",
+    "title": "Outboxes, sagas, and recovery",
+    "track": "system-design",
+    "order": 15,
+    "illustration": "flow",
+    "summary": "Move an order through several owners while preserving a recoverable record of each local decision.",
+    "idea": "An order service can atomically commit its own rows. It cannot assume a separate broker or payment provider shares that transaction. A workflow turns a large business operation into named transitions with a durable way to retry, detect duplicates, or compensate.",
+    "guide": {
+      "heading": "Make the next action survive the current one",
+      "paragraphs": [
+        "In a transactional outbox, the order row and an event to publish are written in the same local transaction. A relay publishes the event later. If the relay stops after publication but before recording progress, it may publish twice. Carry a stable event ID and make the receiving operation idempotent. The outbox solves the missing-event gap at the producer. It does not automatically give every downstream effect exactly-once execution.",
+        "A saga records which steps have completed and which actions can compensate them. If a reservation succeeds and a later payment authorization is declined, the workflow releases the reservation. A compensation is a new business action and may itself fail. Use durable retries, a deadline, and an owner for cases that need human resolution. For a payment whose outcome is unknown, first reconcile with the provider before deciding whether to release or reverse associated work."
+      ],
+      "terms": [
+        "Atomicity",
+        "Idempotency key",
+        "Compensation"
+      ],
+      "question": "The relay sent E9 twice. Which component can most directly prevent a second reservation?",
+      "answer": "The inventory owner can enforce uniqueness on the operation or order ID in the same transaction as creating the reservation. A producer-side sent flag alone cannot cover a crash between publication and recording that flag."
+    },
+    "scenario": "Recover an order after a payment decline",
+    "steps": [
+      {
+        "label": "Commit an order and event",
+        "detail": "One transaction inserts pending order 73 and outbox event E9. A crash after commit leaves both available to recovery."
+      },
+      {
+        "label": "Reserve stock",
+        "detail": "The relay sends E9. The inventory owner stores a reservation keyed to order 73. A duplicate delivery returns the existing reservation."
+      },
+      {
+        "label": "Compensate the decline",
+        "detail": "The payment provider returns a definitive decline. The workflow records the decline, releases the reservation, and marks the order cancelled after the release succeeds."
+      }
+    ],
+    "tradeoff": "A multi-step workflow exposes intermediate states. Name them in the customer contract and build a queue for stuck compensations. A single local transaction is often simpler when one owner can satisfy the entire invariant.",
+    "source": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html",
+    "sourceTitle": "Transactional outbox pattern · AWS Prescriptive Guidance",
+    "sections": [
+      {
+        "title": "Orchestration or choreography?",
+        "note": "A coordinator can expose the current state and next retry in one place. Event-driven participants can evolve more independently, but operators need correlation and a way to reconstruct what is outstanding.",
+        "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/saga"
+      },
+      {
+        "title": "How do you retire old outbox rows?",
+        "note": "Only remove rows after their publication progress is durable and the recovery policy no longer needs them. Keep downstream duplicate handling compatible with the longest realistic replay window.",
+        "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html"
+      }
+    ],
+    "related": [
+      "two-phase-commit",
+      "design-transactions"
+    ]
+  },
+  {
+    "slug": "design-stream-processing",
+    "title": "Event time and materialized views",
+    "track": "system-design",
+    "order": 16,
+    "illustration": "clock",
+    "summary": "Turn an event stream into a queryable view while handling late arrivals, duplicates, and replay.",
+    "idea": "A dashboard asks for trips started between 10:00 and 10:05. One phone sends its 10:04 event at 10:07. Grouping by arrival time puts that trip into a different bucket. Grouping by event time raises a new question about when a published total can change.",
+    "guide": {
+      "heading": "Give every window a revision policy",
+      "paragraphs": [
+        "Event time describes when the business event happened. Processing time describes when a worker saw it. A watermark estimates how far event time has advanced in a stream. It can trigger a first result for a window while late data remains possible. Choose how long a window can accept corrections, which clock is trusted, how duplicates are identified, and what appears to a user who read an earlier result.",
+        "Store the result under a stable key such as city and window start. An upsert can replace count 12 with 13, whereas blindly appending both counts can double count in downstream totals. Checkpoint operator state and input progress together under the chosen processing model. A sink outside that model may need its own idempotency rule. If history expires before a full rebuild finishes, provide a durable snapshot and a compatible replay starting point."
+      ],
+      "terms": [
+        "Watermark",
+        "Materialized view",
+        "Offset"
+      ],
+      "question": "Does a watermark prove no earlier event can ever arrive?",
+      "answer": "It reflects the source and runner’s progress estimate. Design the downstream contract for the actual late-data policy. A preliminary result may need a new revision even after its first on-time trigger."
+    },
+    "scenario": "Correct a five-minute trip count",
+    "steps": [
+      {
+        "label": "Collect in event time",
+        "detail": "Twelve unique trips fall in the 10:00–10:05 window. A trip that occurred at 10:04 is still on an offline phone."
+      },
+      {
+        "label": "Publish the first result",
+        "detail": "The input watermark passes the window end. Publish count 12 at revision 1 and retain the window for a bounded late-arrival period."
+      },
+      {
+        "label": "Revise on late arrival",
+        "detail": "At 10:07 the missing trip arrives within the allowed lateness. Upsert count 13 at revision 2. A duplicate of its trip ID leaves the count unchanged."
+      }
+    ],
+    "tradeoff": "Longer lateness allowances improve completeness but consume state and postpone finality. Define where events go after the correction window closes and how an operator can issue a historical repair.",
+    "source": "https://beam.apache.org/documentation/programming-guide/#watermarks-and-late-data",
+    "sourceTitle": "Watermarks and late data · Apache Beam Programming Guide",
+    "sections": [
+      {
+        "title": "What makes a view rebuildable?",
+        "note": "A retained input history or compatible snapshot, deterministic transformation rules, and a stable output identity. Compare a new view with the old one at the same input position before switching readers.",
+        "url": "https://kafka.apache.org/41/design/design/"
+      },
+      {
+        "title": "How can one quiet partition affect progress?",
+        "note": "A global event-time calculation may wait for the slowest active input. Define and test the runner’s idle-partition behavior so a quiet source does not indefinitely hold unrelated windows open.",
+        "url": "https://beam.apache.org/documentation/programming-guide/#watermarks-and-late-data"
+      }
+    ],
+    "related": [
+      "state-watch",
+      "high-water-mark"
+    ]
+  },
+  {
+    "slug": "design-regions",
+    "title": "Multi-region operation and disaster recovery",
+    "track": "system-design",
+    "order": 17,
+    "illustration": "cluster",
+    "summary": "Place data and compute across regions and make the recovery objective testable under a real loss of connectivity.",
+    "idea": "A standby region can be alive and still lack recent writes, current credentials, or the capacity to take traffic. Recovery design begins with the customer operations that must resume and the maximum acceptable loss of acknowledged work.",
+    "guide": {
+      "heading": "Rehearse the change of ownership",
+      "paragraphs": [
+        "For a service with one write region and asynchronous replication, measure the durable position already available to the standby. At failure time, the gap determines which acknowledged writes are at risk if the primary cannot be recovered. A recovery point objective expresses the tolerated loss horizon. A recovery time objective covers the time to restore useful service. Detection, authorization, fencing, promotion, route convergence, and validation all belong on the clock.",
+        "Allowing writes in both regions adds a conflict policy for each shared object. A mergeable profile preference and a unique seat claim need different rules. Even a single-writer design needs a fence to prevent a recovered old primary from accepting stale requests. Keep backups isolated from erroneous replication, exercise restores using independent credentials, and test failback as a separate migration."
+      ],
+      "terms": [
+        "Recovery point",
+        "Recovery time",
+        "Fencing token"
+      ],
+      "question": "Does a five-second replication gap tell you the service can recover in five seconds?",
+      "answer": "No. It describes a potential data-loss interval. Recovery time also includes detection, fencing, promotion, capacity, routing, and verification. Measure both during a rehearsal with realistic dependencies."
+    },
+    "scenario": "Promote a standby with a known gap",
+    "steps": [
+      {
+        "label": "Measure the gap",
+        "detail": "The primary accepted writes through 12:00:00. The standby has durable data through 11:59:55. A primary loss puts five seconds of writes at risk."
+      },
+      {
+        "label": "Fence the old owner",
+        "detail": "The recovery controller prevents the previous writer from accepting new operations and promotes the verified standby under a higher ownership epoch."
+      },
+      {
+        "label": "Validate the service",
+        "detail": "At 12:07 clients again complete the target operation. Record seven minutes of recovery time and reconcile the potentially missing writes using independent evidence."
+      }
+    ],
+    "tradeoff": "Synchronous cross-region commits can reduce acknowledged data loss while increasing write latency and dependence on the remote region. Backups address different failures, including a bad change faithfully copied everywhere.",
+    "source": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/plan-for-disaster-recovery-dr.html",
+    "sourceTitle": "Plan for disaster recovery · AWS Well-Architected",
+    "sections": [
+      {
+        "title": "What if the old primary comes back?",
+        "note": "Keep it fenced, compare its history with the new authority, and reconcile any divergent writes. Rebuild or rejoin it under the current epoch before allowing it to serve new mutations.",
+        "url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/plan-for-disaster-recovery-dr.html"
+      },
+      {
+        "title": "What should the drill include?",
+        "note": "Take away a dependency as well as compute. Verify access to secrets, backups, deployment artifacts, and observability from the surviving region, then run a customer-visible transaction.",
+        "url": "https://sre.google/workbook/non-abstract-design/"
+      }
+    ],
+    "related": [
+      "generation-clock",
+      "disaster-planning"
+    ]
+  },
+  {
+    "slug": "design-observability",
+    "title": "SLOs, traces, and error budgets",
+    "track": "system-design",
+    "order": 18,
+    "illustration": "signal",
+    "summary": "Measure a customer journey, budget its unsuccessful outcomes, and connect an alert to evidence an operator can use.",
+    "idea": "A service can report healthy CPU while users cannot complete checkout. Begin with an indicator defined at a meaningful boundary. Then use metrics, traces, and logs to explain what changed when that indicator deteriorates.",
+    "guide": {
+      "heading": "Count the right attempts",
+      "paragraphs": [
+        "Define eligible attempts, good outcomes, and a time window. A 99.9% success objective over one million eligible checkouts permits 1,000 unsuccessful attempts in that window. Document how retries, client cancellations, partial results, and missing telemetry count. A server returning success while a payment confirmation never arrives can otherwise turn a real failure into a good event.",
+        "Burn rate compares the observed bad-event fraction with the allowed fraction. A sustained 1% failure rate burns a 0.1% allowance at ten times its sustainable rate. A short window detects an acute fault and a longer window helps distinguish a transient spike from sustained harm. Use traces to locate slow spans and structured logs to inspect individual outcomes. Put a bounded set of dimensions in metrics and put high-cardinality request identifiers in traces or logs."
+      ],
+      "terms": [
+        "Service objective",
+        "Trace",
+        "Error budget"
+      ],
+      "question": "If retries eventually succeed, should every first attempt count as good?",
+      "answer": "It depends on the customer promise. A retry that completes after the deadline can still be a poor experience. Keep the journey indicator explicit and track internal attempt rates separately to understand load amplification."
+    },
+    "scenario": "Spend a checkout error budget",
+    "steps": [
+      {
+        "label": "Define the window",
+        "detail": "The target is 99.9% good outcomes across one million eligible checkouts. This example has a budget of 1,000 bad outcomes."
+      },
+      {
+        "label": "Observe a release",
+        "detail": "In a short post-release window, 100 of 10,000 attempts fail. That is a 1% bad rate and consumes 100 of the window’s budget."
+      },
+      {
+        "label": "Prioritize the response",
+        "detail": "The observed rate is ten times the allowed rate. Compare a longer window and trace failed checkouts to the release before deciding whether to roll back."
+      }
+    ],
+    "tradeoff": "An average across all users can hide a small region that fails every request. Slice the indicator by meaningful cohorts while guarding against tiny denominators and unbounded metric cardinality.",
+    "source": "https://sre.google/workbook/alerting-on-slos/",
+    "sourceTitle": "Alerting on SLOs · Google SRE Workbook",
+    "sections": [
+      {
+        "title": "Which signals should page a responder?",
+        "note": "Page when sustained customer impact requires timely action. CPU, queue length, and replica lag can supply diagnostic context or earlier warnings if the team has established that they predict user harm.",
+        "url": "https://sre.google/sre-book/monitoring-distributed-systems/"
+      },
+      {
+        "title": "How can sampling distort an investigation?",
+        "note": "Uniform sampling can leave few examples of rare errors. Preserve enough failed and slow traces to investigate them while deriving the authoritative success fraction from appropriately counted indicators.",
+        "url": "https://sre.google/workbook/implementing-slos/"
+      }
+    ],
+    "related": [
+      "investigating-systems",
+      "design-latency"
+    ]
+  },
+  {
+    "slug": "design-isolation",
+    "title": "Tenant isolation and the data lifecycle",
+    "track": "system-design",
+    "order": 19,
+    "illustration": "shield",
+    "summary": "Carry a customer’s identity, access rules, and deletion policy through every physical copy of a record.",
+    "idea": "A shared database can serve many tenants safely only if every path preserves the tenant boundary. That includes caches, indexes, queues, exports, and restore jobs. Each copy also needs a lifecycle so an old snapshot cannot quietly bring a deleted record back.",
+    "guide": {
+      "heading": "Follow a record beyond its primary table",
+      "paragraphs": [
+        "Resolve the authenticated caller to an authorized tenant on the server. Include that tenant in storage lookups and relevant uniqueness constraints. A document ID that is unique only within a tenant is unsafe as a shared cache key by itself. Carry the tenant through background jobs and check authorization at the point of use. A separate database per tenant changes the isolation and operational costs, but does not repair an incorrectly authorized application request.",
+        "For deletion, inventory authoritative rows, derived indexes, objects, analytic copies, and backups. Give each a documented retention and purge policy appropriate to the service. Persist deletion intent, track downstream completion, and arrange for restored data to pass through the deletion history before it returns to service. Restrict access to backup material during retention. Auditable completion requires evidence for each copy the product promised to cover."
+      ],
+      "terms": [
+        "Trust boundary",
+        "Authorization",
+        "Retention policy"
+      ],
+      "question": "Is removing the database row enough to establish that a deleted report can no longer be downloaded?",
+      "answer": "Only if every download path consults that authority and no accessible copies remain. Inventory cached URLs, search results, object access, exports, and restores. Verify the stated outcome from the caller’s perspective."
+    },
+    "scenario": "Remove one tenant’s exported report",
+    "steps": [
+      {
+        "label": "Resolve the target",
+        "detail": "The authenticated request targets tenant A’s report 9. Tenant B also has a report 9, so the full identity includes the tenant."
+      },
+      {
+        "label": "Record and propagate",
+        "detail": "A durable deletion record removes A’s primary item and drives idempotent cleanup of its cached and indexed versions."
+      },
+      {
+        "label": "Restore safely",
+        "detail": "A backup predates the deletion. A restore job reapplies A’s deletion record before opening the restored copy. B’s report remains available."
+      }
+    ],
+    "tradeoff": "Longer backup retention helps recovery and delays physical expiry of old copies. State the actual service policy precisely and test deletion after restoration, including the lifetime of deletion evidence.",
+    "source": "https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/approaches/storage-data",
+    "sourceTitle": "Multitenant storage and data · Azure Architecture Center",
+    "sections": [
+      {
+        "title": "What makes a useful isolation test?",
+        "note": "Create the same local ID in two tenants. Exercise reads, updates, background work, caching, and export with each identity. Check scoped results and denial behavior using ordinary supported interfaces.",
+        "url": "https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/approaches/storage-data"
+      },
+      {
+        "title": "Which data belongs in logs?",
+        "note": "Prefer event type, outcome, and a scoped correlation identifier. Limit access, define retention, and avoid storing entire customer payloads merely to make routine troubleshooting convenient.",
+        "url": "https://sre.google/sre-book/monitoring-distributed-systems/"
+      }
+    ],
+    "related": [
+      "least-privilege",
+      "understandable-systems"
+    ]
+  },
+  {
+    "slug": "design-migrations",
+    "title": "Online schema changes and safe releases",
+    "track": "system-design",
+    "order": 20,
+    "illustration": "layers",
+    "summary": "Change a live format without requiring every writer, reader, and long-running worker to switch at once.",
+    "idea": "A database migration spans time. Old and new binaries can run together, delayed jobs can contain old fields, and a rollback can bring an old reader back. Design the sequence of compatible states before choosing a deployment date.",
+    "guide": {
+      "heading": "Expand, fill, switch, and contract",
+      "paragraphs": [
+        "Suppose a profile’s display name moves from an old column to a new one. First add the new field and deploy code that can tolerate both shapes. Start maintaining the new value while keeping old consumers correct. Backfill in bounded ranges with checkpoints. A late backfill of an old row must not overwrite a more recent user edit. Compare revisions or update only when the destination still represents the expected source state.",
+        "Shadow-read samples under real traffic and compare meaning, including missing values. Switch reads in a canary, then expand while observing mismatches and latency. Retire old writers, delayed messages, and rollback versions before dropping the old field. Define the last reversible point. Once source data has been destroyed, reverting the application binary alone is insufficient."
+      ],
+      "terms": [
+        "Compatibility",
+        "Canary",
+        "Rollback"
+      ],
+      "question": "Why can a backfill that writes only older records still erase a new edit?",
+      "answer": "Its read of an old record and its later write are separate events. A user may update the row in between. Compare the source revision during the write or use an atomic condition that detects the changed state."
+    },
+    "scenario": "Move a live profile field",
+    "steps": [
+      {
+        "label": "Expand the schema",
+        "detail": "Add display_name alongside name. Existing clients keep working and new writers maintain both fields."
+      },
+      {
+        "label": "Fill and compare",
+        "detail": "A checkpointed backfill fills older rows using revision checks. Shadow reads compare the values while live edits continue."
+      },
+      {
+        "label": "Switch and retire",
+        "detail": "Readers move to display_name. After the old consumers and rollback window expire, remove the former field in a separate release."
+      }
+    ],
+    "tradeoff": "Dual maintenance increases write work and creates another consistency obligation. Keep the overlap bounded and observable. A long-running migration with no owner can become a permanent second interface.",
+    "source": "https://martinfowler.com/bliki/ParallelChange.html",
+    "sourceTitle": "Parallel Change · Martin Fowler",
+    "sections": [
+      {
+        "title": "How large should a migration batch be?",
+        "note": "Control the batch by observed database load, lock time, and replica lag. Store progress so the job can pause during a busy period and resume without rescanning the entire table.",
+        "url": "https://martinfowler.com/bliki/ParallelChange.html"
+      },
+      {
+        "title": "When is rollback credible?",
+        "note": "Check both directions of compatibility. A rolled-back binary must still understand data produced by the new version. Exercise that path before allowing an irreversible cleanup.",
+        "url": "https://www.postgresql.org/docs/current/transaction-iso.html"
+      }
+    ],
+    "related": [
+      "designing-for-change",
+      "state-watch"
+    ]
+  },
+  {
+    "slug": "design-cost",
+    "title": "Cost, headroom, and graceful degradation",
+    "track": "system-design",
+    "order": 21,
+    "illustration": "balance",
+    "summary": "Put a price and a resource budget on a useful outcome, then decide what work to give up during a surge.",
+    "idea": "A cheap request can launch an expensive chain. A search that fans out to twelve shards costs twelve shard operations before retries. Count work per successful customer outcome and identify which components must survive when the system runs close to its limit.",
+    "guide": {
+      "heading": "Name the scarce resource",
+      "paragraphs": [
+        "In this example a checkout needs two units of compute and recommendations need three more. A fleet with 1,000 units per second can serve 200 complete checkouts per second with recommendations. If demand rises to 300, the full response would require 1,500 units. Preserving the core alone takes 600. The remaining 400 can support at most 133 optional computations per second if no other work consumes the pool.",
+        "Build an explicit quality ladder such as personalized suggestions, a cached list, and checkout alone. Define when the service enters and leaves each mode, and reserve resources for essential operations. Report successful core outcomes and optional-feature quality separately. A lower infrastructure bill produced by rejecting valid requests is a poor sign of efficiency. Include network transfer, storage copies, and operational effort in the cost model where they materially change the decision."
+      ],
+      "terms": [
+        "Headroom",
+        "Admission control",
+        "Unit cost"
+      ],
+      "question": "If only half the optional suggestions are served at 300 checkouts per second, is the workload within budget?",
+      "answer": "No. Core work uses 600 units and 150 suggestions use another 450, for 1,050 total. Reduce optional work further, lower its measured cost, or add usable capacity."
+    },
+    "scenario": "Keep checkout within a fixed compute budget",
+    "steps": [
+      {
+        "label": "Price the normal path",
+        "detail": "At 200 requests per second, five compute units each consume the full 1,000-unit budget."
+      },
+      {
+        "label": "Raise demand",
+        "detail": "At 300 requests per second the same path asks for 1,500 units. Queues would grow while this rate persists."
+      },
+      {
+        "label": "Protect the core",
+        "detail": "Reserve 600 units for 300 core checkouts. Up to 133 personalized suggestions fit in the remaining 400 units, leaving one unit unused if all 133 run."
+      }
+    ],
+    "tradeoff": "Shedding optional work can change downstream load or customer behavior. Rehearse degraded operation and leave room for fluctuations instead of treating a theoretical maximum as a safe target.",
+    "source": "https://sre.google/sre-book/handling-overload/",
+    "sourceTitle": "Handling Overload · Google SRE Book",
+    "sections": [
+      {
+        "title": "Which denominator makes cost comparable?",
+        "note": "Measure cost per successful operation of a specified class. Track the mix and quality beside the figure. A sudden rise in small cached requests can make the unit cost look better while heavy users see worse service.",
+        "url": "https://sre.google/workbook/non-abstract-design/"
+      },
+      {
+        "title": "What prevents oscillation?",
+        "note": "Use separate entry and exit thresholds, a minimum observation window, and measured headroom. Recover gradually so re-enabling optional work does not immediately saturate the service again.",
+        "url": "https://sre.google/sre-book/handling-overload/"
+      }
+    ],
+    "related": [
+      "design-capacity",
+      "design-rate-limiting"
+    ]
+  },
+  {
+    "slug": "design-review",
+    "title": "Load tests and architecture decisions",
+    "track": "system-design",
+    "order": 22,
+    "illustration": "scope",
+    "summary": "Turn an architectural assumption into a reproducible test and a decision someone can revisit.",
+    "idea": "A design review becomes valuable when it changes what the team knows. Pick a disputed assumption, predict an observable outcome, and write down the load shape and failure condition that could disprove the design. Preserve the decision together with its evidence.",
+    "guide": {
+      "heading": "Hold arrivals steady while latency changes",
+      "paragraphs": [
+        "A closed workload with a fixed number of clients often waits for replies before generating more work. As the server slows, those clients issue fewer requests. That behavior can be realistic for some users, yet it can hide growing queues in a service whose incoming events are independent of completions. An open workload schedules arrivals independently. Check that the generator itself keeps up and record scheduled, admitted, completed, rejected, and late work.",
+        "State one decision with context, alternatives, expected failure behavior, and a reopening condition. For example, choose a single write region while synchronous multi-region writes would exceed the latency target. Test losing the region and measure actual recovery. Record whether the target was met and which dependency dominated. A review that names the evidence and its limits can guide the next engineer when traffic, cost, or product promises change."
+      ],
+      "terms": [
+        "Throughput",
+        "Latency",
+        "Error budget"
+      ],
+      "question": "A fixed set of clients reports stable latency after the server slows. Which measurement could reveal a hidden problem?",
+      "answer": "Look at offered arrivals per second. The generator may now be issuing less work because it waits for responses. Compare with an independently scheduled arrival test, observe its actual send rate, and report unserved requests."
+    },
+    "scenario": "Expose a growing queue in a load test",
+    "steps": [
+      {
+        "label": "Set an arrival rate",
+        "detail": "A workload generator schedules 120 requests per second independently of completions. Workers can sustainably finish 100 per second."
+      },
+      {
+        "label": "Run for ten seconds",
+        "detail": "If all requests are admitted, 1,200 arrive and 1,000 finish. Ignoring initial transients, about 200 remain outstanding."
+      },
+      {
+        "label": "Change the policy",
+        "detail": "Cap admission at 100 per second and reject excess early under this model. Track the 20 rejections per second beside successful latency so the tradeoff is visible."
+      }
+    ],
+    "tradeoff": "Synthetic traffic can omit hot keys, correlated retries, and slowly leaking resources. Include duration, request mix, and a failure rehearsal in the evidence before generalizing the result.",
+    "source": "https://grafana.com/docs/k6/latest/using-k6/scenarios/concepts/open-vs-closed/",
+    "sourceTitle": "Open and closed workload models · Grafana k6",
+    "sections": [
+      {
+        "title": "Which details belong in a decision record?",
+        "note": "Record the user promise, assumptions, alternatives, selected design, consequences, and a condition that triggers review. Include measured evidence and an owner who can repeat the experiment.",
+        "url": "https://sre.google/workbook/non-abstract-design/"
+      },
+      {
+        "title": "How should a failure experiment end?",
+        "note": "Set a bounded scope and stopping condition. Verify the customer outcome after recovery, capture the timeline, and assign a follow-up for any assumption the exercise disproves.",
+        "url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/plan-for-disaster-recovery-dr.html"
+      }
+    ],
+    "related": [
+      "design-observability",
+      "design-for-recovery"
+    ]
+  },
+  {
+    "slug": "design-url-shortener",
+    "title": "Design a URL shortener",
+    "track": "system-design",
+    "order": 23,
+    "illustration": "hash",
+    "summary": "Build a read-heavy redirect service and follow an edited link through storage, edge caches, and the browser.",
+    "idea": "A short link is a public identifier mapped to a destination. Creating that mapping and redirecting a click have very different traffic profiles. Separate the authoritative allocation decision from the fast lookup path and state how quickly edits or takedowns must take effect.",
+    "guide": {
+      "heading": "Make the short code a stable identity",
+      "paragraphs": [
+        "This design assigns a random code and attempts an insert under a unique constraint. A collision triggers a fresh candidate. A client retry with the same creation key returns its previous link. Seven base-62 characters offer about 3.52 trillion possible codes, but a large namespace still admits collisions as it fills. Authorization protects editing and disabling a link. Validate destinations against the service’s supported schemes.",
+        "The redirect path looks up the code at the edge or origin and returns a Location header. Editable links use a temporary redirect with an explicit cache policy that fits the correction window. Once a browser has reused a long-lived redirect, purging the service’s edge alone cannot change that browser’s copy. Keep analytics out of the synchronous path unless the product truly promises an exact click count for every redirect."
+      ],
+      "terms": [
+        "Collision",
+        "Cache hit ratio",
+        "Revision"
+      ],
+      "question": "Would purging all edge nodes immediately withdraw every redirect that has already been returned?",
+      "answer": "No. Clients and intermediary caches may retain responses according to their own valid freshness policy. Select the status code and cache directives around the required correction window before shipping editable links."
+    },
+    "scenario": "Change the destination of code q7a",
+    "steps": [
+      {
+        "label": "Resolve revision 3",
+        "detail": "The edge holds destination A for q7a at revision 3. A click can be redirected without reading the database."
+      },
+      {
+        "label": "Commit an edit",
+        "detail": "The owner changes the destination to B. The authoritative mapping advances to revision 4 and an invalidation targets the former cached value."
+      },
+      {
+        "label": "Refill the edge",
+        "detail": "A miss loads revision 4. Future hits at this edge redirect to B. Clients with an older reusable response remain governed by its caching policy."
+      }
+    ],
+    "tradeoff": "A shorter code is easier to share and has fewer candidates. A longer cache lifetime saves origin capacity while extending the period in which an edited or disabled destination may still be used.",
+    "source": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Redirections",
+    "sourceTitle": "Redirections in HTTP · MDN Web Docs",
+    "sections": [
+      {
+        "title": "What belongs on the write path?",
+        "note": "Authenticate the owner, validate the destination, reserve a unique code, and commit the mapping and create-key result together. Treat a user-selected alias collision as a conflict the caller can act on.",
+        "url": "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/"
+      },
+      {
+        "title": "Which counts can be approximate?",
+        "note": "An asynchronous click stream can lag or duplicate events. Define whether the dashboard counts requests, estimated people, or completed destination visits. Redirect logs alone cannot observe the last of those.",
+        "url": "https://www.rfc-editor.org/rfc/rfc9110.html"
+      }
+    ],
+    "related": [
+      "design-caching",
+      "design-api-contracts"
+    ],
+    "designBrief": {
+      "requirements": "Create, redirect, edit, and disable links. For this design, public redirects can tolerate 30 seconds of staleness after an edit. Administrative disables require a checked revocation path with a separately tested propagation bound.",
+      "api": "POST /links accepts a destination and creation key. GET /r/{code} returns a temporary redirect for an active mapping. PATCH /links/{code} checks the owner and expected revision.",
+      "data": "Link(code unique, owner, target, revision, status) is authoritative. CreateRequest(owner, key) stores the committed result. Edge entries include the revision and bounded freshness. Click events are separate records.",
+      "path": "Creation reserves a code in one transaction. A click checks revocation and the edge cache, falls back to the mapping owner, emits a best-effort analytics event, and returns the Location header.",
+      "scale": "At 20,000 redirects/s and 98% hits, the mapping store sees about 400 read misses/s under the one-lookup assumption. Size a cold-cache mode and many requests for one newly popular code.",
+      "recovery": "If invalidation stalls, bounded freshness limits ordinary edit staleness. An emergency disable uses the stricter revocation path. If that path cannot establish the required policy, choose a documented unavailable response."
+    }
+  },
+  {
+    "slug": "design-chat",
+    "title": "Design a chat service",
+    "track": "system-design",
+    "order": 24,
+    "illustration": "flow",
+    "summary": "Accept a message once, give it a conversation order, and recover a phone’s missing history after reconnect.",
+    "idea": "A chat message has several milestones. The sender can know it reached durable conversation history before a particular recipient has received it. A read receipt is a later user action. Give those milestones separate states so a lost connection cannot turn a guess into a promise.",
+    "guide": {
+      "heading": "Make live delivery an acceleration of history",
+      "paragraphs": [
+        "Route each conversation to an owner that assigns a stable sequence within that conversation. Store the client’s send ID with the message so the sender can retry after an unknown outcome. Commit history before reporting that a message was accepted. Connected devices can receive a pushed event. Each device also keeps a cursor into durable history. A push that arrives twice or fails to arrive can then be reconciled by ID and sequence.",
+        "A returning phone asks for messages after its last contiguous sequence. A live event can race with this backfill. Buffer it or merge by sequence and deduplicate before advancing the cursor across gaps. Large rooms can create hot write partitions and fan-out work. The product must decide whether it needs strict room-wide order, per-thread order, or a weaker display policy. Membership changes must govern both history reads and future pushes."
+      ],
+      "terms": [
+        "Cursor",
+        "Idempotency key",
+        "Offset"
+      ],
+      "question": "Can a device advance its contiguous cursor to 42 when it has only received 40 and 42?",
+      "answer": "Doing so can cause the next backfill to omit 41. Retain the gap and reconcile from 40. A separate highest-seen value can help the client know there is missing work."
+    },
+    "scenario": "Reconnect after missing two messages",
+    "steps": [
+      {
+        "label": "Persist before acknowledgment",
+        "detail": "A sender’s operation M7 appends at room sequence 41. Its acceptance reply is lost, and retrying M7 returns the same sequence."
+      },
+      {
+        "label": "Miss two pushes",
+        "detail": "A phone last synchronized through 40. Messages 41 and 42 enter durable history while it is offline."
+      },
+      {
+        "label": "Fill the gap",
+        "detail": "The phone requests entries after 40, receives 41 and 42, merges any duplicate live push, and persists its cursor at 42."
+      }
+    ],
+    "tradeoff": "One ordered owner makes a conversation easy to reason about and puts a ceiling on a very busy room. Split workload only after stating what ordering readers are allowed to observe across the new partitions.",
+    "source": "https://spec.matrix.org/latest/client-server-api/",
+    "sourceTitle": "Client-Server API · Matrix specification",
+    "sections": [
+      {
+        "title": "What should a receipt mean?",
+        "note": "Use separate accepted, delivered-to-device, and read states when the product exposes them. Define how multiple devices contribute to user-level receipts and which acknowledgments are durable.",
+        "url": "https://spec.matrix.org/latest/client-server-api/"
+      },
+      {
+        "title": "How does history survive a gateway restart?",
+        "note": "The socket gateway holds ephemeral connections. A durable message store and a resumable cursor let another gateway reconstruct what a client needs after reconnecting.",
+        "url": "https://kafka.apache.org/41/design/design/"
+      }
+    ],
+    "related": [
+      "design-messaging",
+      "state-watch"
+    ],
+    "designBrief": {
+      "requirements": "Deliver accepted messages to authorized room members, preserve room order, and synchronize reconnecting devices. Presence may be stale. An accepted send must be recoverable from room history.",
+      "api": "POST /rooms/{id}/messages takes a client message ID and returns the canonical sequence. GET /rooms/{id}/events?after=40 pages history. A live subscription carries the same event identity.",
+      "data": "RoomEvent(room, seq) owns history. A unique (room, sender, client_id) maps retries to the original event. DeviceCursor(device, room) records contiguous progress. Membership has its own versioned history.",
+      "path": "The gateway authenticates the sender, the room owner verifies membership and appends, and a dispatcher sends events to connected devices. A reconnect always has a history path if the socket missed an event.",
+      "scale": "At 2,000 messages/s and 1 kB per stored event, raw growth is 172.8 GB/day before replicas and indexes. Ten connected recipients per event imply about 20,000 delivery attempts/s.",
+      "recovery": "If a dispatcher loses state, restart from durable progress and deduplicate by event ID. If retained history is too short for a cursor, offer a fresh authorized sync with a clearly defined historical boundary."
+    }
+  },
+  {
+    "slug": "design-feed",
+    "title": "Design a home feed",
+    "track": "system-design",
+    "order": 25,
+    "illustration": "layers",
+    "summary": "Balance publication cost and read latency when ordinary accounts and very popular publishers share one feed.",
+    "idea": "Pushing every new post into every follower’s inbox makes many reads cheap. It also turns one celebrity post into millions of writes. Reading directly from every followed account moves the cost to feed requests. A hybrid design can pay each cost where the audience shape makes it worthwhile.",
+    "guide": {
+      "heading": "Put a bound on publication work",
+      "paragraphs": [
+        "Store each post once in its author’s timeline. In this design, a background fan-out worker inserts post IDs into ordinary followers’ inboxes, deduplicated by follower and post. Popular authors keep a timeline that readers merge at request time. The threshold is a workload decision driven by active followers, write capacity, read latency, and acceptable publication lag. A dormant follower may be cheaper to rebuild on demand.",
+        "The reader merges cached inbox candidates with recent posts from pull-based authors, removes duplicates, enforces current visibility, and ranks or sorts the result. A cursor needs a stable tie-breaker, and a ranked feed may need a session snapshot if repeatable pagination matters. Deletions and blocks must remain enforceable while cached candidates are stale. Treat the inbox as a list of candidates and check authoritative visibility where required."
+      ],
+      "terms": [
+        "Materialized view",
+        "Hotspot",
+        "Cursor"
+      ],
+      "question": "A blocked author still has a post ID in a cached inbox. What prevents a privacy leak?",
+      "answer": "Check visibility before returning the post and invalidate or clean affected projections asynchronously. A stale candidate can safely remain internal if it cannot bypass the authoritative disclosure decision."
+    },
+    "scenario": "Publish to two very different audiences",
+    "steps": [
+      {
+        "label": "Push an ordinary post",
+        "detail": "One author has three active followers. The worker writes the post ID into three inboxes."
+      },
+      {
+        "label": "Keep a large post on its timeline",
+        "detail": "A second author has one million followers. Publishing adds one timeline entry and this design skips the million synchronous inbox writes."
+      },
+      {
+        "label": "Merge a reader’s page",
+        "detail": "A reader who follows both authors retrieves inbox candidates and the popular timeline, filters hidden posts, and returns a deterministic page."
+      }
+    ],
+    "tradeoff": "Hybrid delivery adds two paths that can disagree during a threshold change. Deduplicate IDs and monitor both publish-to-visible lag and read latency before moving authors between paths.",
+    "source": "https://www.usenix.org/conference/atc13/technical-sessions/presentation/bronson",
+    "sourceTitle": "TAO · Bronson and colleagues, USENIX ATC",
+    "sections": [
+      {
+        "title": "How would you size the fan-out queue?",
+        "note": "Multiply publishing rate by active recipients per pushed post, including the burst distribution. Measure oldest-event age and net drain capacity during a major event instead of relying only on queue length.",
+        "url": "https://aws.amazon.com/builders-library/avoiding-insurmountable-queue-backlogs/"
+      },
+      {
+        "title": "Where is the social graph authoritative?",
+        "note": "Store follow and block relationships under an owner with explicit update semantics. Caches can accelerate graph reads, and the feed still needs a defined freshness policy for relationship changes.",
+        "url": "https://www.usenix.org/conference/atc13/technical-sessions/presentation/bronson"
+      }
+    ],
+    "related": [
+      "design-sharding",
+      "design-messaging"
+    ],
+    "designBrief": {
+      "requirements": "Publish posts, read a bounded home page, and honor deletes and blocks. Ordinary posts may take several seconds to reach a cached inbox. The final response must enforce the current visibility policy.",
+      "api": "POST /posts returns a stable post ID after the authoritative write. GET /home accepts an opaque continuation. A block operation updates the relationship owner independently of inbox cleanup.",
+      "data": "Post(author, id, created_at, visibility) and Follow(follower, author) are authoritative. Inbox(follower, post_id) is a deduplicated projection. Popular timelines retain candidate IDs by author.",
+      "path": "Publish a post, enqueue ordinary fan-out, and leave large audiences on pull. On read, merge the inbox with popular timelines, check visibility, rank a bounded candidate set, and return the page.",
+      "scale": "At 100 pushed posts/s with 200 active recipients each, the worker pool needs 20,000 inbox writes/s before retries. One post with a million recipients would consume 50 seconds of that entire pool.",
+      "recovery": "If the inbox falls behind, show a freshness boundary or merge recent author timelines within a cost limit. Deduplicate after replay and compare publish-to-visible delay across small and large accounts."
+    }
+  },
+  {
+    "slug": "design-media",
+    "title": "Design an on-demand video service",
+    "track": "system-design",
+    "order": 26,
+    "illustration": "layers",
+    "summary": "Move large uploads off the API servers, produce several playback renditions, and publish only a complete manifest.",
+    "idea": "Video has a control path for identity, metadata, and publication and a data path for large bytes. A creator can finish uploading an original long before viewers can play a complete adaptive stream. Describe those states separately.",
+    "guide": {
+      "heading": "Publish the manifest after verifying the pieces",
+      "paragraphs": [
+        "The control service authorizes an upload and returns a scoped upload session. The client uploads parts directly to object storage and can retry individual parts. A completion record binds the asset to its original object version and verified integrity data. A durable job then produces renditions at several bitrates. Use versioned output names so a rerun or new encoder does not corrupt segments already referenced by a published manifest.",
+        "Before marking an asset ready, verify that every advertised rendition and segment exists for the intended version. Publish the new manifest reference atomically in the catalog. Viewers fetch a playlist and select a suitable rendition as bandwidth changes. Immutable segments can be cached for a long time. Authorization and availability of the playlist need their own cache policy, especially for unpublished or private content."
+      ],
+      "terms": [
+        "Digest",
+        "Manifest",
+        "Provenance"
+      ],
+      "question": "Why can publishing a new playlist before its last segment arrives break a healthy CDN?",
+      "answer": "The edge can faithfully deliver a playlist that points to an absent object. Validate the entire advertised set and switch the catalog reference after the required segments are durable. Cache lifetimes should respect that publication order."
+    },
+    "scenario": "Release a playable two-rendition asset",
+    "steps": [
+      {
+        "label": "Complete the original",
+        "detail": "Upload V5 finishes. The catalog records its object version and queues transcodes. Viewers still see processing."
+      },
+      {
+        "label": "Build the renditions",
+        "detail": "The low-bitrate rendition is complete while one high-bitrate segment is missing. A retry fills the missing segment under V5’s output prefix."
+      },
+      {
+        "label": "Publish the playlist",
+        "detail": "After validating both renditions, the catalog promotes V5’s manifest. Players can now request its referenced segments from the edge."
+      }
+    ],
+    "tradeoff": "More bitrate renditions increase encoding work and storage. They can improve startup and reduce stalls on variable networks. Measure playback startup, rebuffering, and the cost of serving a watched minute.",
+    "source": "https://www.rfc-editor.org/rfc/rfc8216.html",
+    "sourceTitle": "HTTP Live Streaming · RFC 8216",
+    "sections": [
+      {
+        "title": "What remains after an interrupted upload?",
+        "note": "Incomplete multipart sessions can retain uploaded parts. Give sessions ownership, expiry, and cleanup. Bind a completion to the intended upload and validate the assembled object before processing.",
+        "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html"
+      },
+      {
+        "title": "What does adaptive playback need?",
+        "note": "A playlist describes available variants and media segments. Clients select variants appropriate to observed bandwidth and buffer state. Keep variant boundaries compatible with the chosen packaging scheme.",
+        "url": "https://www.rfc-editor.org/rfc/rfc8216.html"
+      }
+    ],
+    "related": [
+      "design-messaging",
+      "design-caching"
+    ],
+    "designBrief": {
+      "requirements": "Accept resumable creator uploads and deliver a complete adaptive stream. Keep private assets scoped to authorized viewers. The upload acknowledgment and the ready-to-play transition are separate contracts.",
+      "api": "POST /assets creates a scoped upload session. Completing the session schedules processing. GET /assets/{id} returns status and, once ready, an authorized manifest location.",
+      "data": "Asset(id, owner, source_version, state, published_manifest) is authoritative. Original bytes and immutable rendition segments live in object storage. A job is keyed by asset version and rendition settings.",
+      "path": "Upload directly to storage, verify completion, enqueue transcodes, validate the manifest inventory, and promote the published pointer. The playback path fetches playlists and segments through the CDN.",
+      "scale": "A 2 GB original uploaded in 20 MB parts needs 100 parts in decimal units. Ten thousand concurrent viewers averaging 3 Mb/s require about 30 Gb/s of delivery capacity before overhead.",
+      "recovery": "Retry missing segments under the same version. A newer upload uses a different prefix. If validation fails, retain the previous playable version and show processing or failure for the new one."
+    }
+  },
+  {
+    "slug": "design-search",
+    "title": "Design product search",
+    "track": "system-design",
+    "order": 27,
+    "illustration": "hash",
+    "summary": "Build a searchable index from catalog changes and keep search relevance, freshness, and purchase correctness separate.",
+    "idea": "The catalog owns the current product. The search index owns a fast representation for finding candidate products. Accepting a catalog edit and making that edit visible to every search request can be different moments under a documented freshness target.",
+    "guide": {
+      "heading": "Build the index in the direction queries run",
+      "paragraphs": [
+        "Normalize text into terms and build a mapping from each term to the products containing it. A query for blue mug can intersect postings for both terms, apply filters, and rank the surviving documents. Typed attributes such as brand and price need fields appropriate to exact filters and ranges. A prefix or autocomplete index serves a different query with different space and update costs. Evaluate ranking on realistic queries, including typos and empty results.",
+        "A change stream carries product revisions into the index. Apply a newer revision only if an older replay cannot overwrite it. The engine makes changes searchable through its refresh mechanism. To change the analyzer, build a new index, catch up from a known change position, compare results, and switch a read alias. Check authoritative inventory and price at purchase time. A search hit identifies a candidate for sale. The inventory owner decides whether the item can be reserved."
+      ],
+      "terms": [
+        "Materialized view",
+        "Revision",
+        "Cursor"
+      ],
+      "question": "A product disappears from the source but remains in search for two seconds. Which guarantee actually broke?",
+      "answer": "Compare the delay with the agreed search freshness target. If checkout still verifies availability, a stale candidate need not cause an invalid sale. A strict takedown promise may require a separate, faster serving-time deny rule."
+    },
+    "scenario": "Find blue mugs in two postings lists",
+    "steps": [
+      {
+        "label": "Index the terms",
+        "detail": "The term blue appears in products 2, 5, and 8. The term mug appears in products 1, 5, and 8."
+      },
+      {
+        "label": "Intersect the lists",
+        "detail": "The query requiring both words leaves products 5 and 8. Rank these candidates and apply any active facet filters."
+      },
+      {
+        "label": "Handle a catalog edit",
+        "detail": "Product 8 is retired at revision 12. After that update becomes searchable, only 5 remains. Checkout independently checks the authoritative catalog during the lag."
+      }
+    ],
+    "tradeoff": "Frequent refreshes can improve freshness while increasing indexing overhead. Measure change-to-visible delay and query latency under sustained updates before tightening the refresh policy.",
+    "source": "https://www.elastic.co/docs/manage-data/data-store/near-real-time-search",
+    "sourceTitle": "Near real-time search · Elasticsearch documentation",
+    "sections": [
+      {
+        "title": "How do you validate a new analyzer?",
+        "note": "Run representative queries against both index generations. Compare recalled products, ranking quality, empty-result rate, and latency. A faster engine can still return worse answers to customers.",
+        "url": "https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/text"
+      },
+      {
+        "title": "How should a lagging consumer recover?",
+        "note": "Resume from a retained change position and reject obsolete revisions. If the change history has expired, build from a consistent source snapshot and catch up before replacing the serving index.",
+        "url": "https://www.elastic.co/docs/manage-data/data-store/near-real-time-search"
+      }
+    ],
+    "related": [
+      "design-stream-processing",
+      "design-indexes"
+    ],
+    "designBrief": {
+      "requirements": "Search by words and facets, return deterministically paged candidates, and reflect catalog changes within a measured freshness target. Purchase still reads authoritative price and availability.",
+      "api": "GET /search accepts terms, filters, and a continuation tied to the query. Catalog mutations publish revisions. A separate autocomplete endpoint has a lower latency target and a smaller response.",
+      "data": "CatalogItem(id, revision, status) owns the product. The derived index stores analyzed terms, postings, filter fields, and a revision. Search generations have explicit input positions and read aliases.",
+      "path": "Analyze the query, retrieve postings, intersect or combine candidates, apply filters, score, and merge shard results. Hydrate only the bounded page. Check purchase eligibility independently at checkout.",
+      "scale": "At 500 searches/s spread over eight queried shards, the cluster sees roughly 4,000 shard searches/s before retries. Candidate count, cache state, and slow shards all affect the response tail.",
+      "recovery": "If analysis rules change, replay into a new generation and compare shadow queries. A source tombstone prevents older updates from reviving a retired product during catch-up."
+    }
+  },
+  {
+    "slug": "design-ticketing",
+    "title": "Design a seat reservation service",
+    "track": "system-design",
+    "order": 28,
+    "illustration": "clock",
+    "summary": "Hold a scarce seat, authorize payment, and handle expiration and retries without issuing two tickets.",
+    "idea": "A seat map can tolerate a small delay. The operation that grants a seat needs an authoritative answer. A reservation service must distinguish a temporary hold, a confirmed ticket, an expired hold, and an uncertain payment outcome.",
+    "guide": {
+      "heading": "Choose the transaction boundary at the seat",
+      "paragraphs": [
+        "Keep one authoritative record per show and seat, with a hold ID, current state, expiry, and revision. A guarded transaction can move an available seat into a hold or replace an expired hold according to the authority’s clock. It returns the hold identity and deadline. Confirmation checks both the identity and the rule for expiry. A delayed callback for a previous holder must never confirm a newer customer’s hold.",
+        "Payment introduces an external workflow. Record a stable payment operation ID and a recoverable state before contacting the provider. Where authorization and capture are separate, choose their order and specify the compensation if a hold expires. The design must recover after each boundary, including a successful charge with a lost reply. An expiry scanner reduces stale data, while the decision to grant checks expiry inside the authoritative transaction."
+      ],
+      "terms": [
+        "Lease",
+        "Invariant",
+        "Idempotency key"
+      ],
+      "question": "Could a delayed expiry job safely set B12 to available just because H1 expired?",
+      "answer": "It must condition the update on the current hold ID or revision. Otherwise it could release Bo’s newer hold. Correctness belongs in the state transition even when a background cleanup job triggers it."
+    },
+    "scenario": "Reject a late confirmation for seat B12",
+    "steps": [
+      {
+        "label": "Grant hold H1",
+        "detail": "Ava holds seat B12 until 10:02. The record includes H1 and the authority’s expiry time."
+      },
+      {
+        "label": "Reassign after expiry",
+        "detail": "At 10:03 Bo obtains H2 in a guarded transaction. The record now names H2 as the current holder."
+      },
+      {
+        "label": "Receive Ava’s old callback",
+        "detail": "A late confirmation carries H1. Its identity fails the guard. The workflow reconciles Ava’s payment and leaves Bo’s hold intact."
+      }
+    ],
+    "tradeoff": "A longer hold gives a buyer more time and reduces inventory available to others. A shorter hold increases late payment outcomes. Measure completed purchases, abandonment, expired holds, and compensation volume.",
+    "source": "https://www.postgresql.org/docs/current/explicit-locking.html",
+    "sourceTitle": "Explicit Locking · PostgreSQL documentation",
+    "sections": [
+      {
+        "title": "How should adjacent seats be reserved?",
+        "note": "When they share a transactional owner, acquire the set in a stable order and commit all claims together. Across independent owners the product needs a group-hold protocol and explicit partial-failure behavior.",
+        "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
+      },
+      {
+        "title": "How should an uncertain payment appear?",
+        "note": "Return a recoverable pending operation. Reconcile the provider result using its durable identifier before retrying or compensating, and expose the final reservation outcome to the buyer.",
+        "url": "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/"
+      }
+    ],
+    "related": [
+      "design-transactions",
+      "design-workflows"
+    ],
+    "designBrief": {
+      "requirements": "Sell a specific seat to one customer, offer a short payment window, and recover from late provider callbacks. The seat map may lag. Only the reservation authority grants ownership.",
+      "api": "POST /shows/{id}/holds takes seat IDs and a request key. POST /holds/{hold}/confirm names the original hold and payment intent. GET /holds/{hold} exposes the recoverable state.",
+      "data": "Seat(show, seat, state, hold_id, expires_at, revision) has one transaction owner. PaymentAttempt(operation_id, hold_id, provider_id, state) and a unique ticket record link external work to the sale.",
+      "path": "Claim the seat under a guard, obtain authorization outside the short local transaction, and confirm the matching live hold. A durable workflow coordinates capture or release with the payment provider.",
+      "scale": "Ten thousand users selecting one seat create contention on one record even if the rest of the fleet is idle. Bound admission for the show and make unavailable-seat responses inexpensive.",
+      "recovery": "Use owner time for expiry and compare hold identity on confirmations and cleanup. Reconcile unknown payment results. Never reassign the newer holder’s seat to compensate a previous buyer."
+    }
+  },
+  {
+    "slug": "design-ledger",
+    "title": "Design a payment ledger",
+    "track": "system-design",
+    "order": 29,
+    "illustration": "log",
+    "summary": "Record an internal transfer as balanced entries, recover a lost receipt, and reconcile with external settlement.",
+    "idea": "A ledger records why balances changed. A balance alone cannot tell an operator whether a transfer ran twice, an external payment remains pending, or a correction was applied. Keep an immutable posting history with stable operation identities.",
+    "guide": {
+      "heading": "Make the balanced posting atomic",
+      "paragraphs": [
+        "For a transfer in one currency, debit and credit entries balance within the same journal transaction. Use integer minor units where the currency and product contract define the scale. Check the accounts, permissions, currency, available funds policy, and operation identity before posting. Keep an idempotency key associated with the intent so a retry with different parameters is detected. A successful acknowledgment means the documented internal posting is durable.",
+        "External settlement has its own clock and evidence. Import provider reports with stable external identifiers, compare them with internal postings at a common cutoff, and distinguish pending items from genuine differences. A correction is another linked posting that preserves the original history. Balances can be maintained transactionally for fast reads or rebuilt from entries. Reconcile the stored balance with the journal and restrict access to sensitive account data."
+      ],
+      "terms": [
+        "Atomicity",
+        "Idempotency key",
+        "Reconciliation"
+      ],
+      "question": "Do equal debit and credit totals prove that the external payment provider settled the transfer?",
+      "answer": "They establish an internal accounting property. Settlement comes from the external system’s own confirmation or report. Track pending, posted, and settled evidence according to the service’s contract."
+    },
+    "scenario": "Recover the receipt for transfer T9",
+    "steps": [
+      {
+        "label": "Submit one transfer",
+        "detail": "Account A holds 100 units and B holds 20. Operation T9 requests a transfer of 30 in the same currency."
+      },
+      {
+        "label": "Post both sides",
+        "detail": "One transaction reduces A to 70 and increases B to 50. The two changes sum to zero. The response is lost."
+      },
+      {
+        "label": "Return the existing receipt",
+        "detail": "The client retries T9 with the same intent. The ledger finds the committed transfer and returns its receipt. Internal balances remain 70 and 50."
+      }
+    ],
+    "tradeoff": "A balanced journal can still contain an incorrect amount or duplicate real-world instruction. Validate business intent, enforce operation identity, and compare with independent settlement evidence.",
+    "source": "https://docs.tigerbeetle.com/coding/financial-accounting/",
+    "sourceTitle": "Financial Accounting · TigerBeetle documentation",
+    "sections": [
+      {
+        "title": "How do corrections remain auditable?",
+        "note": "Link a reversing or adjusting transaction to the original transfer and retain both. Apply the same authorization and uniqueness checks used for ordinary postings.",
+        "url": "https://docs.tigerbeetle.com/reference/transfer/"
+      },
+      {
+        "title": "What happens if two transfers spend the last balance?",
+        "note": "Serialize the relevant balance decision or use an equivalent guarded transaction. A stale balance read followed by an unconditional posting can violate a no-overdraft policy even when each journal entry balances.",
+        "url": "https://www.postgresql.org/docs/current/transaction-iso.html"
+      }
+    ],
+    "related": [
+      "design-transactions",
+      "idempotent-receiver"
+    ],
+    "designBrief": {
+      "requirements": "Transfer a fixed amount between two eligible accounts in one currency. A committed transfer is immutable and recoverable by operation ID. Settlement status has its own observer and lifecycle.",
+      "api": "POST /transfers accepts operation ID, source, destination, amount, and currency. GET /transfers/{id} returns the durable posting and known settlement state. A reversal references an earlier posting.",
+      "data": "JournalTransaction(id, operation_id unique, intent_hash) groups balanced entries. Each entry identifies an account and amount. ProviderReference and settlement records support reconciliation at a common cutoff.",
+      "path": "Validate intent and authorization, check balance policy transactionally, record both entries, and return the receipt. Import settlement evidence asynchronously and send unresolved discrepancies to review.",
+      "scale": "At 250 transfers/s with exactly two entries each, the journal adds 500 entries/s or 43.2 million/day before fees and corrections. A single heavily used account can constrain throughput before disk does.",
+      "recovery": "On timeout look up the existing intent. If provider evidence disagrees, preserve both records, distinguish pending settlement from a true discrepancy, and use an authorized linked adjustment where appropriate."
+    }
+  },
+  {
+    "slug": "design-file-sync",
+    "title": "Design a file synchronization service",
+    "track": "system-design",
+    "order": 30,
+    "illustration": "layers",
+    "summary": "Synchronize large files efficiently and preserve two users’ work when their offline edits meet.",
+    "idea": "A sync client must answer two questions. Which bytes are already stored, and which file revision should a device display? Chunk hashes help answer the first. Versioned metadata and an explicit conflict policy answer the second.",
+    "guide": {
+      "heading": "Separate immutable content from mutable names",
+      "paragraphs": [
+        "Split a file into blocks and identify content by a digest. A manifest records the ordered block identifiers, lengths, and file metadata. A client can upload missing blocks, then conditionally publish a manifest against the revision it edited. Verify bytes and authorization before exposing the new revision. A hash identifies content, while a tenant-scoped authorization check decides who may discover or download it.",
+        "If two offline devices edit revision 6, the first can publish revision 7. A conditional update from the other device now detects a conflict. Preserve both variants or merge according to a format-specific rule. A silent overwrite may destroy work. Garbage collection must account for live manifests, retained history, in-flight uploads, and recovery windows. Delay physical removal until no relevant reference or upload lease can still need a block."
+      ],
+      "terms": [
+        "Manifest",
+        "Digest",
+        "Concurrent versions"
+      ],
+      "question": "Two tenants upload identical bytes. Does a matching digest authorize either to retrieve the other tenant’s file?",
+      "answer": "Access is controlled by the tenant’s metadata and permission model. A digest match may help storage reuse under an appropriate isolation policy. Exposing existence or download by digest alone could disclose another tenant’s data."
+    },
+    "scenario": "Preserve two edits to a shared file",
+    "steps": [
+      {
+        "label": "Start from one manifest",
+        "detail": "Both devices have revision 6 with blocks A, B, C. They can reuse all three locally."
+      },
+      {
+        "label": "Upload one small change",
+        "detail": "The laptop changes block B to D, uploads D, and conditionally publishes A, D, C as revision 7."
+      },
+      {
+        "label": "Resolve the offline edit",
+        "detail": "The phone changed C to E using base 6. Its conditional publish detects revision 7. The service retains the phone’s A, B, E as a conflict version for review."
+      }
+    ],
+    "tradeoff": "Small blocks improve reuse after tiny edits and increase metadata, hashing work, and index size. Fixed boundaries can also shift after an insertion. Choose a chunking policy using representative files.",
+    "source": "https://docs.syncthing.net/users/syncing.html",
+    "sourceTitle": "Understanding Syncing · Syncthing documentation",
+    "sections": [
+      {
+        "title": "How does a returning device discover changes?",
+        "note": "A durable change cursor can enumerate revised or removed paths since its last sync. An expired history needs a fresh inventory or snapshot, including deletion markers.",
+        "url": "https://docs.syncthing.net/specs/bep-v1.html"
+      },
+      {
+        "title": "Why delay garbage collection?",
+        "note": "A manifest commit can race with block upload or history retention. Keep provisional blocks alive long enough to publish or abandon a manifest, then collect only objects proven unreachable under the retention rules.",
+        "url": "https://docs.syncthing.net/users/syncing.html"
+      }
+    ],
+    "related": [
+      "version-vector",
+      "design-isolation"
+    ],
+    "designBrief": {
+      "requirements": "Sync changes across devices, resume interrupted uploads, and preserve conflicting offline edits. Large file contents may transfer later than their metadata. Users must only discover authorized files.",
+      "api": "Create an upload session, send missing blocks, then PUT /files/{id}/manifest with an expected base revision. GET /changes?after=cursor lists authorized revisions or signals that a fresh sync is needed.",
+      "data": "FileRevision(file_id, revision, parent, manifest_id) and scoped permissions own naming and history. A manifest lists ordered block digests and lengths. Upload leases protect provisional blocks.",
+      "path": "The client compares local blocks, uploads missing bytes, verifies integrity, and conditionally advances the file head. Other devices consume the change cursor and fetch only missing authorized blocks.",
+      "scale": "A 64 MiB file with fixed 4 MiB chunks contains 16 chunks. Replacing one whole chunk in place can transfer 4 MiB plus metadata. An insertion near the start can disturb many fixed boundaries.",
+      "recovery": "A failed conditional publish preserves the competing variant for review. Interrupted uploads can resume within their lease. Garbage collection checks live and retained manifests before reclaiming bytes."
+    }
+  },
+  {
+    "slug": "design-notifications",
+    "title": "Design notification delivery",
+    "track": "system-design",
+    "order": 31,
+    "illustration": "signal",
+    "summary": "Deliver useful alerts through unreliable providers while respecting preferences, expiry, and duplicate handling.",
+    "idea": "A notification pipeline accepts an intent, decides which channels are allowed, and records delivery attempts. The provider accepting a request and a human seeing a message are different events. Make those milestones visible in the delivery state.",
+    "guide": {
+      "heading": "Put the user’s preferences on the send path",
+      "paragraphs": [
+        "Commit the intent with a business event or use a durable handoff. Give it a stable identity, recipient, purpose, expiry, and collapse policy. Resolve preferences and quiet hours before dispatch. Check again when a long-delayed job runs if an opt-out must take effect by then. Split provider queues so one slow email integration cannot consume the capacity reserved for urgent push notifications.",
+        "Classify provider responses. Retry transient failures with bounded backoff and the same delivery identity where the provider supports it. Retire invalid endpoints under a documented policy and stop when a message is no longer useful. A lost provider response can leave the actual delivery uncertain. Use deduplication at supported boundaries and choose wording or a product flow that tolerates unavoidable duplicates in channels with limited guarantees."
+      ],
+      "terms": [
+        "Deadline",
+        "Idempotency key",
+        "Backpressure"
+      ],
+      "question": "A provider returned success. Which user-facing claim can you safely make?",
+      "answer": "Report acceptance by that provider under its documented contract. Device receipt, display, and human attention need additional evidence. Avoid interpreting absent device acknowledgments as proof that delivery failed."
+    },
+    "scenario": "Deliver an expiring pickup alert",
+    "steps": [
+      {
+        "label": "Accept intent N7",
+        "detail": "An order is ready at 14:00. Its pickup alert expires at 14:10. The recipient has enabled push messages."
+      },
+      {
+        "label": "Schedule a retry",
+        "detail": "At 14:03 the provider asks the sender to back off. The queue records the next eligible time and the original expiry."
+      },
+      {
+        "label": "Stop stale work",
+        "detail": "At 14:11 a worker wakes up. It records expired and skips sending. The user can still obtain current order status directly."
+      }
+    ],
+    "tradeoff": "A long retry horizon increases eventual delivery and increases the chance of stale alerts or a damaging backlog. Differentiate a time-sensitive pickup message from a durable account statement.",
+    "source": "https://firebase.google.com/docs/cloud-messaging/customize-messages/setting-message-lifespan",
+    "sourceTitle": "Set the lifespan of a message · Firebase documentation",
+    "sections": [
+      {
+        "title": "How do you handle a large scheduled campaign?",
+        "note": "Spread nonurgent sends over a permitted interval, enforce provider and tenant quotas, and reserve capacity for transactional alerts. Size the drain path while new urgent notifications keep arriving.",
+        "url": "https://firebase.google.com/docs/cloud-messaging/scale-fcm"
+      },
+      {
+        "title": "When can updates be collapsed?",
+        "note": "If only the latest status matters, a newer event can supersede an older pending one under the same collapse key. Separate independent alerts whose meaning would be lost by replacement.",
+        "url": "https://firebase.google.com/docs/cloud-messaging/customize-messages/setting-message-lifespan"
+      }
+    ],
+    "related": [
+      "design-messaging",
+      "design-rate-limiting"
+    ],
+    "designBrief": {
+      "requirements": "Send transactional alerts within their useful lifetime, honor channel preferences, and track outcomes per provider. Campaign traffic must leave capacity for time-sensitive events.",
+      "api": "POST /notification-intents accepts a business event ID, recipient, purpose, and expiry. GET /notification-intents/{id} returns per-channel state. Preference changes go through an authenticated interface.",
+      "data": "Intent(event, recipient, purpose) is unique within the business scope. Delivery(intent, channel, endpoint) records attempt time and provider ID. Preferences and endpoint health are independently owned.",
+      "path": "Write the intent durably, select eligible channels, schedule within quotas, recheck expiry and preferences, and record the provider outcome. A client can query the durable business state even if a push expires.",
+      "scale": "At 5,000 intents/minute and 1.4 eligible channels per intent, average demand is about 117 sends/s before retries. A timed campaign requires its own burst and backlog budget.",
+      "recovery": "Retry eligible transient failures with jitter, isolate providers, retire invalid endpoints, and stop expired work. If a provider lacks deduplication, make uncertain delivery explicit in status and product behavior."
+    }
+  },
+  {
+    "slug": "design-metrics",
+    "title": "Design a metrics ingestion pipeline",
+    "track": "system-design",
+    "order": 32,
+    "illustration": "curve",
+    "summary": "Ingest timestamped samples, contain label growth, and keep recent operational queries useful during a burst.",
+    "idea": "A metric series is identified by its metric name and complete label set. Adding one unbounded label can turn a small set of counters into millions of active series. The expensive part can become bookkeeping and indexing before raw sample bytes dominate.",
+    "guide": {
+      "heading": "Budget series and samples separately",
+      "paragraphs": [
+        "Estimate active series by the combinations of label values that actually occur. Ten services, four regions, and three outcomes permit 120 combinations for one metric if every combination appears. At one sample every ten seconds per combination, that is 12 samples per second. Adding a distinct request ID to every observation can create a new series on each request. Keep per-request context in traces or logs and keep metric labels bounded.",
+        "The ingestion tier authenticates tenants, validates samples, enforces quotas, and routes by series identity. Buffer durably if the acknowledgment promises survival of an ingester loss. Flush into time-partitioned storage, compact according to retention, and maintain an index for queries. Define how duplicates, clock skew, late samples, and partial query results are treated. Reserve query resources so an expensive historical dashboard cannot starve a current incident alert."
+      ],
+      "terms": [
+        "Cardinality",
+        "Retention policy",
+        "Backpressure"
+      ],
+      "question": "Can the p99 latency for a region be obtained by averaging each server’s reported p99?",
+      "answer": "No. Percentiles depend on the combined distribution and traffic weights. Merge compatible histogram buckets or another suitable distribution representation, then estimate the percentile under that representation’s limits."
+    },
+    "scenario": "Budget a service counter’s label space",
+    "steps": [
+      {
+        "label": "Count dimensions",
+        "detail": "Ten services report from four regions. A single outcome would permit 40 distinct series."
+      },
+      {
+        "label": "Add outcome",
+        "detail": "Three bounded outcomes raise the possible total to 120 series. Every ten seconds, each series contributes one sample."
+      },
+      {
+        "label": "Estimate ingest and police labels",
+        "detail": "That gives 12 samples per second and 1,036,800 samples per day if every series stays active. Keep request IDs outside the metric labels."
+      }
+    ],
+    "tradeoff": "Downsampling reduces storage and query work but can discard spikes or distribution detail. Choose summary types for the questions readers need to ask, and state the precision of older data.",
+    "source": "https://prometheus.io/docs/concepts/data_model/",
+    "sourceTitle": "Data model · Prometheus documentation",
+    "sections": [
+      {
+        "title": "Which acknowledgment can a caller rely on?",
+        "note": "Define whether acceptance means buffered in memory, durably queued, or persisted to replicated storage. A retry after a timeout may duplicate samples, so the storage contract needs an explicit identity and policy.",
+        "url": "https://prometheus.io/docs/concepts/data_model/"
+      },
+      {
+        "title": "How do you contain a tenant’s sudden growth?",
+        "note": "Budget active series, new series per unit time, samples per second, and query work. Observe rejected samples and alert the tenant so a protection mechanism does not silently erase a critical signal.",
+        "url": "https://prometheus.io/docs/practices/instrumentation/"
+      }
+    ],
+    "related": [
+      "design-stream-processing",
+      "design-observability"
+    ],
+    "designBrief": {
+      "requirements": "Accept tenant-scoped samples and query recent windows for dashboards and alerts. State the durability boundary at ingestion, retention by resolution, and what a partially available query returns.",
+      "api": "A write endpoint accepts batches of timestamped label sets and values. A range query specifies a time interval, filters, and step. Reject over-quota batches or report partial acceptance under an explicit contract.",
+      "data": "Series(tenant, metric, normalized labels) identifies a stream. Time-bounded blocks hold samples and an index identifies matching series. Retention tiers and their aggregation rules are versioned.",
+      "path": "Authenticate and validate a batch, apply cardinality quotas, route by series, and acknowledge after the chosen durable boundary. Query planning prunes time blocks and limits expensive cross-series aggregation.",
+      "scale": "At 120 active series sampled every ten seconds, ingest 1,036,800 samples/day. At an assumed 16 bytes/sample that is about 16.6 MB/day before the series index, replication, compression, and block metadata.",
+      "recovery": "After an ingester crash, replay its durable buffer and apply duplicate and out-of-order policies. If a query misses a shard, mark the result partial or fail it according to the alerting contract."
+    }
+  }
+]

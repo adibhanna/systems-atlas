@@ -318,5 +318,85 @@
   "Bucket": {
     "definition": "A candidate location or group of locations selected from a key’s hash. The table still compares keys within its collision-resolution scheme.",
     "lesson": "hashing"
+  },
+  "Concurrency": {
+    "definition": "The number of operations in progress at a point in time, including work waiting for the resources needed to finish.",
+    "lesson": "design-capacity"
+  },
+  "Critical path": {
+    "definition": "The longest chain of required dependent operations that determines when an end-to-end result can complete.",
+    "lesson": "design-latency"
+  },
+  "Bounded context": {
+    "definition": "An explicit boundary within which a team’s domain terms, rules, and model have a consistent meaning.",
+    "lesson": "design-boundaries"
+  },
+  "Cursor": {
+    "definition": "A continuation identifying where a client should resume a query or stream under a defined ordering and scope.",
+    "lesson": "design-api-contracts"
+  },
+  "Time to live": {
+    "definition": "A configured period after which a cached record or response needs expiry, refresh, or revalidation under its contract.",
+    "lesson": "design-caching"
+  },
+  "Cache hit ratio": {
+    "definition": "The fraction of eligible lookups served from the cache during a specified measurement window.",
+    "lesson": "design-caching"
+  },
+  "Token bucket": {
+    "definition": "An admission mechanism with a capped balance that refills over time and spends an allowance for each accepted unit of work.",
+    "lesson": "design-rate-limiting"
+  },
+  "Access pattern": {
+    "definition": "A recurring read or write shape described by its keys, filters, ordering, volume, and required guarantees.",
+    "lesson": "design-data-models"
+  },
+  "Write amplification": {
+    "definition": "The additional physical or downstream writing caused by one logical application change.",
+    "lesson": "design-indexes"
+  },
+  "Read-your-writes": {
+    "definition": "A session guarantee that subsequent reads can observe the effects of the caller’s completed writes.",
+    "lesson": "design-consistency"
+  },
+  "Consumer lag": {
+    "definition": "The gap between a consumer’s durable progress and available stream data, often measured in records or elapsed time.",
+    "lesson": "design-messaging"
+  },
+  "Compensation": {
+    "definition": "A new business action that offsets a previously committed step when a larger workflow cannot finish as intended.",
+    "lesson": "design-workflows"
+  },
+  "Watermark": {
+    "definition": "In event-time processing, an estimate of how far the input has progressed, used to trigger window results and manage late data.",
+    "lesson": "design-stream-processing"
+  },
+  "Materialized view": {
+    "definition": "A stored result derived from authoritative inputs so readers can answer a recurring query without recomputing it from scratch.",
+    "lesson": "design-stream-processing"
+  },
+  "Error budget": {
+    "definition": "The quantity of unsuccessful outcomes an objective allows over its specified measurement window.",
+    "lesson": "design-observability"
+  },
+  "Retention policy": {
+    "definition": "The rules determining how long each class of data, history, or backup remains available and how it is removed.",
+    "lesson": "design-isolation"
+  },
+  "Unit cost": {
+    "definition": "The resources or money spent per defined outcome, such as a completed checkout, at a stated traffic mix and quality level.",
+    "lesson": "design-cost"
+  },
+  "Manifest": {
+    "definition": "Versioned metadata describing the ordered pieces or variants that together make up an object or playable stream.",
+    "lesson": "design-media"
+  },
+  "Reconciliation": {
+    "definition": "Comparing independently recorded outcomes at a defined cutoff and resolving unexplained differences.",
+    "lesson": "design-ledger"
+  },
+  "Cardinality": {
+    "definition": "For metrics, the number of distinct time series created by a metric name and the combinations of its labels.",
+    "lesson": "design-metrics"
   }
 }

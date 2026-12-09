@@ -22,6 +22,7 @@ import {
   List,
   Menu,
   Network,
+  DraftingCompass,
   Newspaper,
   ShieldCheck,
   X,
@@ -261,6 +262,7 @@ const collectionIcons = {
   patterns: Network,
   reliability: ShieldCheck,
   fundamentals: Cpu,
+  "system-design": DraftingCompass,
 };
 const trackNames = Object.keys(tracks) as Track[];
 

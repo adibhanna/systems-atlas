@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight, BookOpen } from "lucide-react";
-import { collectionIds, collections } from "@/lib/collections";
+import { collectionIds, collectionPlate, collections } from "@/lib/collections";
 import { collectionCounts } from "@/lib/catalog";
 
 export function CollectionShelf() {
@@ -29,10 +29,10 @@ export function CollectionShelf() {
             >
               <div className="collection-plate">
                 <Image
-                  src={"/plates/" + id + ".webp"}
+                  src={collectionPlate(id)}
                   alt=""
                   fill
-                  sizes="(max-width: 590px) 92vw, (max-width: 999px) 32vw, 28vw"
+                  sizes="(max-width: 590px) 32vw, (max-width: 1450px) 45vw, 21vw"
                 />
               </div>
               <div className="collection-copy">

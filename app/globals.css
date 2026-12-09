@@ -157,6 +157,11 @@ kbd {
   --track-wash: #fcf0e1;
   --plate-color: #ffe0b9;
 }
+.system-design {
+  --track-color: #59417e;
+  --track-wash: #f2edf7;
+  --plate-color: #eae3ef;
+}
 h1,
 h2,
 .collection-copy h3,
@@ -568,6 +573,14 @@ h2 {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(12px, 1.45vw, 23px);
+}
+.collection-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (min-width: 1451px) {
+  .collection-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 .collection-card {
   overflow: hidden;

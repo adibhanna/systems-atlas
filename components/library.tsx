@@ -7,6 +7,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   Blocks,
+  DraftingCompass,
   BookOpen,
   Bookmark,
   Grid2X2,
@@ -23,6 +24,7 @@ const filters: { id: Track | "all"; label: string; icon: typeof Grid2X2 }[] = [
   { id: "patterns", label: "Distributed systems", icon: Network },
   { id: "reliability", label: "Security & reliability", icon: ShieldCheck },
   { id: "fundamentals", label: "Fundamentals", icon: Blocks },
+  { id: "system-design", label: "System Design", icon: DraftingCompass },
 ];
 
 export function LessonCard({ lesson }: { lesson: TopicCard }) {

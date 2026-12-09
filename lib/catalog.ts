@@ -1,6 +1,7 @@
 import patterns from "@/data/patterns.json";
 import reliability from "@/data/reliability.json";
 import fundamentals from "@/data/fundamentals.json";
+import systemDesign from "@/data/system-design.json";
 import archive from "@/data/archive.json";
 import blogs from "@/data/blogs.json";
 import vocabularyData from "@/data/vocabulary.json";
@@ -17,11 +18,13 @@ export const lessons = [
   ...patterns,
   ...reliability,
   ...fundamentals,
+  ...systemDesign,
 ] as Lesson[];
 const highlighted = [
   "leader-and-followers",
   "design-for-resilience",
   "load-balancing",
+  "design-requirements",
   "majority-quorum",
   "least-privilege",
   "bloom-filters",
@@ -55,10 +58,16 @@ export const collectionCounts = {
   patterns: patterns.length,
   reliability: reliability.length,
   fundamentals: fundamentals.length,
+  "system-design": systemDesign.length,
   blogs: blogs.length,
   archive: archive.length,
 };
 export const sources = {
+  "system-design": {
+    name: "System Design reading list",
+    author: "Systems Atlas",
+    url: "/sources#design-references",
+  },
   patterns: {
     name: "Patterns of Distributed Systems",
     author: "Unmesh Joshi",
@@ -82,6 +91,35 @@ export const sources = {
 };
 
 const aliases: Record<string, string[]> = {
+  "design-capacity": [
+    "back of the envelope",
+    "qps",
+    "rps",
+    "little's law",
+    "capacity planning",
+  ],
+  "design-rate-limiting": ["rate limiter", "token bucket", "quotas"],
+  "design-data-models": [
+    "sql vs nosql",
+    "database selection",
+    "relational",
+    "document database",
+  ],
+  "design-consistency": [
+    "cap theorem",
+    "eventual consistency",
+    "linearizability",
+    "read your writes",
+  ],
+  "design-workflows": ["sagas", "transactional outbox", "event driven"],
+  "design-regions": ["multi-region", "RTO", "RPO", "disaster recovery"],
+  "design-url-shortener": ["tinyurl", "short url", "link shortener"],
+  "design-chat": ["instant messaging", "chat application", "websocket"],
+  "design-feed": ["news feed", "social timeline", "fanout", "fan-out"],
+  "design-media": ["video streaming", "VOD", "HLS", "CDN"],
+  "design-ticketing": ["ticket booking", "seat reservation"],
+  "design-file-sync": ["file sharing", "cloud drive", "file storage"],
+  "design-metrics": ["time series", "tsdb", "telemetry"],
   "leader-and-followers": [
     "primary replica",
     "single leader replication",
@@ -160,6 +198,7 @@ export function searchIndex(): SearchEntry[] {
         lesson.guide.answer,
         ...lesson.guide.terms,
         lesson.tradeoff,
+        ...Object.values(lesson.designBrief ?? {}),
         ...lesson.steps.map((s) => s.detail),
       ]
         .filter(Boolean)

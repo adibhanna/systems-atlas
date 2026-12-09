@@ -466,6 +466,105 @@ function ReplicationLab() {
   );
 }
 
+function CapacityLab() {
+  const [peak, setPeak] = useState(6);
+  const [spare, setSpare] = useState(true);
+  const rate = 100 * peak;
+  const healthy = Math.ceil(rate / 150);
+  const fleet = healthy + Number(spare);
+  return (
+    <>
+      <p>
+        Start with 100 requests/s on average. One instance can handle 150
+        requests/s at the planned utilization. Change the peak and decide
+        whether the fleet must survive an instance loss.
+      </p>
+      <label className="design-slider">
+        Peak multiplier <strong>{peak}×</strong>
+        <input
+          type="range"
+          min={1}
+          max={12}
+          value={peak}
+          onChange={(e) => setPeak(Number(e.target.value))}
+          aria-label="Peak traffic multiplier"
+          aria-valuetext={peak + " times average traffic"}
+        />
+      </label>
+      <label className="design-toggle">
+        <input
+          type="checkbox"
+          checked={spare}
+          onChange={(e) => setSpare(e.target.checked)}
+        />{" "}
+        Reserve one spare instance
+      </label>
+      <div className="design-fleet" aria-hidden="true">
+        {Array.from({ length: fleet }, (_, i) => (
+          <i key={i} className={i === healthy ? "spare" : ""} />
+        ))}
+      </div>
+      <div className="design-result" aria-live="polite" aria-atomic="true">
+        <strong>
+          {fleet} {fleet === 1 ? "instance" : "instances"}
+        </strong>
+        <span>
+          {rate} peak requests/s ÷ 150, rounded up, needs {healthy} healthy.{" "}
+          {spare
+            ? "One additional instance covers a failure."
+            : "All provisioned instances count toward the peak requirement."}
+        </span>
+      </div>
+      <Reset
+        onClick={() => {
+          setPeak(6);
+          setSpare(true);
+        }}
+      />
+    </>
+  );
+}
+function CacheLoadLab() {
+  const [hit, setHit] = useState(95);
+  const misses = (100 - hit) * 10;
+  return (
+    <>
+      <p>
+        The service receives 1,000 reads/s. Each miss reaches the origin once,
+        and the origin can sustain 150 reads/s. Move the hit ratio to see when
+        its capacity runs out.
+      </p>
+      <label className="design-slider">
+        Cache hit ratio <strong>{hit}%</strong>
+        <input
+          type="range"
+          min={0}
+          max={100}
+          value={hit}
+          onChange={(e) => setHit(Number(e.target.value))}
+          aria-label="Cache hit ratio"
+          aria-valuetext={hit + " percent"}
+        />
+      </label>
+      <div className="design-cache-bar" aria-hidden="true">
+        <i style={{ width: hit + "%" }} />
+      </div>
+      <div className="design-result" aria-live="polite" aria-atomic="true">
+        <strong>{misses} origin reads/s</strong>
+        <span>
+          {1000 - misses} reads/s served from cache.{" "}
+          {misses > 150
+            ? misses - 150 + " reads/s above origin capacity."
+            : misses === 150
+              ? "The origin is exactly at capacity."
+              : 150 - misses + " reads/s of origin headroom remain."}
+        </span>
+      </div>
+      <Reset onClick={() => setHit(95)} />
+    </>
+  );
+}
+
 const experiments: Record<ExperimentId, React.ComponentType> = {
   "leader-and-followers": ReplicationLab,
   "majority-quorum": QuorumLab,
@@ -474,6 +573,8 @@ const experiments: Record<ExperimentId, React.ComponentType> = {
   "design-for-resilience": ResilienceLab,
   "lamport-clock": ClockLab,
   "disaster-risk-assessment-matrix": RiskLab,
+  "design-capacity": CapacityLab,
+  "design-caching": CacheLoadLab,
 };
 export function Lab({ slug }: { slug: ExperimentId }) {
   const Experiment = experiments[slug];
