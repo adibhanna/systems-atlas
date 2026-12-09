@@ -106,6 +106,49 @@ assert.equal(
 assert.equal(usedTerms.size, Object.keys(vocabulary).length);
 assert.equal(systemDesign.length, 32);
 assert.equal(systemDesign.filter((lesson) => lesson.designBrief).length, 10);
+const foundations = await read("design-fundamentals");
+const concepts = systemDesign.filter((lesson) => !lesson.designBrief);
+const cases = systemDesign.filter((lesson) => lesson.designBrief);
+assert.deepEqual(
+  Object.keys(foundations).sort(),
+  concepts.map((l) => l.slug).sort(),
+);
+assert.deepEqual(
+  [...concepts, ...cases],
+  systemDesign,
+  "Fundamentals must precede case studies",
+);
+for (const { slug, scenario } of concepts) {
+  const concept = foundations[slug];
+  for (const field of [
+    "definition",
+    "heading",
+    "mechanism",
+    "decision",
+    "answer",
+  ]) {
+    assert(
+      concept[field]?.trim() && concept[field] !== scenario,
+      slug + " lacks a conceptual " + field,
+    );
+  }
+  assert(concept.question.endsWith("?"), slug);
+  assert(["path", "compare", "formula"].includes(concept.model.kind), slug);
+  assert(concept.model.title && concept.model.items.length >= 2, slug);
+  assert(
+    concept.model.items.every((item) => item.term && item.detail),
+    slug,
+  );
+  if (concept.detail) {
+    assert(
+      concept.detail.heading &&
+        concept.detail.body &&
+        concept.detail.sourceTitle,
+      slug,
+    );
+    webUrl(concept.detail.source);
+  }
+}
 const architectures = await read("architectures");
 assert.deepEqual(
   Object.keys(architectures).sort(),

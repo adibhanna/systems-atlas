@@ -38,6 +38,7 @@ export function LessonCard({ lesson }: { lesson: TopicCard }) {
           <div className="track-label">
             <i />
             {tracks[lesson.track].name}
+            {lesson.format && " · " + lesson.format}
           </div>
           <h3>{lesson.title}</h3>
           <p>{lesson.summary}</p>
@@ -126,6 +127,11 @@ export function Library({
           </button>
         ))}
       </div>
+      {filter === "system-design" && (
+        <Link href="/collections/system-design" className="library-course-link">
+          Open the fundamentals-first syllabus <ArrowRight size={14} />
+        </Link>
+      )}
       <div className={"topic-grid " + (view === "list" ? "list-view" : "")}>
         {items.slice(0, limit).map((l) => (
           <LessonCard key={l.slug} lesson={l} />

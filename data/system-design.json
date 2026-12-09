@@ -802,7 +802,7 @@
     "track": "system-design",
     "order": 15,
     "illustration": "flow",
-    "summary": "Move an order through several owners while preserving a recoverable record of each local decision.",
+    "summary": "Coordinate a change across several owners while preserving a recoverable record of each local decision.",
     "idea": "An order service can atomically commit its own rows. It cannot assume a separate broker or payment provider shares that transaction. A workflow turns a large business operation into named transitions with a durable way to retry, detect duplicates, or compensate.",
     "guide": {
       "heading": "Make the next action survive the current one",

@@ -8,6 +8,13 @@ import vocabularyData from "@/data/vocabulary.json";
 import { collectionIds, collections } from "./collections";
 import { designTopologies } from "./design-topologies";
 import {
+  designCollection,
+  exampleHref,
+  fundamentalLessons,
+  getFoundation,
+  primer,
+} from "./design-curriculum";
+import {
   tracks,
   type Lesson,
   type SearchEntry,
@@ -39,13 +46,27 @@ export const orderedLessons = [
   ...lessons.filter((lesson) => !highlighted.includes(lesson.slug)),
 ];
 export const topicCards: TopicCard[] = orderedLessons.map(
-  ({ slug, title, track, illustration, summary, order }) => ({
+  ({ slug, title, track, illustration, summary, order, designBrief }) => ({
     slug,
     title,
     track,
     illustration,
     summary,
     order,
+    ...(track === "system-design" && {
+      format: designBrief ? ("Case study" as const) : ("Fundamental" as const),
+    }),
+  }),
+);
+export const workedExampleCards: TopicCard[] = fundamentalLessons.map(
+  (lesson) => ({
+    slug: lesson.slug + "/example",
+    title: lesson.scenario,
+    track: lesson.track,
+    illustration: lesson.illustration,
+    summary: lesson.idea,
+    order: lesson.order,
+    format: "Worked example",
   }),
 );
 export const getLesson = (slug: string) => bySlug.get(slug);
@@ -169,6 +190,19 @@ export function searchIndex(): SearchEntry[] {
       type: "Collection" as const,
     })),
     {
+      title: primer.title,
+      detail: "System Design fundamentals · " + primer.summary,
+      href: primer.href,
+      type: "Lesson",
+      aliases: ["system design primer", "system design fundamentals"],
+    },
+    {
+      title: "System Design use cases & examples",
+      detail: "Worked examples and end-to-end service designs",
+      href: designCollection + "#applications",
+      type: "Collection",
+    },
+    {
       title: "Engineering blog directory",
       detail: "Companies, authors, groups, and technologies",
       href: "/engineering-blogs",
@@ -183,6 +217,19 @@ export function searchIndex(): SearchEntry[] {
   ];
   for (const lesson of orderedLessons) {
     const url = "/learn/" + lesson.slug;
+    const foundation = getFoundation(lesson.slug);
+    const appliedUrl = foundation ? exampleHref(lesson.slug) : url;
+    const appliedTerms = [
+      lesson.idea,
+      lesson.guide.heading,
+      ...lesson.guide.paragraphs,
+      lesson.guide.question,
+      lesson.guide.answer,
+      ...lesson.guide.terms,
+      lesson.tradeoff,
+      ...Object.values(lesson.designBrief ?? {}),
+      ...lesson.steps.map((s) => s.detail),
+    ].join(" ");
     entries.push({
       title: lesson.title,
       detail: [
@@ -191,22 +238,35 @@ export function searchIndex(): SearchEntry[] {
         lesson.summary,
       ].join(" · "),
       aliases: aliases[lesson.slug],
-      terms: [
-        lesson.idea,
-        lesson.guide.heading,
-        ...lesson.guide.paragraphs,
-        lesson.guide.question,
-        lesson.guide.answer,
-        ...lesson.guide.terms,
-        lesson.tradeoff,
-        ...Object.values(lesson.designBrief ?? {}),
-        ...lesson.steps.map((s) => s.detail),
-      ]
-        .filter(Boolean)
-        .join(" "),
+      terms: foundation
+        ? [
+            foundation.definition,
+            foundation.heading,
+            foundation.mechanism,
+            foundation.decision,
+            foundation.model.title,
+            ...foundation.model.items.flatMap((item) => [
+              item.term,
+              item.detail,
+            ]),
+            foundation.detail?.heading,
+            foundation.detail?.body,
+            foundation.question,
+            foundation.answer,
+            ...lesson.guide.terms,
+          ].join(" ")
+        : appliedTerms,
       href: url,
       type: "Lesson",
     });
+    if (foundation)
+      entries.push({
+        title: lesson.scenario,
+        detail: "System Design worked example · " + lesson.title,
+        terms: appliedTerms,
+        href: appliedUrl,
+        type: "Example",
+      });
     if (lesson.track === "system-design") {
       const graph = designTopologies[lesson.slug];
       entries.push({
@@ -218,7 +278,7 @@ export function searchIndex(): SearchEntry[] {
           ...graph.traces.map((t) => t.name),
           ...graph.edges.map((e) => e.label),
         ].join(" "),
-        href: url + "#architecture",
+        href: appliedUrl + "#architecture",
         type: "Diagram",
       });
     }
@@ -228,7 +288,7 @@ export function searchIndex(): SearchEntry[] {
         entries.push({
           title: section.title,
           detail: lesson.title + " · " + (section.note || lesson.sourceTitle),
-          href: url + "#" + id,
+          href: appliedUrl + "#" + id,
           type: "Section",
         });
         if (section.children) addSections(section.children, id);

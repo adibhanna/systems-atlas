@@ -62,14 +62,22 @@ export type Lesson = {
 export type TopicCard = Pick<
   Lesson,
   "slug" | "title" | "track" | "illustration" | "summary" | "order"
->;
+> & { format?: "Fundamental" | "Worked example" | "Case study" };
 export type SearchEntry = {
   terms?: string;
   aliases?: string[];
   title: string;
   detail: string;
   href: string;
-  type: "Lesson" | "Section" | "Diagram" | "Blog" | "Archive" | "Collection" | "Term";
+  type:
+    | "Lesson"
+    | "Example"
+    | "Section"
+    | "Diagram"
+    | "Blog"
+    | "Archive"
+    | "Collection"
+    | "Term";
 };
 export const tracks: Record<
   Track,

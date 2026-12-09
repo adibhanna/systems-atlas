@@ -22,7 +22,7 @@ export const collections: Record<Track, Collection> = {
     description:
       "Design a service from the first requirement to the day a dependency fails.",
     introduction:
-      "Start with a promise to a user. Estimate the traffic, choose who owns the data, and trace what happens when a machine goes quiet. Then put those decisions together in ten complete service designs.",
+      "Learn how requests travel, where data lives, and what can fail. Build up the fundamentals first, then apply them in worked examples and complete service designs.",
     firstLesson: "design-requirements",
     parts: [
       {
@@ -46,7 +46,7 @@ export const collections: Record<Track, Collection> = {
       {
         title: "Move work through time",
         introduction:
-          "Trace a message past a crash, an order across services, and a late event into a corrected report.",
+          "Learn how brokers record progress, how workflows survive partial failure, and how event time shapes an aggregate.",
         orders: [14, 15, 16],
       },
       {
@@ -56,13 +56,13 @@ export const collections: Record<Track, Collection> = {
         orders: [17, 18, 19, 20, 21, 22],
       },
       {
-        title: "Case studies · serving content",
+        title: "Serving content",
         introduction:
           "Design redirects, chat, feeds, streaming video, and product search. Each case includes a contract, a data model, and a failure exercise.",
         orders: [23, 24, 25, 26, 27],
       },
       {
-        title: "Case studies · coordinating change",
+        title: "Coordinating change",
         introduction:
           "Reserve a seat, post a transfer, sync a file, send a notification, and ingest metrics. Follow each acknowledgment back to the state that justifies it.",
         orders: [28, 29, 30, 31, 32],
@@ -184,5 +184,7 @@ export function collectionParts(id: Track, cards: TopicCard[]) {
 }
 
 export function collectionPlate(id: Track) {
-  return "/plates/" + id + (id === "system-design" ? ".svg" : ".webp");
+  return id === "system-design"
+    ? "/plates/request-path.svg"
+    : "/plates/" + id + ".webp";
 }

@@ -1,3 +1,176 @@
+.legacy-example-link {
+  display: none;
+}
+.legacy-example-link:target,
+.course-crosslink {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  padding: 11px 0;
+  color: var(--track-color);
+  font-size: 14px;
+  font-weight: 600;
+}
+.course-crosslink span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+.course-crosslink:hover,
+.legacy-example-link:hover {
+  text-decoration: underline;
+}
+.concept-figure {
+  margin: 23px 0 19px;
+  border: 1px solid #d9d2df;
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--surface);
+}
+.concept-figure figcaption {
+  padding: 14px 17px;
+  background: var(--track-wash);
+  color: var(--track-color);
+  font-weight: 650;
+  font-size: 16px;
+  line-height: 1.45;
+}
+.concept-figure dl,
+.primer-definitions {
+  margin: 0;
+}
+.concept-figure dl > div,
+.primer-definitions > div {
+  display: grid;
+  grid-template-columns: minmax(95px, 0.7fr) minmax(0, 2fr);
+  align-items: baseline;
+  gap: 8px 18px;
+  border-top: 1px solid var(--line);
+  padding: 10px 17px;
+}
+.concept-figure dt,
+.primer-definitions dt,
+.concept-stop {
+  font-size: 14px;
+  font-weight: 650;
+}
+.concept-figure dd,
+.primer-definitions dd,
+.concept-figure ol li p {
+  margin: 0;
+  font: 400 14px/1.55 var(--sans);
+  color: var(--muted);
+}
+.concept-formula figcaption {
+  padding: clamp(16px, 2.5vw, 30px);
+  background: #393047;
+  color: #fff8e9;
+  font: 400 clamp(19px, 1.85vw, 26px)/1.45 var(--mono);
+  letter-spacing: -0.045em;
+}
+.concept-path ol {
+  display: flex;
+  list-style: none;
+  margin: 0;
+  padding: 0 16px 15px;
+  gap: 16px;
+}
+.concept-path li {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.concept-stop {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--track-color);
+  margin: 14px 0 6px;
+}
+.concept-stop svg {
+  margin-left: auto;
+  flex: none;
+}
+.primer-head h1 {
+  font-size: clamp(48px, 5.3vw, 88px);
+  line-height: 1.04;
+  margin: 12px 0;
+}
+.primer-head > p {
+  max-width: 62ch;
+  font-size: clamp(16px, 1.35vw, 20px);
+  line-height: 1.55;
+  color: var(--muted);
+}
+.primer-diagram {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(18px, 3vw, 40px);
+  margin: 24px 0 30px;
+  padding: 0 clamp(18px, 3vw, 40px) 0 0;
+  background: #f2eef6;
+  border: 1px solid #d9d2df;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.primer-diagram img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.primer-diagram figcaption {
+  max-width: 40ch;
+  color: #514959;
+  font-size: 14px;
+  line-height: 1.65;
+}
+.primer-diagram figcaption strong {
+  display: block;
+  margin-bottom: 5px;
+  color: #44325f;
+  font: 400 clamp(24px, 2vw, 32px)/1.1 var(--serif);
+}
+.primer-body {
+  max-width: 76ch;
+}
+.primer-definitions {
+  margin-top: 15px;
+}
+.primer-definitions > div {
+  padding-inline: 0;
+}
+@media (max-width: 640px) {
+  .primer-diagram {
+    grid-template-columns: 1fr;
+    gap: 0;
+    padding: 0;
+  }
+  .primer-diagram figcaption {
+    max-width: none;
+    padding: 12px 16px 16px;
+    border-top: 1px solid #d9d2df;
+  }
+  .concept-path ol {
+    flex-direction: column;
+    gap: 0;
+  }
+  .concept-stop {
+    justify-content: flex-start;
+    margin-top: 10px;
+  }
+  .concept-stop svg {
+    margin-left: 0;
+    transform: rotate(90deg);
+  }
+}
+@media (max-width: 450px) {
+  .concept-figure dl > div,
+  .primer-definitions > div {
+    grid-template-columns: 1fr;
+    row-gap: 3px;
+  }
+}
 .lesson-page {
   padding-top: 32px;
 }

@@ -1,0 +1,628 @@
+{
+  "design-requirements": {
+    "definition": "A requirement describes an outcome someone depends on. Before drawing a system, decide what it must do, which rules must always hold, and how someone outside it can tell that it worked.",
+    "heading": "Turn a promise into a test",
+    "mechanism": "A functional requirement names an action and its visible result. An invariant is a rule about the state after any allowed sequence of actions, including concurrent ones. A service level objective (SLO) sets a measurable target over a time window. These give you three different ways to evaluate the same design.",
+    "decision": "Write down who observes success, the conditions that count as failure, and what a caller may safely do after an ambiguous response. A service can meet its monthly latency target while violating a correctness rule in a single operation. Give each guarantee its own test.",
+    "model": {
+      "kind": "compare",
+      "title": "Three questions for a design brief",
+      "items": [
+        {
+          "term": "Behavior",
+          "detail": "What can the caller ask the system to do?"
+        },
+        {
+          "term": "Invariant",
+          "detail": "What must remain true after every accepted change?"
+        },
+        {
+          "term": "Objective",
+          "detail": "How often and how quickly must the behavior succeed?"
+        }
+      ]
+    },
+    "question": "Can a high success rate establish that an invariant holds?",
+    "answer": "A success rate counts outcomes over a window. One invalid state can break an invariant even when every request receives a successful response. Test the state across overlapping operations and retries."
+  },
+  "design-capacity": {
+    "definition": "Capacity is the amount of useful work a system can sustain while meeting its promises. An estimate connects user demand to the resources each operation consumes.",
+    "heading": "Keep the units attached",
+    "mechanism": "Start with arrivals per second over the busiest interval you expect to sustain. Multiply by work per arrival to estimate downstream requests, bytes per second, or CPU time. For retained data, multiply the write rate by record size and retention duration, then account for indexes and copies.",
+    "decision": "A daily average hides bursts, and adding workers only helps until another shared resource saturates. Measure sustainable throughput at the target latency, allow room for an instance failure, and revise the estimate with production measurements.",
+    "model": {
+      "kind": "formula",
+      "title": "Average in-flight work = throughput × average time in system",
+      "items": [
+        {
+          "term": "Throughput",
+          "detail": "Count completions per second over a stable interval."
+        },
+        {
+          "term": "Time in system",
+          "detail": "Include both waiting and execution time in seconds."
+        },
+        {
+          "term": "In-flight work",
+          "detail": "The product estimates how many operations are in progress on average."
+        }
+      ]
+    },
+    "question": "If throughput holds steady and response time doubles, what happens to concurrency?",
+    "answer": "In a stable system the average in-flight count doubles. Workers, connections, or queues must hold more outstanding work even though the completion rate is unchanged."
+  },
+  "design-latency": {
+    "definition": "Latency is the elapsed time a caller waits for an operation. The critical path is the longest chain of dependent work that must finish before the caller can receive a response.",
+    "heading": "Find which waits add together",
+    "mechanism": "Durations along a serial chain add. Independent branches that run concurrently can overlap, but a caller waiting for all of them waits for the slowest branch. Connection setup, queuing, and returning the response all consume part of the same deadline.",
+    "decision": "A percentile describes a distribution of individual observations. You cannot reconstruct the end-to-end p99 by adding the component p99s. Measure complete requests and use traces to locate slow spans on their critical paths.",
+    "model": {
+      "kind": "formula",
+      "title": "Completion time = serial work + longest required parallel branch",
+      "items": [
+        {
+          "term": "Serial work",
+          "detail": "A dependency can start only after its input is available."
+        },
+        {
+          "term": "Parallel work",
+          "detail": "Branches with independent inputs can start together."
+        },
+        {
+          "term": "Deadline",
+          "detail": "Pass the remaining time downstream so abandoned work can stop."
+        }
+      ]
+    },
+    "question": "Would speeding up a parallel branch always improve the response time?",
+    "answer": "Only if it shortens the critical path or frees a shared resource that delays it. A faster branch can finish earlier while the same slow branch still determines when the response is ready."
+  },
+  "design-boundaries": {
+    "definition": "A system boundary says which part of the design owns a decision, a piece of data, or a failure. Modules organize code. Services also communicate across a process or network boundary.",
+    "heading": "Place the authority for a change",
+    "mechanism": "Start with rules that need one consistent view of state. Keeping those decisions under one owner can make validation and atomic updates straightforward. Give other components an explicit interface to request a change or read the result.",
+    "decision": "Separate deployment can let two teams release independently or scale different workloads. It also introduces partial failures, version compatibility, and coordination over shared rules. Look for a responsibility that can change independently before adding a network call.",
+    "model": {
+      "kind": "compare",
+      "title": "Three boundaries to mark on a diagram",
+      "items": [
+        {
+          "term": "Code",
+          "detail": "Which module may change the representation?"
+        },
+        {
+          "term": "State",
+          "detail": "Which owner can accept or reject a write?"
+        },
+        {
+          "term": "Failure",
+          "detail": "Which callers can still make progress when this component stops?"
+        }
+      ]
+    },
+    "question": "Why can splitting two tables between services make a rule harder to enforce?",
+    "answer": "A rule that reads and updates both tables may lose its single transaction boundary. The design then needs coordination, a different ownership boundary, or an explicit period in which the rule can be repaired."
+  },
+  "design-api-contracts": {
+    "definition": "An API contract describes what a caller can send, what a successful response means, and which outcomes permit a retry. It includes behavior across requests as well as the shape of one message.",
+    "heading": "Specify what survives the next request",
+    "mechanism": "For a write, define validation, authorization, the point of commitment, and how the server recognizes a repeated request. For a list, define a total ordering, a tie-breaker, and what a cursor means. A cursor can mark a position while the underlying collection keeps changing.",
+    "decision": "A snapshot can keep the view stable across several pages at a cost in retained state or version history. If the contract permits a live view, document how inserts, removals, and changes to sort keys can affect the walk. Check permissions on every request.",
+    "model": {
+      "kind": "compare",
+      "title": "Parts of a predictable contract",
+      "items": [
+        {
+          "term": "Input",
+          "detail": "Which values, identities, and versions may the caller supply?"
+        },
+        {
+          "term": "Success",
+          "detail": "Which effects are complete when the server acknowledges the operation?"
+        },
+        {
+          "term": "Continuation",
+          "detail": "How can a caller retry a write or resume reading a list?"
+        }
+      ]
+    },
+    "question": "Does a deterministic ordering guarantee an unchanged second page?",
+    "answer": "The ordering resolves ties within a given view. Writes between requests can still change membership or move records. A stable snapshot or equivalent versioned view is a separate guarantee.",
+    "detail": {
+      "heading": "Choose the interaction pattern",
+      "body": "A request and response fit work with a clear end. A client that polls asks periodically whether anything changed, which trades simpler recovery for delay and repeated reads. Server-sent events carry a continuing flow from server to client. A WebSocket lets both ends initiate messages on an open connection. Long-lived connections still need rules for resuming, ordering, and handling a slow reader.",
+      "sourceTitle": "MDN’s WebSocket overview",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API"
+    }
+  },
+  "design-request-routing": {
+    "definition": "Routing directs a request to an instance that can serve it. Name resolution, transport security, backend selection, and application readiness each answer a different part of that problem.",
+    "heading": "Trace a new connection",
+    "mechanism": "A client resolves a hostname to an address. HTTPS establishes an authenticated, encrypted channel to its TLS endpoint. A proxy or load balancer can then direct traffic toward a ready backend. Later requests may reuse the connection or a cached address.",
+    "decision": "Stopping new assignments and finishing in-flight work are separate steps. Cached DNS answers and long-lived connections can outlast a routing change. Define a drain interval and decide how clients recover if the remaining work exceeds it.",
+    "model": {
+      "kind": "path",
+      "title": "From a name to a running process",
+      "items": [
+        {
+          "term": "Resolve",
+          "detail": "The resolver obtains an address for the hostname."
+        },
+        {
+          "term": "Connect",
+          "detail": "Client and endpoint establish a secure connection."
+        },
+        {
+          "term": "Route",
+          "detail": "The traffic handler selects a ready destination."
+        }
+      ]
+    },
+    "question": "Can a backend be alive and still be unsuitable for new requests?",
+    "answer": "Yes. It may be initializing, waiting for state, or draining for shutdown. Readiness controls new traffic while liveness helps decide whether a process should be restarted.",
+    "detail": {
+      "heading": "How a load balancer chooses",
+      "body": "A reverse proxy receives traffic on behalf of the service. A transport-layer balancer can route connections using addresses and ports. An HTTP-aware proxy can also use the hostname, path, or headers to choose a pool. Within the pool, round robin rotates among ready backends. Least connections favors the one with fewer active connections. Weighting can accommodate unequal machines. Counting connections is a rough signal when requests do very different amounts of work.",
+      "sourceTitle": "NGINX load-balancing methods",
+      "source": "https://nginx.org/en/docs/http/load_balancing.html"
+    }
+  },
+  "design-caching": {
+    "definition": "A cache keeps a reusable copy of a result closer to its reader. The design needs an authoritative source, a key that identifies interchangeable results, and a rule for how long a copy may be used.",
+    "heading": "Follow both paths of a read",
+    "mechanism": "On a hit the cache can serve a saved value. On a miss a reader fetches from the source and may fill the cache. A key must include every input that changes who can see a value or what value they should see. Time to live limits how long a particular entry can be reused after insertion.",
+    "decision": "An update can race an in-flight fill. An older value may arrive after invalidation and start a new lifetime in the cache. A revision check, versioned key, or coordinated invalidation can tighten the freshness guarantee. Coalescing simultaneous misses protects the source during a refill.",
+    "model": {
+      "kind": "compare",
+      "title": "What can happen at the cache",
+      "items": [
+        {
+          "term": "Hit",
+          "detail": "Reuse an eligible entry for this key and caller."
+        },
+        {
+          "term": "Miss",
+          "detail": "Read from the authority and consider saving the result."
+        },
+        {
+          "term": "Write",
+          "detail": "Update the authority and apply the chosen freshness rule."
+        }
+      ]
+    },
+    "question": "Why can an expired or deleted entry become stale again immediately?",
+    "answer": "A read started before the update can complete after invalidation and refill the old value. The fill path must verify its version or the design must explicitly tolerate that staleness.",
+    "detail": {
+      "heading": "Browser, CDN, or application cache?",
+      "body": "A browser cache can reuse a response for one client. A content delivery network (CDN) keeps eligible responses at shared edge locations and can spare a trip to the origin. An application cache can reuse the result of internal work across requests. Decide which responses may be shared, which headers affect the representation, and when each layer must revalidate. Sharing personalized data under a public cache key can expose it to the next reader.",
+      "sourceTitle": "HTTP caching in RFC 9111",
+      "source": "https://www.rfc-editor.org/rfc/rfc9111.html"
+    }
+  },
+  "design-rate-limiting": {
+    "definition": "Admission control decides which work a system accepts when demand can exceed capacity. A rate limit bounds admissions over time. A concurrency limit bounds how much work can be in flight at once.",
+    "heading": "Separate a burst from a sustained rate",
+    "mechanism": "A token bucket refills at a chosen rate up to a fixed capacity. An arriving operation spends tokens. Saved tokens allow a short burst, and the refill rate bounds the long-run admission rate. Choosing a bucket per tenant, route, or machine changes who shares the allowance.",
+    "decision": "Independent per-instance limits multiply as the fleet grows. Coordinating a global quota adds communication and can reduce availability during link failures. Bound waiting time as well as queue size so callers can react before their deadlines expire.",
+    "model": {
+      "kind": "formula",
+      "title": "Available tokens = min(capacity, previous tokens + refill)",
+      "items": [
+        {
+          "term": "Capacity",
+          "detail": "Limits the credit that can accumulate while a caller is idle."
+        },
+        {
+          "term": "Refill",
+          "detail": "Equals the configured rate multiplied by elapsed time."
+        },
+        {
+          "term": "Admission",
+          "detail": "Charge the operation only if enough credit is available."
+        }
+      ]
+    },
+    "question": "Why might a service need a concurrency limit as well as a rate limit?",
+    "answer": "If downstream work slows, each accepted request remains active longer. The same arrival rate can exhaust connections or memory. A concurrency limit also bounds the number of unfinished operations."
+  },
+  "design-data-models": {
+    "definition": "A data model describes how facts are represented, related, retrieved, and updated. An access pattern names a question the system must answer or a change it must make.",
+    "heading": "Work backward from the operation",
+    "mechanism": "List the keys, filters, sort order, result size, and freshness each important read needs. For writes, record what must change atomically. Relational tables can enforce relationships and support joins. Documents group fields read or written together. Key-value and object stores favor retrieval by an identifier.",
+    "decision": "Duplicating a fact in a projection can make a read cheap. Each copy then needs a known owner and an update or rebuild path. Compare the cost of maintaining those copies with the cost of assembling the answer at read time.",
+    "model": {
+      "kind": "compare",
+      "title": "Match the layout to the work",
+      "items": [
+        {
+          "term": "Relationship",
+          "detail": "Which facts need to be joined or constrained together?"
+        },
+        {
+          "term": "Aggregate",
+          "detail": "Which values are normally fetched and changed as one unit?"
+        },
+        {
+          "term": "Projection",
+          "detail": "Which derived view can be rebuilt from authoritative data?"
+        }
+      ]
+    },
+    "question": "What should you establish before adding a read-optimized copy of a record?",
+    "answer": "Identify the authority, how changes reach the copy, how stale it may be, and how to rebuild it. Those answers determine what a reader can trust after a delayed or missed update.",
+    "detail": {
+      "heading": "Separate transactional and analytical work",
+      "body": "A transaction-oriented store serves many small reads and writes over current records. An analytical store scans large sets of records for totals and trends. Column-oriented storage can read just the fields an aggregation needs. Normalizing transactional records keeps one authoritative representation of each fact. A denormalized read model can put frequently requested fields together when its update and repair costs are acceptable.",
+      "sourceTitle": "Azure Architecture Center’s data store models",
+      "source": "https://learn.microsoft.com/en-us/azure/architecture/data-guide/technology-choices/understand-data-store-models"
+    }
+  },
+  "design-indexes": {
+    "definition": "An index is an additional structure that helps locate records in a useful order. It trades storage and extra work during writes for less work during selected reads.",
+    "heading": "Think about the part of the index a query must visit",
+    "mechanism": "A composite B-tree sorts entries by the first indexed field, then the next within ties. An equality filter on the leading field can narrow a search to a contiguous range. Later fields can support a range scan or ordered traversal when the query matches that layout.",
+    "decision": "Every maintained index consumes space and increases the cost of changes to indexed values. A query that returns much of a table can be cheaper as a scan. Compare actual plans, row counts, and data distribution before keeping an index.",
+    "model": {
+      "kind": "path",
+      "title": "How an ordered index serves a range",
+      "items": [
+        {
+          "term": "Seek",
+          "detail": "Find the first index entry that can match."
+        },
+        {
+          "term": "Scan",
+          "detail": "Traverse neighboring entries while they remain in range."
+        },
+        {
+          "term": "Fetch",
+          "detail": "Read missing fields from the base record when necessary."
+        }
+      ]
+    },
+    "question": "Why might reversing the columns of a composite index change query cost?",
+    "answer": "The leading column determines which entries are adjacent. Matching a later column alone can scatter relevant entries across the index and force the engine to visit more of it.",
+    "detail": {
+      "heading": "Choose a structure for the question",
+      "body": "A hash index maps a value to a search location and serves equality lookups. A B-tree can also traverse an ordered range. An inverted index records which items contain a term and can narrow a text search by combining several term lists. Look at what comparisons the query needs to perform before choosing an index family.",
+      "sourceTitle": "PostgreSQL’s index types",
+      "source": "https://www.postgresql.org/docs/current/indexes-types.html"
+    }
+  },
+  "design-sharding": {
+    "definition": "Sharding divides a dataset among owners. A shard key determines where a record belongs. Replication places copies of data on multiple machines. A shard can itself have several replicas.",
+    "heading": "Check both distribution and locality",
+    "mechanism": "Hashing a key tends to disperse different key values. Range partitioning keeps neighboring values together, which helps range reads. For either approach, count traffic per key as well as the number of keys. One frequently updated key can saturate a single owner even when bytes are evenly distributed.",
+    "decision": "If a query lacks the shard key, it may need to ask many owners and combine their answers. Moving a shard under live traffic also requires a cutover rule so clients can find the current writer and acknowledged updates survive the move.",
+    "model": {
+      "kind": "compare",
+      "title": "Two ways to divide a key space",
+      "items": [
+        {
+          "term": "Hash partitioning",
+          "detail": "A hash maps keys to owners. Adjacent keys can live on different shards."
+        },
+        {
+          "term": "Range partitioning",
+          "detail": "An owner serves a contiguous interval. Traffic can concentrate at a busy edge."
+        }
+      ]
+    },
+    "question": "Will adding more shards always resolve a hot key?",
+    "answer": "If every update for that key still goes to one writer, its capacity has not changed. The design must change the unit of ownership, reduce the work per update, or serve suitable reads from copies.",
+    "detail": {
+      "heading": "What happens when membership changes?",
+      "body": "Computing a hash modulo the current server count can send many keys to different owners when that count changes. Consistent hashing assigns keys and ownership ranges in a stable space, so adding an owner moves selected ranges. Virtual nodes can divide a physical machine’s allocation into smaller pieces. The routing scheme still needs a handoff protocol for data and writes during a move.",
+      "sourceTitle": "Dynamo’s partitioning algorithm",
+      "source": "https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf"
+    }
+  },
+  "design-consistency": {
+    "definition": "A consistency guarantee defines which versions readers are allowed to observe when data has multiple copies or writers. Choose the guarantee for a specific operation and observer.",
+    "heading": "Read a history from the caller’s point of view",
+    "mechanism": "Read-your-writes means a caller’s later reads reflect its completed changes or newer state. Eventual consistency allows replicas to differ temporarily and converge when updates stop and communication resumes. Linearizability makes operations appear to take effect in a single order that respects real-time precedence.",
+    "decision": "During a network partition, replicas on opposite sides cannot both guarantee a successful response to every operation and preserve linearizability for the same shared item. Decide which operations may wait, fail, or return an older value. Record which promise each path makes.",
+    "model": {
+      "kind": "compare",
+      "title": "What each promise lets a reader infer",
+      "items": [
+        {
+          "term": "Eventual convergence",
+          "detail": "Copies that receive all changes can agree after updates stop."
+        },
+        {
+          "term": "Read-your-writes",
+          "detail": "A session can observe its own completed changes."
+        },
+        {
+          "term": "Linearizability",
+          "detail": "A read starting after a completed write sees that write or a later one."
+        }
+      ]
+    },
+    "question": "Does a user seeing their own update prove every other user can see it?",
+    "answer": "Read-your-writes applies to that session. Other sessions may still read older replicas. A stronger global guarantee requires a protocol that coordinates which versions all readers may observe.",
+    "detail": {
+      "heading": "How replicas agree on a history",
+      "body": "In a leader-based design, the leader orders writes and followers copy them. An asynchronous follower can serve an older version. Waiting for replica acknowledgments can improve durability and increase write latency. Consensus protocols such as Raft coordinate leadership and which entries are committed using intersecting majorities and ordering rules. In a three-voter group, two can form a majority. A lone isolated voter cannot commit a conflicting new history under that protocol.",
+      "sourceTitle": "Google SRE on distributed consensus",
+      "source": "https://sre.google/sre-book/managing-critical-state/"
+    }
+  },
+  "design-transactions": {
+    "definition": "A transaction groups changes into one unit. Atomicity governs whether the group takes effect together. Isolation governs how overlapping transactions may observe and affect one another.",
+    "heading": "Protect the decision as well as the write",
+    "mechanism": "A read followed by a write can race another transaction that used the same original value. A conditional update lets the store check a condition as part of the write. Constraints, locks, or serializable transactions can protect rules spanning more records, depending on the database and the rule.",
+    "decision": "Stronger coordination can increase waiting or cause a transaction to abort. Retry a serialization failure from the beginning using fresh reads. Side effects outside the database need their own recovery or deduplication strategy.",
+    "model": {
+      "kind": "compare",
+      "title": "Properties to check at commit",
+      "items": [
+        {
+          "term": "Atomicity",
+          "detail": "All changes in the transaction take effect together or none do."
+        },
+        {
+          "term": "Isolation",
+          "detail": "The chosen level constrains what concurrent operations can observe."
+        },
+        {
+          "term": "Durability",
+          "detail": "Committed changes survive the failures covered by the store’s contract."
+        }
+      ]
+    },
+    "question": "Why can two atomic transactions still make a joint decision that breaks a rule?",
+    "answer": "Both can read compatible old state and write different rows. If the isolation level allows that interleaving, atomic writes alone cannot protect the rule across rows.",
+    "detail": {
+      "heading": "Read committed, snapshots, and serializability",
+      "body": "Under PostgreSQL’s read committed isolation each statement sees a committed snapshot as of its start, so two reads in one transaction can see different results. Repeatable read gives a transaction a stable snapshot and can still permit anomalies across concurrent decisions. Serializable execution ensures the committed outcome matches some serial order. Plans that rely on that guarantee must handle an abort and retry the full decision.",
+      "sourceTitle": "PostgreSQL transaction isolation",
+      "source": "https://www.postgresql.org/docs/current/transaction-iso.html"
+    }
+  },
+  "design-messaging": {
+    "definition": "Messaging separates the time a producer accepts work from the time a consumer processes it. The delivery contract determines how long a message survives, who can read it, and when progress is recorded.",
+    "heading": "Identify which acknowledgment you have",
+    "mechanism": "A broker acknowledgment confirms the broker reached its configured persistence condition. A worker acknowledgment or offset records progress on the consuming side. A work queue can distribute jobs among workers. A retained stream lets independent consumer groups track their own positions and replay history.",
+    "decision": "A crash between applying an effect and recording progress can cause delivery again. Recording progress first can lose the effect. Make effects idempotent, or commit the effect and progress atomically where the storage boundary permits it.",
+    "model": {
+      "kind": "path",
+      "title": "Two separate records of progress",
+      "items": [
+        {
+          "term": "Publish",
+          "detail": "The broker accepts the message under its durability policy."
+        },
+        {
+          "term": "Apply",
+          "detail": "A consumer computes or commits the intended effect."
+        },
+        {
+          "term": "Acknowledge",
+          "detail": "The consumer records the completed work or advances its position."
+        }
+      ]
+    },
+    "question": "Can an empty queue establish that every intended effect was performed?",
+    "answer": "It tells you what the broker currently has available under its delivery rules. Early acknowledgment, expiry, and diverted messages can all leave the queue empty while work is unfinished."
+  },
+  "design-workflows": {
+    "definition": "A distributed workflow coordinates a change across several state owners. Each owner can make a local transaction. A durable record of progress helps the whole operation resume or compensate after failure.",
+    "heading": "Bridge the gap between a write and its message",
+    "mechanism": "A transactional outbox stores a state change and a message to send in the same local transaction. A separate relay publishes committed messages and may publish a duplicate. A saga coordinates local steps and records what to do if a later step fails.",
+    "decision": "Compensation is a new business operation with its own failure modes. Some effects cannot be reversed. Keep stable identifiers for retries, define when progress becomes visible, and give unresolved work a repair path.",
+    "model": {
+      "kind": "path",
+      "title": "From local commit to the next owner",
+      "items": [
+        {
+          "term": "Record",
+          "detail": "Commit the local change and an outbox entry together."
+        },
+        {
+          "term": "Relay",
+          "detail": "Publish the saved message and track delivery progress."
+        },
+        {
+          "term": "Continue",
+          "detail": "The next owner recognizes repeat deliveries and records the outcome of its step."
+        }
+      ]
+    },
+    "question": "Why does an outbox still require a receiver that can handle repeated messages?",
+    "answer": "The relay can publish successfully and crash before recording the send. Its next attempt can repeat the message, even though the originating state change was committed only once."
+  },
+  "design-stream-processing": {
+    "definition": "Stream processing computes results from events as they arrive. Event time records when the underlying action occurred. Processing time records when the system handles it. The two clocks can disagree about order.",
+    "heading": "Decide when a result can be emitted and revised",
+    "mechanism": "Group events into windows using the clock that matches the question. A watermark estimates how far event time has progressed. A trigger controls when to emit a result, and a lateness policy determines whether a later arrival can revise it. A materialized view stores the current derived answer for readers.",
+    "decision": "Keeping windows open longer can improve completeness and increases retained state. Rebuilding a view requires enough input history, version-compatible logic, and a strategy for duplicates. A replay should produce a well-defined result for external readers.",
+    "model": {
+      "kind": "compare",
+      "title": "Three times to distinguish",
+      "items": [
+        {
+          "term": "Event time",
+          "detail": "Determines which event-time window receives a record."
+        },
+        {
+          "term": "Arrival time",
+          "detail": "Records when the system first received the data."
+        },
+        {
+          "term": "Processing time",
+          "detail": "Determines when the processing system actually handles the record."
+        }
+      ]
+    },
+    "question": "Does a watermark guarantee that no earlier event can arrive?",
+    "answer": "A watermark is a progress estimate subject to the source’s assumptions. Delayed events may still arrive. The pipeline must specify whether to revise the result, divert the event, or discard it."
+  },
+  "design-regions": {
+    "definition": "A failure domain is a set of components that can fail together. Keeping a recoverable copy in another domain can help a service survive a regional outage. A recovery plan specifies how to use it safely.",
+    "heading": "Set two recovery objectives",
+    "mechanism": "The recovery time objective (RTO) is the target time to restore the required service. The recovery point objective (RPO) describes the tolerable loss of recent data, expressed as time. Replicating asynchronously leaves a window of acknowledged changes that may be absent at the standby.",
+    "decision": "Promotion requires deciding that the new site may write and preventing the old site from accepting conflicting changes. A backup protects against some errors that replication quickly copies. Rehearse restoration, promotion, traffic changes, and reconciliation with measured times.",
+    "model": {
+      "kind": "compare",
+      "title": "Two clocks in a recovery plan",
+      "items": [
+        {
+          "term": "RPO · data loss",
+          "detail": "How far before the disruption may the recovered data stop?"
+        },
+        {
+          "term": "RTO · downtime",
+          "detail": "How long after disruption may restoration take?"
+        }
+      ]
+    },
+    "question": "Can a standby be ready within the time target and still miss the data target?",
+    "answer": "Yes. Promotion may finish quickly even if replication was far behind. Measure how old the recovered state is as well as how long clients wait for usable service.",
+    "detail": {
+      "heading": "How failure spreads between dependencies",
+      "body": "A slow dependency can occupy callers’ connection pools until healthy work also stalls. A deadline bounds waiting. A retry budget limits extra attempts, and backoff with jitter spreads those attempts over time. A circuit breaker can temporarily stop calls to an unhealthy dependency and later admit probes. Decide which work is safe to retry and which partial result the caller may accept when that dependency is unavailable.",
+      "sourceTitle": "Google SRE on cascading failures",
+      "source": "https://sre.google/sre-book/addressing-cascading-failures/"
+    }
+  },
+  "design-observability": {
+    "definition": "Observability is the ability to understand a system’s behavior from the evidence it emits. A service level indicator measures a user-visible outcome. An objective sets its target, and an error budget expresses the allowed shortfall.",
+    "heading": "Start with the measurement at the boundary",
+    "mechanism": "Define eligible operations and the condition that makes each one good. For a request-based indicator, divide good outcomes by eligible outcomes in a specified window. Metrics summarize many operations, traces connect work across components, and logs record individual events.",
+    "decision": "An error-budget burn rate compares the observed bad fraction with the fraction the objective allows. A useful alert accounts for both speed and sustained impact. Inspect traces, logs, and saturation after identifying which users and operations experienced the symptom.",
+    "model": {
+      "kind": "formula",
+      "title": "Allowed bad outcomes = eligible outcomes × (1 − target)",
+      "items": [
+        {
+          "term": "Eligible outcomes",
+          "detail": "Use the agreed population and observation window."
+        },
+        {
+          "term": "Target",
+          "detail": "Express the required good fraction as a value between zero and one."
+        },
+        {
+          "term": "Budget",
+          "detail": "Count the failures or slow outcomes that the target permits."
+        }
+      ]
+    },
+    "question": "Why can a healthy average latency coexist with a missed latency objective?",
+    "answer": "An average can hide a slow tail. If the objective counts requests completing within a deadline, a small group can repeatedly miss that deadline even while most requests are fast.",
+    "detail": {
+      "heading": "Four signals to read together",
+      "body": "Traffic tells you how much work is arriving. Latency measures how long it takes to finish. Errors count outcomes that failed the intended contract. Saturation shows how close a constrained resource is to running out of room. A rising queue alongside flat completion rates points to waiting that success counts alone may hide.",
+      "sourceTitle": "Google SRE’s monitoring guidance",
+      "source": "https://sre.google/sre-book/monitoring-distributed-systems/"
+    }
+  },
+  "design-isolation": {
+    "definition": "Tenant isolation keeps one customer’s data, permissions, and resource consumption within its assigned boundaries. A data lifecycle follows information through creation, sharing, retention, and deletion.",
+    "heading": "Carry identity across every boundary",
+    "mechanism": "Authentication establishes the caller’s identity. Authorization checks whether that identity can perform an operation on a specific resource. Bind tenant context to the authenticated identity and enforce it in reads, writes, cache keys, background jobs, and exports.",
+    "decision": "Shared storage can simplify operations while requiring consistent checks on each access path. Separate databases can strengthen operational isolation and add provisioning and migration work. For deletion, track derived copies and the policy for restoring old backups.",
+    "model": {
+      "kind": "path",
+      "title": "Where a tenant boundary must hold",
+      "items": [
+        {
+          "term": "Entry",
+          "detail": "Identify the caller and the tenant they may act for."
+        },
+        {
+          "term": "Access",
+          "detail": "Constrain operations to authorized data and resource limits."
+        },
+        {
+          "term": "Copies",
+          "detail": "Preserve ownership and retention rules in downstream data."
+        }
+      ]
+    },
+    "question": "Why does checking a tenant at the API gateway leave further work to do?",
+    "answer": "Workers, caches, and exports can read or copy data later. Each path needs enough trusted context to enforce the same ownership rules, even after the original request has ended.",
+    "detail": {
+      "heading": "Where trust changes hands",
+      "body": "Mark every place data or authority crosses into another process, account, or operator role. Give each identity only the permissions its work requires. Protect data in transit and at rest, and control who can use decryption keys. A service allowed to decrypt data still needs authorization for each caller. Keep enough audit history to reconstruct who accessed which resource and why.",
+      "sourceTitle": "Google’s design for least privilege",
+      "source": "https://google.github.io/building-secure-and-reliable-systems/raw/ch05.html"
+    }
+  },
+  "design-migrations": {
+    "definition": "A migration changes live code or data while versions may overlap. A compatible transition lets old and new readers, writers, and background jobs continue operating through that overlap.",
+    "heading": "Expand, migrate, then contract",
+    "mechanism": "First add a representation both versions can tolerate. Deploy compatible code, copy existing data in bounded batches, and verify that new changes continue to arrive correctly. Switch the read path when observed parity supports it. Remove the old form after its last consumer and rollback window are gone.",
+    "decision": "Backfill rate consumes the same capacity as foreground traffic. A retryable, resumable job makes pauses and throttling possible. Watch recent writes separately from historical records so a successful bulk copy cannot mask ongoing divergence.",
+    "model": {
+      "kind": "path",
+      "title": "Three phases of a compatible change",
+      "items": [
+        {
+          "term": "Expand",
+          "detail": "Introduce the new form while the old one remains readable."
+        },
+        {
+          "term": "Migrate",
+          "detail": "Bring existing and incoming data forward, then verify both."
+        },
+        {
+          "term": "Contract",
+          "detail": "Retire the old form once all dependent versions have left."
+        }
+      ]
+    },
+    "question": "When does rolling back the code stop being a safe recovery option?",
+    "answer": "When the old version can no longer interpret or reconstruct data written by the new one. Keep compatibility or a tested conversion path for as long as that rollback is promised."
+  },
+  "design-cost": {
+    "definition": "Unit cost is the resource spend required for one useful outcome. Headroom is spare capacity available for bursts or failures. Together they let you reason about efficiency while preserving the service’s operating margin.",
+    "heading": "Choose a denominator a user would recognize",
+    "mechanism": "Measure the full cost of delivering a successful operation across compute, storage, network traffic, and background work. Fixed capacity costs remain when demand falls. Retries and failures can raise the numerator without increasing useful output.",
+    "decision": "Graceful degradation preserves essential behavior when demand exceeds the available budget. Identify optional work, set a threshold for reducing it, and restore it only after recovery is sustained. Evaluate changes against both unit cost and the user-visible objective.",
+    "model": {
+      "kind": "formula",
+      "title": "Unit cost = total attributable spend ÷ successful outcomes",
+      "items": [
+        {
+          "term": "Spend",
+          "detail": "Include the dependencies and background activity needed to deliver the outcome."
+        },
+        {
+          "term": "Useful output",
+          "detail": "Count completed user operations once, even when they required retries."
+        },
+        {
+          "term": "Window",
+          "detail": "Use the same population and interval for the numerator and denominator."
+        }
+      ]
+    },
+    "question": "Can a lower cost per request hide a more expensive service for users?",
+    "answer": "Yes. A system can process many cheap retries while completing fewer useful operations. Cost per successful outcome reveals the extra activity and makes the comparison meaningful."
+  },
+  "design-review": {
+    "definition": "A design review connects an architectural choice to its assumptions, evidence, and failure conditions. A load test checks what happens when arrivals, data, or dependencies approach the limits assumed by the design.",
+    "heading": "Give an assumption a measurable failure condition",
+    "mechanism": "State the workload, resources, success criterion, and observation window. In an open load model new work arrives independently of previous completions. In a closed model a fixed set of clients waits for responses before sending more. Choose the model that matches the demand the service will see.",
+    "decision": "A short steady run can hide a growing queue, delayed cleanup, or slow recovery. Observe queue depth, latency, errors, and recovery after the load stops. Record why a design was chosen, which alternatives were considered, and the evidence that would reopen the decision.",
+    "model": {
+      "kind": "compare",
+      "title": "What each load model holds fixed",
+      "items": [
+        {
+          "term": "Open arrivals",
+          "detail": "Arrival rate is controlled. In-flight work can grow as the system slows."
+        },
+        {
+          "term": "Closed clients",
+          "detail": "Client population is controlled. Slower responses reduce the offered rate."
+        }
+      ]
+    },
+    "question": "Why could a test report a stable success rate while the system falls behind?",
+    "answer": "Completed requests can keep succeeding while arrivals accumulate in a queue. Compare arrival and completion rates, queue age, and latency across the whole run to see whether the system reaches a sustainable state."
+  }
+}

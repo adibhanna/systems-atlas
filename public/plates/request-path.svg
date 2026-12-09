@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="280" viewBox="0 0 540 280" role="img" aria-labelledby="title desc">
+  <title id="title">The path of a request</title>
+  <desc id="desc">A client sends a request to a service. The service reads or writes durable state in a store, receives a result, and responds to the client.</desc>
+  <defs>
+    <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0v22" fill="none" stroke="#6d5f8c" opacity=".10"/></pattern>
+    <marker id="out" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="m1 1 5.5 3L1 7" fill="none" stroke="#62438d" stroke-width="1.6"/></marker>
+    <marker id="back" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="m1 1 5.5 3L1 7" fill="none" stroke="#276954" stroke-width="1.6"/></marker>
+  </defs>
+  <rect width="540" height="280" fill="#f2eef6"/><rect width="540" height="280" fill="url(#grid)"/>
+  <g font-family="system-ui,sans-serif" text-anchor="middle">
+    <g fill="none" stroke="#62438d" stroke-width="2" marker-end="url(#out)"><path d="M105 131h107"/><path d="M325 131h102"/></g>
+    <g fill="none" stroke="#276954" stroke-width="2" stroke-dasharray="4 4" marker-end="url(#back)"><path d="M213 155H109"/><path d="M427 155H326"/></g>
+    <g fill="#44325f" font-size="16"><text x="158" y="117">request</text><text x="376" y="117">read / write</text></g>
+    <g fill="#235d49" font-size="15"><text x="158" y="180">response</text><text x="376" y="180">result</text></g>
+    <g stroke="#433457" stroke-width="2.5" stroke-linejoin="round">
+      <rect x="31" y="109" width="66" height="49" rx="5" fill="#fbfafc"/><path d="M33 120h62" fill="none"/><circle cx="40" cy="115" r="1.6" fill="#75569a" stroke="none"/><circle cx="45" cy="115" r="1.6" fill="#75569a" stroke="none"/><path d="m54 133-6 5 6 5m12-10 6 5-6 5m-5-12-3 13" fill="none" stroke-width="1.8"/>
+      <rect x="223" y="104" width="91" height="67" rx="7" fill="#71559a"/><path d="M234 120h69m-69 17h69m-69 17h69" stroke="#e2d7ef" stroke-width="1.6"/><g fill="#fff" stroke="none"><circle cx="297" cy="115" r="2"/><circle cx="297" cy="132" r="2"/><circle cx="297" cy="149" r="2"/></g>
+      <path d="M440 112c0-13 66-13 66 0v46c0 13-66 13-66 0Z" fill="#bfd9cb"/><ellipse cx="473" cy="112" rx="33" ry="9" fill="#e2ede6"/><path d="M440 127c0 13 66 13 66 0m-66 16c0 13 66 13 66 0" fill="none" stroke-width="1.6"/>
+    </g>
+    <g fill="#2f2937" font-size="21" font-weight="650"><text x="64" y="212">Client</text><text x="268" y="212">Service</text><text x="473" y="212">Store</text></g>
+  </g>
+  <g fill="none" stroke="#8b809a" stroke-width="1.4"><path d="M17 32V17h15m476 0h15v15M17 248v15h15m476 0h15v-15"/></g>
+</svg>

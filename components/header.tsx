@@ -449,9 +449,16 @@ export function Header({ lessons }: { lessons: CurrentLesson[] }) {
     "/archive": "Essay archive",
     "/engineering-blogs": "Engineering blogs",
   };
-  const title =
-    current?.title ??
-    (currentTrack ? tracks[currentTrack].name : (names[pathname] ?? "Page"));
+  const isExample = current && pathname.endsWith("/example");
+  const isPrimer = pathname === "/collections/system-design/fundamentals";
+  const title = isExample
+    ? "Worked example"
+    : isPrimer
+      ? "Anatomy of a system"
+      : (current?.title ??
+        (currentTrack
+          ? tracks[currentTrack].name
+          : (names[pathname] ?? "Page")));
   useEffect(() => {
     const handle = (event: globalThis.KeyboardEvent) => {
       const typing =
@@ -498,11 +505,17 @@ export function Header({ lessons }: { lessons: CurrentLesson[] }) {
           <nav className="utility-crumb" aria-label="Breadcrumb">
             <Link href="/">Handbook</Link>
             <ChevronRight size={13} aria-hidden="true" />
-            {current && currentTrack && (
+            {(current || isPrimer) && currentTrack && (
               <>
                 <Link href={"/collections/" + currentTrack}>
                   {tracks[currentTrack].name}
                 </Link>
+                <ChevronRight size={13} aria-hidden="true" />
+              </>
+            )}
+            {isExample && (
+              <>
+                <Link href={"/learn/" + current.slug}>{current.title}</Link>
                 <ChevronRight size={13} aria-hidden="true" />
               </>
             )}
