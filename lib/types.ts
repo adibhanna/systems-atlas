@@ -69,7 +69,7 @@ export type SearchEntry = {
   title: string;
   detail: string;
   href: string;
-  type: "Lesson" | "Section" | "Blog" | "Archive" | "Collection" | "Term";
+  type: "Lesson" | "Section" | "Diagram" | "Blog" | "Archive" | "Collection" | "Term";
 };
 export const tracks: Record<
   Track,

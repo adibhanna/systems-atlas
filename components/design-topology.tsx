@@ -1,171 +1,176 @@
+"use client";
+
+import { useState } from "react";
+import {
+  ArrowRight,
+  BookOpen,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  GitBranch,
+  ListOrdered,
+  Network,
+} from "lucide-react";
 import type { DesignTopology } from "@/lib/design-topologies";
+import { ArchitectureMap, MessageSequence } from "./architecture-diagrams";
 
-type MapNode = DesignTopology["nodes"][number];
-type DiagramProps = { graph: DesignTopology; slug: string; title: string };
-
-function position(node: MapNode, portrait: boolean) {
-  if (portrait) return { x: 56 + node.row * 115, y: 28 + node.column * 62 };
-  return { x: 58 + node.column * 120, y: 26 + node.row * 57 };
-}
-
-function NodeSymbol({ node, portrait }: { node: MapNode; portrait: boolean }) {
-  const { x, y } = position(node, portrait);
-  const split = portrait && node.label.length > 12 ? node.label.indexOf(" ") : -1;
-  const lines =
-    split === -1 ? [node.label] : [node.label.slice(0, split), node.label.slice(split + 1)];
-  const store = node.kind === "store";
-  const height = portrait ? 18 : 14;
-  const baseline = (store ? 7 : 4) - (lines.length === 2 ? 6 : 0);
+export function DesignTopologyFigure({ graph, slug }: { graph: DesignTopology; slug: string }) {
+  const [view, setView] = useState(0);
+  const [step, setStep] = useState(0);
+  const trace = view ? graph.traces[view - 1] : undefined;
+  const connections = trace ? trace.events : graph.edges;
+  const current = connections[step];
+  const names = new Map(graph.nodes.map((n) => [n.id, n.label]));
+  function changeView(index: number) {
+    if (index === view) return;
+    setStep(0);
+    setView(index);
+  }
   return (
-    <g transform={`translate(${x} ${y})`} className={"map-node " + node.kind}>
-      {store ? (
-        <>
-          <path d={`M-51 ${5 - height} c0 -9 102 -9 102 0 V${height - 4} c0 9 -102 9 -102 0 Z`} />
-          <path className="map-detail" d={`M-51 ${5 - height} c0 7 102 7 102 0`} />
-        </>
-      ) : (
-        <>
-          <rect
-            x="-51"
-            y={-height}
-            width="102"
-            height={2 * height}
-            rx={node.kind === "queue" ? 1 : 5}
-          />
-          {node.kind === "queue" && (
-            <path
-              className="map-detail"
-              d={`M-46 ${3 - height} V${height - 3} M46 ${3 - height} V${height - 3}`}
-            />
-          )}
-        </>
-      )}
-      <text textAnchor="middle">
-        {lines.map((line, i) => (
-          <tspan key={line} x="0" y={baseline + i * 12}>
-            {line}
-          </tspan>
-        ))}
-      </text>
-    </g>
-  );
-}
-
-function TopologyDiagram({
-  graph,
-  slug,
-  title,
-  nodes,
-  portrait = false,
-}: DiagramProps & {
-  nodes: Map<string, MapNode>;
-  portrait?: boolean;
-}) {
-  const layout = portrait ? "portrait" : "landscape";
-  const id = slug + "-map-" + layout;
-  return (
-    <svg
-      className={"case-map-" + layout}
-      viewBox={portrait ? "0 0 342 242" : "0 0 476 166"}
-      role="img"
-      aria-labelledby={id + "-title"}
-      aria-describedby={id + "-description"}
+    <section
+      className="architecture-section"
+      id="architecture"
+      aria-labelledby={slug + "-architecture"}
     >
-      <title id={id + "-title"}>{title + " architecture"}</title>
-      <desc id={id + "-description"}>
-        {graph.edges
-          .map(
-            (edge) =>
-              nodes.get(edge.from)!.label +
-              " to " +
-              nodes.get(edge.to)!.label +
-              ". " +
-              edge.purpose,
-          )
-          .join(" ")}
-      </desc>
-      <defs>
-        {["request", "background"].map((kind) => (
-          <marker
-            key={kind}
-            id={id + "-" + kind}
-            markerWidth="5"
-            markerHeight="5"
-            viewBox="0 0 8 8"
-            refX="7"
-            refY="4"
-            orient="auto"
-          >
-            <path
-              d="M1 1 7 4 1 7"
-              fill="none"
-              stroke={kind === "request" ? "#66517e" : "#36705c"}
-              strokeWidth="1.5"
-            />
-          </marker>
-        ))}
-      </defs>
-      {graph.edges.map((edge) => {
-        const from = position(nodes.get(edge.from)!, portrait);
-        const to = position(nodes.get(edge.to)!, portrait);
-        const dx = to.x - from.x;
-        const dy = to.y - from.y;
-        const inset = Math.min(
-          dx ? 53 / Math.abs(dx) : Infinity,
-          dy ? (portrait ? 22 : 17) / Math.abs(dy) : Infinity,
-        );
-        return (
-          <line
-            key={edge.from + "-" + edge.to}
-            x1={from.x + dx * inset}
-            y1={from.y + dy * inset}
-            x2={to.x - dx * inset}
-            y2={to.y - dy * inset}
-            stroke={edge.background ? "#36705c" : "#66517e"}
-            strokeWidth="1.7"
-            strokeDasharray={edge.background ? "4 3" : undefined}
-            markerEnd={"url(#" + id + "-" + (edge.background ? "background" : "request") + ")"}
-          >
-            <title>{edge.purpose}</title>
-          </line>
-        );
-      })}
-      {graph.nodes.map((node) => (
-        <NodeSymbol key={node.id} node={node} portrait={portrait} />
-      ))}
-    </svg>
-  );
-}
-
-export function DesignTopologyFigure({ graph, slug, title }: DiagramProps) {
-  const nodes = new Map(graph.nodes.map((node) => [node.id, node]));
-  return (
-    <figure className="case-map">
-      <TopologyDiagram graph={graph} slug={slug} title={title} nodes={nodes} />
-      <TopologyDiagram graph={graph} slug={slug} title={title} nodes={nodes} portrait />
-      <figcaption>
-        <span>
-          <i />
-          Request or lookup
-        </span>
-        <span>
-          <i />
-          Background work
-        </span>
-      </figcaption>
-      <details>
-        <summary>Read the connections</summary>
-        <ul>
-          {graph.edges.map((edge) => (
-            <li key={edge.from + "-" + edge.to}>
-              <strong>
-                {nodes.get(edge.from)!.label} → {nodes.get(edge.to)!.label}.
-              </strong>{" "}
-              {edge.purpose}
-            </li>
-          ))}
-        </ul>
-      </details>
-    </figure>
+      <header className="arch-heading">
+        <div className="eyebrow">
+          <GitBranch size={15} aria-hidden="true" /> Architecture
+        </div>
+        <h2 id={slug + "-architecture"}>{graph.heading}</h2>
+        <p>{graph.intro}</p>
+      </header>
+      <div className="architecture-figure">
+        <figure aria-labelledby={slug + "-architecture"}>
+          <div className="arch-view-list" role="group" aria-label="Choose an architecture diagram">
+            {["System map", ...graph.traces.map((t) => t.name)].map((title, i) => {
+              const Icon = i ? ListOrdered : Network;
+              return (
+                <button
+                  type="button"
+                  key={title}
+                  aria-pressed={view === i}
+                  onClick={() => changeView(i)}
+                >
+                  <Icon size={15} aria-hidden="true" />
+                  {title}
+                </button>
+              );
+            })}
+          </div>
+          <div className="arch-workspace">
+            <div className="arch-board">
+              <div className="arch-board-heading">
+                <strong>{trace ? "Message sequence" : "System topology"}</strong>
+                {trace ? (
+                  <span className="arch-time-label">Time runs down ↓</span>
+                ) : (
+                  <span className="arch-legend">
+                    <span>Direct</span>
+                    {graph.edges.some((e) => e.background) && (
+                      <span className="is-async">Background</span>
+                    )}
+                  </span>
+                )}
+              </div>
+              {trace ? (
+                <MessageSequence
+                  key={view}
+                  trace={trace}
+                  graph={graph}
+                  id={slug + "-sequence-" + view}
+                  active={step}
+                  select={setStep}
+                />
+              ) : (
+                <ArchitectureMap graph={graph} slug={slug} active={step} select={setStep} />
+              )}
+            </div>
+            <div className="arch-inspector">
+              <div className="arch-inspector-tools">
+                <span>
+                  {trace ? "Message" : "Connection"} {step + 1} of {connections.length}
+                </span>
+                <div>
+                  <button
+                    type="button"
+                    aria-label={trace ? "Previous message" : "Previous connection"}
+                    disabled={!step}
+                    onClick={() => setStep(step - 1)}
+                  >
+                    <ChevronLeft size={17} />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={trace ? "Next message" : "Next connection"}
+                    disabled={step === connections.length - 1}
+                    onClick={() => setStep(step + 1)}
+                  >
+                    <ChevronRight size={17} />
+                  </button>
+                </div>
+              </div>
+              <div className="arch-inspector-copy" aria-live="polite" aria-atomic="true">
+                <div className="arch-endpoints">
+                  {names.get(current.from)} <ArrowRight size={13} aria-hidden="true" />
+                  <span className="sr-only">to</span> {names.get(current.to)}
+                </div>
+                <h3>{current.label}</h3>
+                <p>{"detail" in current ? current.detail : current.purpose}</p>
+              </div>
+              {!trace && (
+                <div className="arch-scope">
+                  <strong>{graph.boundary.label}</strong>
+                  <p>{graph.boundary.note}</p>
+                </div>
+              )}
+            </div>
+          </div>
+          <figcaption className="arch-decision">
+            <strong>
+              <BookOpen size={15} aria-hidden="true" />
+              {trace ? "What this shows" : "Design decision"}
+            </strong>
+            <span>{trace ? trace.outcome : graph.decision}</span>
+          </figcaption>
+        </figure>
+        <details className="arch-transcript">
+          <summary>
+            Read the diagram as text <ChevronDown size={15} />
+          </summary>
+          <div>
+            <h3>System connections</h3>
+            <p>
+              <strong>{graph.boundary.label}.</strong> {graph.boundary.note}
+            </p>
+            <ol>
+              {graph.edges.map((e) => (
+                <li key={e.from + e.to}>
+                  <strong>
+                    {names.get(e.from)} → {names.get(e.to)}.
+                  </strong>{" "}
+                  {e.purpose}
+                </li>
+              ))}
+            </ol>
+            {graph.traces.map((t) => (
+              <div key={t.name}>
+                <h3>{t.name}</h3>
+                <ol>
+                  {t.events.map((e, i) => (
+                    <li key={i}>
+                      <strong>
+                        {names.get(e.from)} → {names.get(e.to)} · {e.label}.
+                      </strong>{" "}
+                      {e.detail}
+                    </li>
+                  ))}
+                </ol>
+                <p>{t.outcome}</p>
+              </div>
+            ))}
+          </div>
+        </details>
+      </div>
+    </section>
   );
 }

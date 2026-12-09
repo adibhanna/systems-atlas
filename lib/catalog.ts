@@ -6,6 +6,7 @@ import archive from "@/data/archive.json";
 import blogs from "@/data/blogs.json";
 import vocabularyData from "@/data/vocabulary.json";
 import { collectionIds, collections } from "./collections";
+import { designTopologies } from "./design-topologies";
 import {
   tracks,
   type Lesson,
@@ -206,6 +207,21 @@ export function searchIndex(): SearchEntry[] {
       href: url,
       type: "Lesson",
     });
+    if (lesson.track === "system-design") {
+      const graph = designTopologies[lesson.slug];
+      entries.push({
+        title: graph.heading,
+        detail: lesson.title + " · Architecture diagrams",
+        terms: [
+          graph.boundary.label,
+          ...graph.nodes.map((n) => n.label),
+          ...graph.traces.map((t) => t.name),
+          ...graph.edges.map((e) => e.label),
+        ].join(" "),
+        href: url + "#architecture",
+        type: "Diagram",
+      });
+    }
     function addSections(sections: Section[], prefix: string) {
       sections.forEach((section, index) => {
         const id = prefix + "-" + index;

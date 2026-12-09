@@ -109,6 +109,31 @@
 .collection-page-plate img {
   object-fit: cover;
 }
+.architecture-feature {
+  display: block;
+  background: #192c31;
+  border: 1px solid #294047;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.architecture-feature .collection-page-plate {
+  background: #192c31;
+  border: 0;
+  border-radius: 0;
+}
+.architecture-feature > span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 13px;
+  border-top: 1px solid #456059;
+  font-size: 13px;
+  font-weight: 600;
+  color: #f6dfb7;
+}
+.architecture-feature:hover > span {
+  text-decoration: underline;
+}
 .syllabus-part {
   display: grid;
   grid-template-columns: minmax(160px, 0.64fr) minmax(0, 1.4fr);

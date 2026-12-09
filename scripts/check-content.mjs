@@ -106,11 +106,92 @@ assert.equal(
 assert.equal(usedTerms.size, Object.keys(vocabulary).length);
 assert.equal(systemDesign.length, 32);
 assert.equal(systemDesign.filter((lesson) => lesson.designBrief).length, 10);
+const architectures = await read("architectures");
+assert.deepEqual(
+  Object.keys(architectures).sort(),
+  systemDesign.map((l) => l.slug).sort(),
+);
+const roles = new Set([
+  "client",
+  "cache",
+  "service",
+  "store",
+  "external",
+  "gateway",
+  "worker",
+  "index",
+  "queue",
+  "monitor",
+]);
 for (const [index, lesson] of systemDesign.entries()) {
   assert.equal(lesson.track, "system-design");
   assert.equal(lesson.order, index + 1);
   assert(lesson.sections.length >= 2);
   assert(lesson.related.length >= 2);
+  const graph = architectures[lesson.slug];
+  const nodeIds = new Set(graph.nodes.map((n) => n.id));
+  assert.equal(nodeIds.size, graph.nodes.length, lesson.slug);
+  assert.equal(
+    new Set(graph.nodes.map((n) => n.column + "," + n.row)).size,
+    nodeIds.size,
+    lesson.slug,
+  );
+  assert(
+    graph.nodes.every(
+      (n) =>
+        n.label &&
+        roles.has(n.kind) &&
+        Number.isInteger(n.column) &&
+        Number.isInteger(n.row),
+    ),
+    lesson.slug,
+  );
+  assert(
+    graph.heading &&
+      graph.intro &&
+      graph.decision &&
+      graph.boundary.note &&
+      graph.boundary.label,
+    lesson.slug,
+  );
+  assert(
+    graph.boundary.nodes.length >= 2 &&
+      graph.boundary.nodes.every((id) => nodeIds.has(id)),
+    lesson.slug,
+  );
+  assert(
+    graph.edges.length > 0 && graph.edges.every((e) => e.purpose),
+    lesson.slug,
+  );
+  assert.deepEqual(
+    new Set(graph.edges.flatMap((e) => [e.from, e.to])),
+    nodeIds,
+    lesson.slug,
+  );
+  assert.equal(graph.traces.length, 2, lesson.slug);
+  assert.equal(new Set(graph.traces.map((t) => t.name)).size, 2, lesson.slug);
+  for (const trace of graph.traces) {
+    assert(
+      trace.name && trace.outcome && trace.events.length >= 3,
+      lesson.slug,
+    );
+    assert(
+      trace.events.every((e) => e.detail),
+      lesson.slug,
+    );
+  }
+  for (const edge of [
+    ...graph.edges,
+    ...graph.traces.flatMap((t) => t.events),
+  ]) {
+    assert(
+      edge.label &&
+        edge.from !== edge.to &&
+        nodeIds.has(edge.from) &&
+        nodeIds.has(edge.to),
+      lesson.slug,
+    );
+  }
   for (const slug of lesson.related)
     assert(slug !== lesson.slug && lessonSlugs.has(slug), slug);
   if (lesson.designBrief) {

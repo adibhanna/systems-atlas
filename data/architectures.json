@@ -1,0 +1,4553 @@
+{
+  "design-requirements": {
+    "heading": "Who can give away bike 42?",
+    "intro": "Two riders can see the same green pin. Only the rental owner can grant the claim, and only the dock can confirm that the latch opened.",
+    "decision": "Keep the availability map cheap to read. Serialize claims for one bike at its owner and measure unlock success from the dock’s confirmation.",
+    "nodes": [
+      {
+        "id": "rider",
+        "label": "Rider app",
+        "kind": "client",
+        "column": 0,
+        "row": 1
+      },
+      {
+        "id": "map",
+        "label": "Nearby bikes",
+        "kind": "cache",
+        "column": 1,
+        "row": 0
+      },
+      {
+        "id": "rent",
+        "label": "Rental API",
+        "kind": "service",
+        "column": 1,
+        "row": 2
+      },
+      {
+        "id": "bike",
+        "label": "Bike claims",
+        "kind": "store",
+        "column": 2,
+        "row": 2
+      },
+      {
+        "id": "dock",
+        "label": "Dock latch",
+        "kind": "external",
+        "column": 3,
+        "row": 1
+      }
+    ],
+    "edges": [
+      {
+        "from": "rider",
+        "to": "map",
+        "label": "Find a bike",
+        "purpose": "The app reads a recently refreshed map. A green pin is a hint that makes discovery fast."
+      },
+      {
+        "from": "rider",
+        "to": "rent",
+        "label": "Ask to unlock",
+        "purpose": "The app sends the bike and a stable claim ID so the rider can recover an uncertain result."
+      },
+      {
+        "from": "rent",
+        "to": "bike",
+        "label": "Claim bike 42",
+        "purpose": "A conditional write admits one active rental for this bike. Competing requests meet here."
+      },
+      {
+        "from": "rent",
+        "to": "dock",
+        "label": "Open the latch",
+        "purpose": "The API sends an unlock command for the successful claim. The dock reports the physical result."
+      },
+      {
+        "from": "bike",
+        "to": "map",
+        "label": "Refresh availability",
+        "purpose": "A background update removes a claimed bike from future map reads.",
+        "background": true
+      }
+    ],
+    "traces": [
+      {
+        "name": "Unlock a bike",
+        "outcome": "Ava can start her ride when the dock confirms that it opened.",
+        "events": [
+          {
+            "from": "rider",
+            "to": "map",
+            "label": "Bike 42 is nearby",
+            "detail": "The map can lag a claim by another rider. Opening it spends no rental capacity."
+          },
+          {
+            "from": "rider",
+            "to": "rent",
+            "label": "Claim R1",
+            "detail": "Ava submits her intent with an identifier she can use again."
+          },
+          {
+            "from": "rent",
+            "to": "bike",
+            "label": "Available → held",
+            "detail": "Bike 42 changes state exactly once for this claim."
+          },
+          {
+            "from": "dock",
+            "to": "rent",
+            "label": "Latch opened",
+            "detail": "After the unlock command, the device reports the outcome that matters to the rider."
+          }
+        ]
+      },
+      {
+        "name": "Two riders race",
+        "outcome": "Bo receives an occupied result even while his map still shows the bike as available.",
+        "events": [
+          {
+            "from": "rider",
+            "to": "rent",
+            "label": "Bo submits R2",
+            "detail": "Bo saw the same pin before the background refresh arrived."
+          },
+          {
+            "from": "rent",
+            "to": "bike",
+            "label": "Claim if available",
+            "detail": "The store evaluates the condition against the current owner."
+          },
+          {
+            "from": "bike",
+            "to": "rent",
+            "label": "R1 already holds 42",
+            "detail": "No unlock command is issued for R2. The UI can offer another bike."
+          }
+        ]
+      }
+    ],
+    "boundary": {
+      "label": "Claim authority",
+      "nodes": [
+        "rent",
+        "bike"
+      ],
+      "note": "Both riders meet at the same decision for bike 42. The nearby-bikes cache has no authority to grant a rental."
+    }
+  },
+  "design-capacity": {
+    "heading": "Which part must carry the peak?",
+    "intro": "The load balancer spreads directory lookups across a fleet. A backing store sees the reads that reach it, even when an extra application instance is available.",
+    "decision": "Budget and test every shared dependency at the busiest sustainable rate. The spare covers one lost instance only while the remaining four can each deliver 150 requests per second.",
+    "nodes": [
+      {
+        "id": "clients",
+        "label": "Readers",
+        "kind": "client",
+        "column": 0,
+        "row": 1
+      },
+      {
+        "id": "lb",
+        "label": "Load balancer",
+        "kind": "gateway",
+        "column": 1,
+        "row": 1
+      },
+      {
+        "id": "pool",
+        "label": "Serving fleet",
+        "kind": "service",
+        "column": 2,
+        "row": 0
+      },
+      {
+        "id": "spare",
+        "label": "Reserve instance",
+        "kind": "service",
+        "column": 2,
+        "row": 2
+      },
+      {
+        "id": "db",
+        "label": "Directory store",
+        "kind": "store",
+        "column": 3,
+        "row": 1
+      }
+    ],
+    "edges": [
+      {
+        "from": "clients",
+        "to": "lb",
+        "label": "Offer 600 reads/s",
+        "purpose": "A sixfold peak raises the daily average of 100 lookups per second to 600."
+      },
+      {
+        "from": "lb",
+        "to": "pool",
+        "label": "Distribute lookups",
+        "purpose": "Four usable instance-equivalents at 150 requests per second meet this example’s peak."
+      },
+      {
+        "from": "lb",
+        "to": "spare",
+        "label": "Use reserve capacity",
+        "purpose": "The fifth healthy instance provides redundancy. It can share normal traffic."
+      },
+      {
+        "from": "pool",
+        "to": "db",
+        "label": "Fetch directory rows",
+        "purpose": "Check storage throughput and its connection limit independently of application throughput."
+      },
+      {
+        "from": "spare",
+        "to": "db",
+        "label": "Use the same store",
+        "purpose": "A spare application instance still consumes the same shared storage capacity."
+      }
+    ],
+    "traces": [
+      {
+        "name": "Size the peak",
+        "outcome": "At a 0.2-second mean response time, 600 requests per second puts about 120 requests in flight.",
+        "events": [
+          {
+            "from": "clients",
+            "to": "lb",
+            "label": "600 reads/s",
+            "detail": "The daily total hides the busy interval. Size admission for the measured peak."
+          },
+          {
+            "from": "lb",
+            "to": "pool",
+            "label": "4 × 150/s",
+            "detail": "Usable throughput includes the headroom reserved to meet the latency target."
+          },
+          {
+            "from": "pool",
+            "to": "db",
+            "label": "Check shared capacity",
+            "detail": "Replay the peak read mix against the store before accepting the fleet estimate."
+          }
+        ]
+      },
+      {
+        "name": "Lose one instance",
+        "outcome": "Five provisioned instances leave four healthy equivalents. The modeled peak still fits.",
+        "events": [
+          {
+            "from": "pool",
+            "to": "lb",
+            "label": "One instance exits",
+            "detail": "Readiness changes before the router assigns the next request."
+          },
+          {
+            "from": "lb",
+            "to": "spare",
+            "label": "Redistribute traffic",
+            "detail": "The reserve supplies the missing share. At peak the four survivors have no further instance redundancy."
+          },
+          {
+            "from": "spare",
+            "to": "db",
+            "label": "Same upstream load",
+            "detail": "If storage already limits throughput, adding this worker cannot recover the lost database capacity."
+          }
+        ]
+      }
+    ],
+    "boundary": {
+      "label": "Application fleet",
+      "nodes": [
+        "pool",
+        "spare"
+      ],
+      "note": "These instances share one capacity budget. Each has to reach the same backing store during a peak."
+    }
+  },
+  "design-latency": {
+    "heading": "Which branch decides when the page renders?",
+    "intro": "The page service starts two reads together. Inventory is required for checkout. Recommendations can use a saved list when their deadline expires.",
+    "decision": "Give the optional branch a deadline derived from the page budget. Reserve time for work before the fan-out and after the results rejoin.",
+    "nodes": [
+      {
+        "id": "browser",
+        "label": "Browser",
+        "kind": "client",
+        "column": 0,
+        "row": 1
+      },
+      {
+        "id": "web",
+        "label": "Page service",
+        "kind": "gateway",
+        "column": 1,
+        "row": 1
+      },
+      {
+        "id": "stock",
+        "label": "Inventory",
+        "kind": "service",
+        "column": 2,
+        "row": 0
+      },
+      {
+        "id": "recs",
+        "label": "Suggestions",
+        "kind": "service",
+        "column": 2,
+        "row": 2
+      },
+      {
+        "id": "saved",
+        "label": "Saved list",
+        "kind": "cache",
+        "column": 3,
+        "row": 2
+      }
+    ],
+    "edges": [
+      {
+        "from": "browser",
+        "to": "web",
+        "label": "Request product page",
+        "purpose": "The customer’s 200 ms deadline includes the whole path."
+      },
+      {
+        "from": "web",
+        "to": "stock",
+        "label": "Read availability",
+        "purpose": "Assembly needs the current product availability."
+      },
+      {
+        "from": "web",
+        "to": "recs",
+        "label": "Fetch suggestions",
+        "purpose": "This call runs in parallel with inventory and can finish later."
+      },
+      {
+        "from": "web",
+        "to": "saved",
+        "label": "Use saved result",
+        "purpose": "The page can replace a late personalized result with a locally available list."
+      }
+    ],
+    "traces": [
+      {
+        "name": "Both branches reply",
+        "outcome": "The required join occurs at 160 ms, then 20 ms of assembly brings the total to 180 ms.",
+        "events": [
+          {
+            "from": "browser",
+            "to": "web",
+            "label": "Start at 0 ms",
+            "detail": "Parsing and routing consume the first 20 ms."
+          },
+          {
+            "from": "web",
+            "to": "stock",
+            "label": "Start at 20 ms",
+            "detail": "Inventory takes 60 ms and is ready at 80 ms."
+          },
+          {
+            "from": "web",
+            "to": "recs",
+            "label": "Also start at 20 ms",
+            "detail": "The personalized list takes 140 ms, so its result controls the join."
+          },
+          {
+            "from": "web",
+            "to": "browser",
+            "label": "Page at 180 ms",
+            "detail": "Add assembly once, after the slower branch finishes."
+          }
+        ]
+      },
+      {
+        "name": "Suggestions run late",
+        "outcome": "The saved result lets the page finish at 190 ms under the example’s local fallback assumption.",
+        "events": [
+          {
+            "from": "web",
+            "to": "recs",
+            "label": "150 ms deadline",
+            "detail": "The branch would take 230 ms if the page waited for it."
+          },
+          {
+            "from": "stock",
+            "to": "web",
+            "label": "Stock ready",
+            "detail": "Inventory is already available while the optional branch uses its budget."
+          },
+          {
+            "from": "web",
+            "to": "saved",
+            "label": "Use saved list",
+            "detail": "At 170 ms elapsed, stop waiting for personalization. Its late response cannot delay assembly."
+          },
+          {
+            "from": "web",
+            "to": "browser",
+            "label": "Page at 190 ms",
+            "detail": "Return the product and saved suggestions. Count fallback use separately."
+          }
+        ]
+      }
+    ],
+    "boundary": {
+      "label": "Parallel branches",
+      "nodes": [
+        "stock",
+        "recs"
+      ],
+      "note": "The page waits for required work and any optional branch still inside its budget. Elapsed time depends on the slowest branch it waits for."
+    }
+  },
+  "design-boundaries": {
+    "heading": "Where does checkout end and email begin?",
+    "intro": "The order, stock hold, and receipt event share one commit. Email delivery crosses a service boundary after the customer’s order is durable.",
+    "decision": "Let the database enforce the purchase invariant. A durable outbox lets the mail worker recover a missed delivery attempt independently of checkout.",
+    "nodes": [
+      {
+        "id": "buyer",
+        "label": "Buyer",
+        "kind": "client",
+        "column": 0,
+        "row": 0
+      },
+      {
+        "id": "order",
+        "label": "Checkout",
+        "kind": "service",
+        "column": 1,
+        "row": 0
+      },
+      {
+        "id": "tx",
+        "label": "Orders + outbox",
+        "kind": "store",
+        "column": 2,
+        "row": 0
+      },
+      {
+        "id": "relay",
+        "label": "Receipt worker",
+        "kind": "worker",
+        "column": 2,
+        "row": 2
+      },
+      {
+        "id": "mail",
+        "label": "Mail provider",
+        "kind": "external",
+        "column": 3,
+        "row": 2
+      }
+    ],
+    "edges": [
+      {
+        "from": "buyer",
+        "to": "order",
+        "label": "Place order",
+        "purpose": "The caller needs a durable acceptance decision."
+      },
+      {
+        "from": "order",
+        "to": "tx",
+        "label": "Commit together",
+        "purpose": "Write the order, stock hold, and receipt event in one local transaction."
+      },
+      {
+        "from": "tx",
+        "to": "relay",
+        "label": "Read committed event",
+        "purpose": "Only committed receipt events are eligible for delivery.",
+        "background": true
+      },
+      {
+        "from": "relay",
+        "to": "mail",
+        "label": "Send receipt",
+        "purpose": "The worker retries using a stable receipt identity and records the outcome.",
+        "background": true
+      }
+    ],
+    "traces": [
+      {
+        "name": "Accept an order",
+        "outcome": "The buyer can see the accepted order before the receipt reaches the inbox.",
+        "events": [
+          {
+            "from": "buyer",
+            "to": "order",
+            "label": "Purchase O73",
+            "detail": "Checkout validates the request and determines the inventory it must hold."
+          },
+          {
+            "from": "order",
+            "to": "tx",
+            "label": "Order + hold + event",
+            "detail": "Either all three records become durable or the transaction aborts."
+          },
+          {
+            "from": "order",
+            "to": "buyer",
+            "label": "Accepted O73",
+            "detail": "A later worker can recover the delivery obligation from the committed event."
+          }
+        ]
+      },
+      {
+        "name": "Mail is unavailable",
+        "outcome": "Receipt delivery can lag while new orders continue through the same local transaction.",
+        "events": [
+          {
+            "from": "tx",
+            "to": "relay",
+            "label": "Receipt event E9",
+            "detail": "The worker resumes at a durable position."
+          },
+          {
+            "from": "relay",
+            "to": "mail",
+            "label": "Send E9",
+            "detail": "The provider is temporarily unavailable and gives no confirmed receipt."
+          },
+          {
+            "from": "relay",
+            "to": "tx",
+            "label": "Keep E9 pending",
+            "detail": "Retry later with the same identity. Delivery guarantees also depend on the provider’s duplicate handling."
+          }
+        ]
+      }
+    ],
+    "boundary": {
+      "label": "Order owner",
+      "nodes": [
+        "order",
+        "tx"
+      ],
+      "note": "Checkout owns a single local commit for the order, hold, and pending receipt. The provider sits outside that transaction."
+    }
+  },
+  "design-api-contracts": {
+    "heading": "Who remembers where page two begins?",
+    "intro": "The browser carries an opaque cursor. The Orders API checks its scope, then asks the index for rows below the last order the reader saw.",
+    "decision": "Use a stable, unique ordering and bind the cursor to the original query. Authorize every page. Keyset pagination keeps a boundary through new inserts, but it does not freeze the whole result set.",
+    "nodes": [
+      {
+        "id": "reader",
+        "label": "Order history",
+        "kind": "client",
+        "column": 0,
+        "row": 0
+      },
+      {
+        "id": "api",
+        "label": "Orders API",
+        "kind": "gateway",
+        "column": 1,
+        "row": 0
+      },
+      {
+        "id": "idx",
+        "label": "Order index",
+        "kind": "index",
+        "column": 2,
+        "row": 0
+      },
+      {
+        "id": "writer",
+        "label": "Checkout",
+        "kind": "service",
+        "column": 1,
+        "row": 1
+      },
+      {
+        "id": "orders",
+        "label": "Orders",
+        "kind": "store",
+        "column": 2,
+        "row": 1
+      }
+    ],
+    "edges": [
+      {
+        "from": "reader",
+        "to": "api",
+        "label": "Ask for a page",
+        "purpose": "The request carries the user’s credentials and, after page one, a continuation token."
+      },
+      {
+        "from": "api",
+        "to": "idx",
+        "label": "Seek after the cursor",
+        "purpose": "The API validates the requested scope. The database seeks within the customer’s descending order index."
+      },
+      {
+        "from": "writer",
+        "to": "orders",
+        "label": "Place a new order",
+        "purpose": "Checkout can commit another purchase while the reader is between pages."
+      },
+      {
+        "from": "orders",
+        "to": "idx",
+        "label": "Maintain the index",
+        "purpose": "In this design the database updates the ordered index in the same transaction as its order row."
+      }
+    ],
+    "traces": [
+      {
+        "name": "Read the first page",
+        "outcome": "The caller gets orders 90 and 80 and a token whose boundary is 80.",
+        "events": [
+          {
+            "from": "reader",
+            "to": "api",
+            "label": "GET orders · limit 2",
+            "detail": "The authenticated customer requests their newest two orders. No continuation is present."
+          },
+          {
+            "from": "api",
+            "to": "idx",
+            "label": "Newest two in scope",
+            "detail": "Seek to this customer’s newest keys in descending order. The order ID is unique in this example."
+          },
+          {
+            "from": "idx",
+            "to": "api",
+            "label": "Rows 90, 80",
+            "detail": "These are the two visible keys when the database executes the query."
+          },
+          {
+            "from": "api",
+            "to": "reader",
+            "label": "90, 80 + cursor",
+            "detail": "The API returns an opaque token for the last key and the query scope. The client stores it unchanged."
+          }
+        ]
+      },
+      {
+        "name": "Insert between pages",
+        "outcome": "Page two contains 70 and 60. Order 95 appears on a fresh first page.",
+        "events": [
+          {
+            "from": "writer",
+            "to": "orders",
+            "label": "Insert order 95",
+            "detail": "Checkout commits a new highest key before the browser asks for page two."
+          },
+          {
+            "from": "reader",
+            "to": "api",
+            "label": "GET orders · cursor",
+            "detail": "The browser sends the first page’s token with the same filters and fresh authorization."
+          },
+          {
+            "from": "api",
+            "to": "idx",
+            "label": "Seek where ID < 80",
+            "detail": "Skipping two rows by position would land on 80 again. The explicit key boundary still points below it."
+          },
+          {
+            "from": "api",
+            "to": "reader",
+            "label": "Return 70, 60",
+            "detail": "The index supplies the next older rows. A changing sort key or a snapshot requirement needs an additional policy."
+          }
+        ]
+      }
+    ],
+    "boundary": {
+      "label": "Orders database",
+      "nodes": [
+        "idx",
+        "orders"
+      ],
+      "note": "The rows and the descending index belong to one database. The API owns the meaning and scope of the cursor it gives to the browser."
+    }
+  },
+  "design-request-routing": {
+    "heading": "Who decides which backend gets the next request?",
+    "intro": "DNS gives the caller a reachable edge address. The load balancer at that edge uses its current pool of ready backends each time it assigns new work.",
+    "decision": "Give discovery and draining separate controls. A cached DNS address can remain usable throughout a backend rollout while the balancer changes its pool.",
+    "nodes": [
+      {
+        "id": "client",
+        "label": "API client",
+        "kind": "client",
+        "column": 0,
+        "row": 1
+      },
+      {
+        "id": "dns",
+        "label": "DNS resolver",
+        "kind": "external",
+        "column": 1,
+        "row": 0
+      },
+      {
+        "id": "edge",
+        "label": "Edge balancer",
+        "kind": "gateway",
+        "column": 1,
+        "row": 2
+      },
+      {
+        "id": "a",
+        "label": "Backend A",
+        "kind": "service",
+        "column": 2,
+        "row": 1
+      },
+      {
+        "id": "b",
+        "label": "Backend B",
+        "kind": "service",
+        "column": 2,
+        "row": 2
+      }
+    ],
+    "edges": [
+      {
+        "from": "client",
+        "to": "dns",
+        "label": "Resolve hostname",
+        "purpose": "A cached or fresh DNS answer gives the client an address for the edge."
+      },
+      {
+        "from": "client",
+        "to": "edge",
+        "label": "Connect to the edge",
+        "purpose": "The client opens its transport connection to that address."
+      },
+      {
+        "from": "edge",
+        "to": "a",
+        "label": "Assign active work",
+        "purpose": "A can finish requests it already accepted before the drain deadline."
+      },
+      {
+        "from": "edge",
+        "to": "b",
+        "label": "Assign new work",
+        "purpose": "Readiness and balancing policy can route subsequent work to B."
+      }
+    ],
+    "traces": [
+      {
+        "name": "Make a request",
+        "outcome": "The client knows the edge address. Backend selection stays inside the service.",
+        "events": [
+          {
+            "from": "client",
+            "to": "dns",
+            "label": "Resolve api.example",
+            "detail": "The resolver may reuse a cached record within its lifetime."
+          },
+          {
+            "from": "dns",
+            "to": "client",
+            "label": "Edge address",
+            "detail": "DNS discovery ends here. It does not select a private worker."
+          },
+          {
+            "from": "client",
+            "to": "edge",
+            "label": "Open and request",
+            "detail": "The edge accepts the connection and selects a ready destination."
+          },
+          {
+            "from": "edge",
+            "to": "a",
+            "label": "Forward request",
+            "detail": "A processes the assigned unit of work."
+          }
+        ]
+      },
+      {
+        "name": "Drain backend A",
+        "outcome": "A can finish both in-flight requests while B serves new assignments.",
+        "events": [
+          {
+            "from": "a",
+            "to": "edge",
+            "label": "Draining",
+            "detail": "The pool stops assigning new requests to A after it learns the readiness change."
+          },
+          {
+            "from": "client",
+            "to": "edge",
+            "label": "Next request",
+            "detail": "The caller can keep using the same edge address."
+          },
+          {
+            "from": "edge",
+            "to": "b",
+            "label": "Dispatch to B",
+            "detail": "B receives the new request while A finishes its existing work."
+          },
+          {
+            "from": "a",
+            "to": "edge",
+            "label": "Last reply",
+            "detail": "Once in-flight work has drained or its deadline expires, the operator can retire A."
+          }
+        ]
+      }
+    ],
+    "boundary": {
+      "label": "Private backend pool",
+      "nodes": [
+        "a",
+        "b"
+      ],
+      "note": "Only the edge selects a backend. An instance can leave the pool without changing the public hostname."
+    }
+  },
+  "design-caching": {
+    "heading": "How can an old read put yesterday’s price back?",
+    "intro": "A catalog reader fills the cache after reading the price store. A writer changes the price along a separate path, so a late fill can arrive after the update.",
+    "decision": "Keep a minimum acceptable revision for each key long enough to cover outstanding fills. Retrying the lookup then restores a current answer.",
+    "nodes": [
+      {
+        "id": "reader",
+        "label": "Price reader",
+        "kind": "service",
+        "column": 0,
+        "row": 0
+      },
+      {
+        "id": "cache",
+        "label": "Price cache",
+        "kind": "cache",
+        "column": 1,
+        "row": 0
+      },
+      {
+        "id": "store",
+        "label": "Price records",
+        "kind": "store",
+        "column": 2,
+        "row": 1
+      },
+      {
+        "id": "writer",
+        "label": "Price editor",
+        "kind": "service",
+        "column": 1,
+        "row": 2
+      }
+    ],
+    "edges": [
+      {
+        "from": "reader",
+        "to": "cache",
+        "label": "Look up a scoped price",
+        "purpose": "Include the tenant, product, and relevant pricing context in the key."
+      },
+      {
+        "from": "reader",
+        "to": "store",
+        "label": "Read on a miss",
+        "purpose": "The store returns the value together with the revision that produced it."
+      },
+      {
+        "from": "writer",
+        "to": "store",
+        "label": "Commit a new price",
+        "purpose": "An edit advances the authoritative revision."
+      },
+      {
+        "from": "writer",
+        "to": "cache",
+        "label": "Raise the revision floor",
+        "purpose": "After commit, propagate the new minimum revision. Until propagation arrives, a stale-read window remains.",
+        "background": true
+      }
+    ],
+    "traces": [
+      {
+        "name": "Fill a cache miss",
+        "outcome": "Caching the returned value and its revision lets a later fill be compared with a newer edit.",
+        "events": [
+          {
+            "from": "reader",
+            "to": "cache",
+            "label": "Get price",
+            "detail": "A cold key sends this lookup to the source of truth."
+          },
+          {
+            "from": "reader",
+            "to": "store",
+            "label": "Read product P",
+            "detail": "The store returns price 20 at revision 7."
+          },
+          {
+            "from": "reader",
+            "to": "cache",
+            "label": "Fill 20 at v7",
+            "detail": "The cache accepts the value if its revision is still eligible."
+          }
+        ]
+      },
+      {
+        "name": "A stale fill returns",
+        "outcome": "A reader that started earlier cannot replace revision 8 with an older price.",
+        "events": [
+          {
+            "from": "reader",
+            "to": "store",
+            "label": "Read v7",
+            "detail": "The response is delayed before it reaches the cache."
+          },
+          {
+            "from": "writer",
+            "to": "store",
+            "label": "Commit 22 at v8",
+            "detail": "The edit becomes authoritative."
+          },
+          {
+            "from": "writer",
+            "to": "cache",
+            "label": "Minimum v8",
+            "detail": "The cache retains a version guard even when the value itself is evicted by this invalidation."
+          },
+          {
+            "from": "reader",
+            "to": "cache",
+            "label": "Late fill v7",
+            "detail": "The guard rejects the old fill. A later miss can repopulate the cache with price 22."
+          }
+        ]
+      }
+    ],
+    "boundary": {
+      "label": "Catalog writes",
+      "nodes": [
+        "writer",
+        "store"
+      ],
+      "note": "The committed catalog revision defines which price is current. Cache propagation has its own delivery time."
+    }
+  },
+  "design-rate-limiting": {
+    "heading": "Where does a burst stop?",
+    "intro": "The gateway checks a tenant’s allowance before assigning an expensive request to a worker. Each admitted request spends a token.",
+    "decision": "Place admission before scarce work. This example uses one bucket authority per tenant. Independent buckets at several gateways would multiply the permitted burst.",
+    "nodes": [
+      {
+        "id": "tenant",
+        "label": "Tenant app",
+        "kind": "client",
+        "column": 0,
+        "row": 1
+      },
+      {
+        "id": "gate",
+        "label": "API gateway",
+        "kind": "gateway",
+        "column": 1,
+        "row": 1
+      },
+      {
+        "id": "bucket",
+        "label": "Tenant bucket",
+        "kind": "store",
+        "column": 2,
+        "row": 0
+      },
+      {
+        "id": "worker",
+        "label": "Worker pool",
+        "kind": "worker",
+        "column": 2,
+        "row": 2
+      }
+    ],
+    "edges": [
+      {
+        "from": "tenant",
+        "to": "gate",
+        "label": "Submit a request",
+        "purpose": "The authenticated tenant identity determines which allowance is charged."
+      },
+      {
+        "from": "gate",
+        "to": "bucket",
+        "label": "Spend one token",
+        "purpose": "Refill at two tokens per second up to a maximum balance of five. Check and spend atomically."
+      },
+      {
+        "from": "gate",
+        "to": "worker",
+        "label": "Admit work",
+        "purpose": "Only an admitted request claims worker capacity."
+      }
+    ],
+    "traces": [
+      {
+        "name": "Spend the burst",
+        "outcome": "Five immediately available tokens admit five requests without waiting for a refill.",
+        "events": [
+          {
+            "from": "tenant",
+            "to": "gate",
+            "label": "Five requests",
+            "detail": "All arrive together after an idle period."
+          },
+          {
+            "from": "gate",
+            "to": "bucket",
+            "label": "5 → 0 tokens",
+            "detail": "Each successful spend belongs to one request."
+          },
+          {
+            "from": "gate",
+            "to": "worker",
+            "label": "Dispatch five",
+            "detail": "The workers can still need a separate bound on simultaneous long-running jobs."
+          }
+        ]
+      },
+      {
+        "name": "A sixth request arrives",
+        "outcome": "After half a second, one token is available again if no other caller in this tenant spent it.",
+        "events": [
+          {
+            "from": "gate",
+            "to": "bucket",
+            "label": "Try a sixth spend",
+            "detail": "The balance is zero. The request is ineligible for dispatch."
+          },
+          {
+            "from": "gate",
+            "to": "tenant",
+            "label": "Retry later",
+            "detail": "An early response prevents the rejected request from occupying a worker."
+          },
+          {
+            "from": "tenant",
+            "to": "gate",
+            "label": "Retry after 0.5 s",
+            "detail": "The bucket has earned one token at two per second."
+          },
+          {
+            "from": "gate",
+            "to": "worker",
+            "label": "Dispatch one",
+            "detail": "A fresh successful spend pays for the admitted retry."
+          }
+        ]
+      }
+    ],
+    "boundary": {
+      "label": "Admission control",
+      "nodes": [
+        "gate",
+        "bucket"
+      ],
+      "note": "The tenant allowance is decided here, before work can occupy a shared worker."
+    }
+  },
+  "design-data-models": {
+    "heading": "Which copy answers which question?",
+    "intro": "Checkout writes the accepted order, images live in object storage, and a separate projection answers reporting queries. These copies have different owners and freshness promises.",
+    "decision": "Pick a layout for a named operation. Historical order facts must survive later catalog edits, while a reporting delay is acceptable if readers can see the data cutoff.",
+    "nodes": [
+      {
+        "id": "shop",
+        "label": "Storefront",
+        "kind": "client",
+        "column": 0,
+        "row": 1
+      },
+      {
+        "id": "api",
+        "label": "Order service",
+        "kind": "service",
+        "column": 1,
+        "row": 1
+      },
+      {
+        "id": "orders",
+        "label": "Orders + lines",
+        "kind": "store",
+        "column": 2,
+        "row": 0
+      },
+      {
+        "id": "photos",
+        "label": "Image objects",
+        "kind": "store",
+        "column": 2,
+        "row": 2
+      },
+      {
+        "id": "report",
+        "label": "Revenue view",
+        "kind": "index",
+        "column": 3,
+        "row": 0
+      }
+    ],
+    "edges": [
+      {
+        "from": "shop",
+        "to": "api",
+        "label": "Place a purchase",
+        "purpose": "Checkout receives the buyer’s selected items."
+      },
+      {
+        "from": "api",
+        "to": "orders",
+        "label": "Commit the order",
+        "purpose": "Write order 12 and both of its lines atomically, including facts needed for an historical receipt."
+      },
+      {
+        "from": "shop",
+        "to": "photos",
+        "label": "Load image bytes",
+        "purpose": "The storefront uses an authorized object reference to fetch the product image."
+      },
+      {
+        "from": "orders",
+        "to": "report",
+        "label": "Project committed sales",
+        "purpose": "A change feed updates totals outside the purchase transaction.",
+        "background": true
+      }
+    ],
+    "traces": [
+      {
+        "name": "Retrieve one order",
+        "outcome": "A single order lookup returns the accepted lines even if the product is renamed later.",
+        "events": [
+          {
+            "from": "shop",
+            "to": "api",
+            "label": "Order 12",
+            "detail": "The buyer asks for one authorized order."
+          },
+          {
+            "from": "api",
+            "to": "orders",
+            "label": "Load header + lines",
+            "detail": "The order ID matches the OLTP access path."
+          },
+          {
+            "from": "api",
+            "to": "shop",
+            "label": "Accepted line items",
+            "detail": "Return the purchased quantities and prices captured for this sale."
+          }
+        ]
+      },
+      {
+        "name": "The report falls behind",
+        "outcome": "Checkout can succeed while the revenue view still represents an earlier cutoff.",
+        "events": [
+          {
+            "from": "api",
+            "to": "orders",
+            "label": "Commit sale",
+            "detail": "The transaction makes the order durable."
+          },
+          {
+            "from": "orders",
+            "to": "report",
+            "label": "Change waits",
+            "detail": "The analytical consumer is behind its source position."
+          },
+          {
+            "from": "orders",
+            "to": "report",
+            "label": "Apply the next sale",
+            "detail": "Advance the projection and its visible cutoff together so a partial replay is interpretable."
+          }
+        ]
+      }
+    ],
+    "boundary": {
+      "label": "Purchase ownership",
+      "nodes": [
+        "api",
+        "orders"
+      ],
+      "note": "The order service owns the facts needed for the buyer’s receipt. A downstream report may read an older cutoff."
+    }
+  },
+  "design-indexes": {
+    "heading": "How does the query skip most invoices?",
+    "intro": "A billing API asks for one tenant’s newest open invoices. A composite index puts that tenant and status together and keeps their invoice keys in page order.",
+    "decision": "Match the equality prefix and the requested ordering. Every maintained index adds write work, so verify that this access path earns its keep on representative data.",
+    "nodes": [
+      {
+        "id": "clerk",
+        "label": "Billing screen",
+        "kind": "client",
+        "column": 0,
+        "row": 0
+      },
+      {
+        "id": "api",
+        "label": "Billing API",
+        "kind": "gateway",
+        "column": 1,
+        "row": 0
+      },
+      {
+        "id": "tree",
+        "label": "Invoice index",
+        "kind": "index",
+        "column": 2,
+        "row": 0
+      },
+      {
+        "id": "rows",
+        "label": "Invoice rows",
+        "kind": "store",
+        "column": 2,
+        "row": 1
+      }
+    ],
+    "edges": [
+      {
+        "from": "clerk",
+        "to": "api",
+        "label": "Request open invoices",
+        "purpose": "The tenant comes from the authorized query."
+      },
+      {
+        "from": "api",
+        "to": "tree",
+        "label": "Seek B / open",
+        "purpose": "The composite key begins with tenant and status, then orders invoice IDs descending."
+      },
+      {
+        "from": "tree",
+        "to": "rows",
+        "label": "Fetch projected fields",
+        "purpose": "A non-covering index locates the required rows. A covering access path may avoid some row reads."
+      },
+      {
+        "from": "api",
+        "to": "rows",
+        "label": "Record invoice changes",
+        "purpose": "A status change moves that invoice into the appropriate index range as part of the database update."
+      }
+    ],
+    "traces": [
+      {
+        "name": "Read the first two",
+        "outcome": "The scan can stop after IDs 19 and 17 within tenant B’s open range.",
+        "events": [
+          {
+            "from": "clerk",
+            "to": "api",
+            "label": "Open invoices · 2",
+            "detail": "The screen asks for two results in descending order."
+          },
+          {
+            "from": "api",
+            "to": "tree",
+            "label": "Seek (B, open)",
+            "detail": "Use the leading equalities to enter the right range."
+          },
+          {
+            "from": "tree",
+            "to": "api",
+            "label": "Keys 19, 17",
+            "detail": "The ordered scan can stop once it has the requested rows."
+          }
+        ]
+      },
+      {
+        "name": "Continue the range",
+        "outcome": "A continuation for 17 can start at 12 without scanning tenant A or the preceding page.",
+        "events": [
+          {
+            "from": "clerk",
+            "to": "api",
+            "label": "After invoice 17",
+            "detail": "The client preserves the same tenant, status filter, and order."
+          },
+          {
+            "from": "api",
+            "to": "tree",
+            "label": "Seek below 17",
+            "detail": "The last key fixes the continuation boundary."
+          },
+          {
+            "from": "tree",
+            "to": "api",
+            "label": "Next key 12",
+            "detail": "If the query changes to sort by an unrelated column, this index no longer supplies that order."
+          }
+        ]
+      }
+    ],
+    "boundary": {
+      "label": "Billing database",
+      "nodes": [
+        "tree",
+        "rows"
+      ],
+      "note": "The index orders keys and the table owns each invoice. The database keeps the two consistent as invoices change."
+    }
+  },
+  "design-sharding": {
+    "heading": "How does one stadium use three write lanes?",
+    "intro": "A router combines the stadium ID with a lane derived from the event ID. Writes spread out, while a complete timeline has to gather results back in.",
+    "decision": "Increase the number of independent write targets only if they have independent capacity. The price of splitting a hot key is more work on each ordered timeline read.",
+    "nodes": [
+      {
+        "id": "events",
+        "label": "Event intake",
+        "kind": "gateway",
+        "column": 0,
+        "row": 0
+      },
+      {
+        "id": "router",
+        "label": "Lane router",
+        "kind": "service",
+        "column": 1,
+        "row": 0
+      },
+      {
+        "id": "one",
+        "label": "Lane 1",
+        "kind": "store",
+        "column": 2,
+        "row": 0
+      },
+      {
+        "id": "two",
+        "label": "Lane 2",
+        "kind": "store",
+        "column": 2,
+        "row": 1
+      },
+      {
+        "id": "three",
+        "label": "Lane 3",
+        "kind": "store",
+        "column": 2,
+        "row": 2
+      },
+      {
+        "id": "merge",
+        "label": "Timeline reader",
+        "kind": "service",
+        "column": 3,
+        "row": 1
+      }
+    ],
+    "edges": [
+      {
+        "from": "events",
+        "to": "router",
+        "label": "Route by event ID",
+        "purpose": "A stable ID consistently chooses the same lane on a retry."
+      },
+      {
+        "from": "router",
+        "to": "one",
+        "label": "Write lane 1",
+        "purpose": "This lane carries one part of the stadium’s events."
+      },
+      {
+        "from": "router",
+        "to": "two",
+        "label": "Write lane 2",
+        "purpose": "An even mix gives this lane approximately 300 writes per second."
+      },
+      {
+        "from": "router",
+        "to": "three",
+        "label": "Write lane 3",
+        "purpose": "The third lane has a separate capacity allocation."
+      },
+      {
+        "from": "one",
+        "to": "merge",
+        "label": "Return candidates",
+        "purpose": "The reader needs candidates from every lane for a complete ordered page."
+      },
+      {
+        "from": "two",
+        "to": "merge",
+        "label": "Return candidates",
+        "purpose": "An empty response still matters to the completeness of the merge."
+      },
+      {
+        "from": "three",
+        "to": "merge",
+        "label": "Return candidates",
+        "purpose": "Merge by event time and stable ID before selecting a page."
+      }
+    ],
+    "traces": [
+      {
+        "name": "Divide the writes",
+        "outcome": "With an even mix, 900 writes/s becomes about 300/s per lane, below the example’s 400/s limit.",
+        "events": [
+          {
+            "from": "events",
+            "to": "router",
+            "label": "Stadium events",
+            "detail": "One key on one shard cannot serve this peak."
+          },
+          {
+            "from": "router",
+            "to": "one",
+            "label": "Hash selects 1",
+            "detail": "Send each individual write to one lane, not to every lane."
+          },
+          {
+            "from": "router",
+            "to": "three",
+            "label": "Another ID selects 3",
+            "detail": "Repeat the stable assignment across arrivals. Inspect the observed distribution for skew."
+          }
+        ]
+      },
+      {
+        "name": "Read a timeline",
+        "outcome": "If a lane misses its deadline, a complete response needs a retry or a declared partial result.",
+        "events": [
+          {
+            "from": "merge",
+            "to": "one",
+            "label": "Top candidates",
+            "detail": "Request the eligible range with the page boundary."
+          },
+          {
+            "from": "merge",
+            "to": "two",
+            "label": "Same boundary",
+            "detail": "The reader fans out across the lane set."
+          },
+          {
+            "from": "merge",
+            "to": "three",
+            "label": "Wait for lane 3",
+            "detail": "Fast replies alone cannot rule out a newer event on the remaining lane."
+          },
+          {
+            "from": "three",
+            "to": "merge",
+            "label": "Final candidates",
+            "detail": "Merge, sort, break ties by ID, and take the bounded page."
+          }
+        ]
+      }
+    ],
+    "boundary": {
+      "label": "Stadium partitions",
+      "nodes": [
+        "one",
+        "two",
+        "three"
+      ],
+      "note": "One logical stadium spans three independently provisioned write lanes. A complete ordered read must consult all three."
+    }
+  },
+  "design-consistency": {
+    "heading": "Which replica can show a saved edit?",
+    "intro": "The editor carries the version it just saved. A read router compares that minimum with the versions a primary and a nearby replica have applied.",
+    "decision": "Give read-your-writes to the session that needs it. Routing, bounded waiting, and an explicit pending response are all possible when the fastest replica lags.",
+    "nodes": [
+      {
+        "id": "editor",
+        "label": "Profile editor",
+        "kind": "client",
+        "column": 0,
+        "row": 1
+      },
+      {
+        "id": "router",
+        "label": "Read router",
+        "kind": "gateway",
+        "column": 1,
+        "row": 1
+      },
+      {
+        "id": "primary",
+        "label": "Primary",
+        "kind": "store",
+        "column": 2,
+        "row": 0
+      },
+      {
+        "id": "replica",
+        "label": "Local replica",
+        "kind": "store",
+        "column": 2,
+        "row": 2
+      }
+    ],
+    "edges": [
+      {
+        "from": "editor",
+        "to": "primary",
+        "label": "Save a new name",
+        "purpose": "The write endpoint returns the committed revision to the editing session."
+      },
+      {
+        "from": "editor",
+        "to": "router",
+        "label": "Send minimum revision",
+        "purpose": "The next read carries the version this session needs to observe."
+      },
+      {
+        "from": "router",
+        "to": "replica",
+        "label": "Check local progress",
+        "purpose": "The closest copy is eligible only when it has applied the required revision."
+      },
+      {
+        "from": "router",
+        "to": "primary",
+        "label": "Read an eligible copy",
+        "purpose": "The router may use the primary when the local copy is behind."
+      },
+      {
+        "from": "primary",
+        "to": "replica",
+        "label": "Replicate changes",
+        "purpose": "Asynchronous replication permits a temporary version gap.",
+        "background": true
+      }
+    ],
+    "traces": [
+      {
+        "name": "Read after saving",
+        "outcome": "The editing session sees its own change as soon as it reads a copy at revision 18 or later.",
+        "events": [
+          {
+            "from": "editor",
+            "to": "primary",
+            "label": "Save name",
+            "detail": "The accepted write commits at revision 18."
+          },
+          {
+            "from": "primary",
+            "to": "editor",
+            "label": "Revision 18",
+            "detail": "The edit response gives the session a minimum for its next read."
+          },
+          {
+            "from": "editor",
+            "to": "router",
+            "label": "Read at least 18",
+            "detail": "The router can select any eligible copy."
+          },
+          {
+            "from": "replica",
+            "to": "router",
+            "label": "Applied 18",
+            "detail": "The local replica is caught up and may serve the read."
+          }
+        ]
+      },
+      {
+        "name": "The nearby copy lags",
+        "outcome": "A read at revision 16 would move this editor backward. The router can go farther or report pending.",
+        "events": [
+          {
+            "from": "editor",
+            "to": "router",
+            "label": "Minimum 18",
+            "detail": "The session keeps the original lower bound across the request."
+          },
+          {
+            "from": "replica",
+            "to": "router",
+            "label": "Applied 16",
+            "detail": "This copy can still serve views that allow older data."
+          },
+          {
+            "from": "router",
+            "to": "primary",
+            "label": "Read version ≥18",
+            "detail": "Try an eligible source within the remaining deadline."
+          },
+          {
+            "from": "router",
+            "to": "editor",
+            "label": "Return 18 or pending",
+            "detail": "If the eligible read times out, preserve the promise in the response."
+          }
+        ]
+      }
+    ],
+    "boundary": {
+      "label": "Replication group",
+      "nodes": [
+        "primary",
+        "replica"
+      ],
+      "note": "Both copies hold profile data. Their applied revisions can differ, so eligibility depends on the reader’s session."
+    }
+  },
+  "design-transactions": {
+    "heading": "Where is the last unit actually won?",
+    "intro": "Two shoppers can both see one unit available. The stock authority evaluates each reservation against the current row and commits its receipt with the successful decrement.",
+    "decision": "Put the stock predicate and reservation record in one atomic transaction. A stable operation ID lets the winner recover its receipt after a lost reply.",
+    "nodes": [
+      {
+        "id": "ava",
+        "label": "Ava",
+        "kind": "client",
+        "column": 0,
+        "row": 0
+      },
+      {
+        "id": "bo",
+        "label": "Bo",
+        "kind": "client",
+        "column": 0,
+        "row": 2
+      },
+      {
+        "id": "api",
+        "label": "Reservation API",
+        "kind": "service",
+        "column": 1,
+        "row": 1
+      },
+      {
+        "id": "db",
+        "label": "Stock + receipts",
+        "kind": "store",
+        "column": 2,
+        "row": 1
+      }
+    ],
+    "edges": [
+      {
+        "from": "ava",
+        "to": "api",
+        "label": "Reserve with ID A",
+        "purpose": "Ava can reuse the same operation identity if the reply is lost."
+      },
+      {
+        "from": "bo",
+        "to": "api",
+        "label": "Reserve with ID B",
+        "purpose": "Bo issues an independent claim for the same SKU."
+      },
+      {
+        "from": "api",
+        "to": "db",
+        "label": "Check and commit",
+        "purpose": "A single transaction conditionally decrements available inventory and records the matching receipt."
+      }
+    ],
+    "traces": [
+      {
+        "name": "Reserve the last unit",
+        "outcome": "Ava’s successful commit creates both the zero balance and receipt A.",
+        "events": [
+          {
+            "from": "ava",
+            "to": "api",
+            "label": "Operation A",
+            "detail": "A prior availability display is only a hint."
+          },
+          {
+            "from": "api",
+            "to": "db",
+            "label": "Reserve if stock > 0",
+            "detail": "The database tests the live predicate and stores the receipt in the same transaction."
+          },
+          {
+            "from": "db",
+            "to": "api",
+            "label": "Committed A",
+            "detail": "The API can safely report success for this operation."
+          }
+        ]
+      },
+      {
+        "name": "Compete and retry",
+        "outcome": "Bo sees sold out. Replaying A can return its original success even though availability is now zero.",
+        "events": [
+          {
+            "from": "bo",
+            "to": "api",
+            "label": "Operation B",
+            "detail": "This is a new operation, so its own stock guard must pass."
+          },
+          {
+            "from": "api",
+            "to": "db",
+            "label": "Try B on zero stock",
+            "detail": "The conditional update changes no row."
+          },
+          {
+            "from": "ava",
+            "to": "api",
+            "label": "Retry operation A",
+            "detail": "Ava’s earlier success reply was lost."
+          },
+          {
+            "from": "db",
+            "to": "api",
+            "label": "Existing receipt A",
+            "detail": "Resolve the operation identity before deciding that a repeated request is sold out."
+          }
+        ]
+      }
+    ],
+    "boundary": {
+      "label": "Reservation authority",
+      "nodes": [
+        "api",
+        "db"
+      ],
+      "note": "A stable request identity meets the stock predicate here. The successful result is persisted with the inventory change."
+    }
+  },
+  "design-messaging": {
+    "heading": "Who knows that thumbnail 31 is finished?",
+    "intro": "The broker remembers unacknowledged jobs. The object store remembers completed thumbnails. A worker has to bridge the gap between those two records.",
+    "decision": "Acknowledge only after the effect is durable. Use a deterministic output key and verify completion so the next worker can safely finish a redelivery.",
+    "nodes": [
+      {
+        "id": "push",
+        "label": "Upload API",
+        "kind": "gateway",
+        "column": 0,
+        "row": 1
+      },
+      {
+        "id": "queue",
+        "label": "Job queue",
+        "kind": "queue",
+        "column": 1,
+        "row": 1
+      },
+      {
+        "id": "a",
+        "label": "Worker A",
+        "kind": "worker",
+        "column": 2,
+        "row": 0
+      },
+      {
+        "id": "b",
+        "label": "Worker B",
+        "kind": "worker",
+        "column": 2,
+        "row": 2
+      },
+      {
+        "id": "out",
+        "label": "Thumbnails",
+        "kind": "store",
+        "column": 3,
+        "row": 1
+      }
+    ],
+    "edges": [
+      {
+        "from": "push",
+        "to": "queue",
+        "label": "Enqueue job 31",
+        "purpose": "The upload service records work for the specific source version."
+      },
+      {
+        "from": "queue",
+        "to": "a",
+        "label": "Deliver a job",
+        "purpose": "A receives the job under a lease or acknowledgment deadline.",
+        "background": true
+      },
+      {
+        "from": "queue",
+        "to": "b",
+        "label": "Redeliver expired work",
+        "purpose": "A missing acknowledgment makes the job eligible for another worker.",
+        "background": true
+      },
+      {
+        "from": "a",
+        "to": "out",
+        "label": "Create thumb/31",
+        "purpose": "Write a complete output using an identity shared by retries."
+      },
+      {
+        "from": "b",
+        "to": "out",
+        "label": "Check the same key",
+        "purpose": "B can verify the completed effect before deciding to process or acknowledge."
+      }
+    ],
+    "traces": [
+      {
+        "name": "Complete a job",
+        "outcome": "The output exists before the broker is allowed to forget the delivery.",
+        "events": [
+          {
+            "from": "queue",
+            "to": "a",
+            "label": "Deliver job 31",
+            "detail": "The broker retains responsibility until it sees an acknowledgment."
+          },
+          {
+            "from": "a",
+            "to": "out",
+            "label": "Write thumb/31",
+            "detail": "Publish the complete thumbnail for the requested input version."
+          },
+          {
+            "from": "a",
+            "to": "queue",
+            "label": "Acknowledge 31",
+            "detail": "The broker can retire this delivery."
+          }
+        ]
+      },
+      {
+        "name": "A worker disappears",
+        "outcome": "The job is delivered twice, yet one correct thumbnail is visible.",
+        "events": [
+          {
+            "from": "a",
+            "to": "out",
+            "label": "Write succeeds",
+            "detail": "The worker exits before it can acknowledge the completed write."
+          },
+          {
+            "from": "queue",
+            "to": "b",
+            "label": "Deliver 31 again",
+            "detail": "The lease expires with no verified broker acknowledgment."
+          },
+          {
+            "from": "b",
+            "to": "out",
+            "label": "Verify thumb/31",
+            "detail": "B finds a completed result for the same input and output identity."
+          },
+          {
+            "from": "b",
+            "to": "queue",
+            "label": "Acknowledge 31",
+            "detail": "The broker can now clear the outstanding work."
+          }
+        ]
+      }
+    ],
+    "boundary": {
+      "label": "Consumer group",
+      "nodes": [
+        "a",
+        "b"
+      ],
+      "note": "Either worker can receive job 31. A worker restart never transfers its in-memory knowledge to the replacement."
+    }
+  },
+  "design-workflows": {
+    "heading": "How does an order survive a payment decline?",
+    "intro": "The order database, inventory owner, and payment provider each control a different part of the outcome. A durable workflow records which transition can safely happen next.",
+    "decision": "Persist a transition before handing work to another owner. Treat an uncertain payment as unresolved until it can be reconciled. A definitive decline can trigger a safe release.",
+    "nodes": [
+      {
+        "id": "order",
+        "label": "Orders + outbox",
+        "kind": "store",
+        "column": 0,
+        "row": 1
+      },
+      {
+        "id": "relay",
+        "label": "Event relay",
+        "kind": "worker",
+        "column": 1,
+        "row": 1
+      },
+      {
+        "id": "flow",
+        "label": "Order workflow",
+        "kind": "service",
+        "column": 2,
+        "row": 1
+      },
+      {
+        "id": "stock",
+        "label": "Inventory",
+        "kind": "service",
+        "column": 3,
+        "row": 0
+      },
+      {
+        "id": "pay",
+        "label": "Payment provider",
+        "kind": "external",
+        "column": 3,
+        "row": 2
+      }
+    ],
+    "edges": [
+      {
+        "from": "order",
+        "to": "relay",
+        "label": "Read pending event",
+        "purpose": "Order 73 and event E9 become visible in the same local commit.",
+        "background": true
+      },
+      {
+        "from": "relay",
+        "to": "flow",
+        "label": "Deliver E9",
+        "purpose": "The relay may send again after an uncertain acknowledgment.",
+        "background": true
+      },
+      {
+        "from": "flow",
+        "to": "stock",
+        "label": "Reserve or release",
+        "purpose": "Inventory records each action against the same order identity."
+      },
+      {
+        "from": "flow",
+        "to": "pay",
+        "label": "Authorize payment",
+        "purpose": "The provider has its own durable view of the payment outcome."
+      },
+      {
+        "from": "flow",
+        "to": "order",
+        "label": "Record the transition",
+        "purpose": "The next action follows persisted workflow state.",
+        "background": true
+      }
+    ],
+    "traces": [
+      {
+        "name": "Reserve inventory",
+        "outcome": "A replay of E9 can find the previously established reservation for order 73.",
+        "events": [
+          {
+            "from": "order",
+            "to": "relay",
+            "label": "Committed E9",
+            "detail": "Crashing after the commit leaves the event available for the relay."
+          },
+          {
+            "from": "relay",
+            "to": "flow",
+            "label": "Deliver E9",
+            "detail": "The consumer checks its durable handling state."
+          },
+          {
+            "from": "flow",
+            "to": "stock",
+            "label": "Reserve for 73",
+            "detail": "Inventory returns one reservation for the stable request."
+          }
+        ]
+      },
+      {
+        "name": "Payment declines",
+        "outcome": "Cancellation is complete only when the release is recorded successfully.",
+        "events": [
+          {
+            "from": "pay",
+            "to": "flow",
+            "label": "Definitive decline",
+            "detail": "A timeout alone would require checking the provider first."
+          },
+          {
+            "from": "flow",
+            "to": "stock",
+            "label": "Release order 73",
+            "detail": "Compensate the particular earlier reservation. A duplicate release must be safe."
+          },
+          {
+            "from": "stock",
+            "to": "flow",
+            "label": "Release confirmed",
+            "detail": "There is now evidence that the held stock is available again."
+          },
+          {
+            "from": "flow",
+            "to": "order",
+            "label": "Mark cancelled",
+            "detail": "The durable order state matches the confirmed outcome."
+          }
+        ]
+      }
+    ],
+    "boundary": {
+      "label": "Order outbox",
+      "nodes": [
+        "order",
+        "relay"
+      ],
+      "note": "The pending event shares the order transaction. The relay can recover it after a crash and may send it more than once."
+    }
+  },
+  "design-stream-processing": {
+    "heading": "Who can revise yesterday’s window?",
+    "intro": "Phones report when trips began. A processor reads their events, keeps bounded window state, and publishes versioned counts for a dashboard.",
+    "decision": "Publish an initial estimate with a defined correction window. Deduplicate trip identities and replace a prior total by revision so a replay cannot add the same trip twice.",
+    "nodes": [
+      {
+        "id": "phone",
+        "label": "Trip device",
+        "kind": "client",
+        "column": 0,
+        "row": 0
+      },
+      {
+        "id": "log",
+        "label": "Trip stream",
+        "kind": "queue",
+        "column": 1,
+        "row": 0
+      },
+      {
+        "id": "proc",
+        "label": "Window worker",
+        "kind": "worker",
+        "column": 2,
+        "row": 0
+      },
+      {
+        "id": "state",
+        "label": "Window state",
+        "kind": "store",
+        "column": 2,
+        "row": 1
+      },
+      {
+        "id": "view",
+        "label": "Trip counts",
+        "kind": "index",
+        "column": 3,
+        "row": 1
+      }
+    ],
+    "edges": [
+      {
+        "from": "phone",
+        "to": "log",
+        "label": "Report trip start",
+        "purpose": "Each event carries a stable trip ID and its event timestamp."
+      },
+      {
+        "from": "log",
+        "to": "proc",
+        "label": "Read arrivals",
+        "purpose": "Delivery order reflects arrival, which can differ from trip start time.",
+        "background": true
+      },
+      {
+        "from": "proc",
+        "to": "state",
+        "label": "Bucket and deduplicate",
+        "purpose": "The state tracks identities and counts for windows still open to correction."
+      },
+      {
+        "from": "proc",
+        "to": "view",
+        "label": "Publish a revision",
+        "purpose": "The dashboard view upserts one count per window and revision.",
+        "background": true
+      }
+    ],
+    "traces": [
+      {
+        "name": "Publish the first count",
+        "outcome": "The initial result is a versioned estimate for 10:00–10:05.",
+        "events": [
+          {
+            "from": "log",
+            "to": "proc",
+            "label": "12 unique trips",
+            "detail": "Assign each trip using event time."
+          },
+          {
+            "from": "proc",
+            "to": "state",
+            "label": "Watermark passes end",
+            "detail": "The chosen trigger can emit a first result while state is retained for allowed lateness."
+          },
+          {
+            "from": "proc",
+            "to": "view",
+            "label": "Count 12 · revision 1",
+            "detail": "Consumers can display a number and still accept a correction."
+          }
+        ]
+      },
+      {
+        "name": "A late phone reconnects",
+        "outcome": "A trip that began at 10:04 changes the earlier window to 13 at revision 2.",
+        "events": [
+          {
+            "from": "phone",
+            "to": "log",
+            "label": "10:04 arrives at 10:07",
+            "detail": "The data is late for its event-time window but within the allowed correction period."
+          },
+          {
+            "from": "proc",
+            "to": "state",
+            "label": "Check trip ID",
+            "detail": "Count only an unseen trip in this window."
+          },
+          {
+            "from": "proc",
+            "to": "view",
+            "label": "Upsert 13 · revision 2",
+            "detail": "The new record replaces count 12. A replay of this trip contributes zero additional trips."
+          }
+        ]
+      }
+    ],
+    "boundary": {
+      "label": "Window processor",
+      "nodes": [
+        "proc",
+        "state"
+      ],
+      "note": "Deduplication and retained window state determine whether a late arrival revises a count or has already been counted."
+    }
+  },
+  "design-regions": {
+    "heading": "Who is allowed to write after a region fails?",
+    "intro": "A primary replicates to a standby. A recovery controller can change ownership, while independent checks establish when customers can use the recovered service.",
+    "decision": "Fence the old writer before opening the new one. Record the actual data gap and time to a successful customer operation, then reconcile uncertain work.",
+    "nodes": [
+      {
+        "id": "client",
+        "label": "Client traffic",
+        "kind": "client",
+        "column": 0,
+        "row": 0
+      },
+      {
+        "id": "route",
+        "label": "Global route",
+        "kind": "gateway",
+        "column": 1,
+        "row": 0
+      },
+      {
+        "id": "primary",
+        "label": "Primary region",
+        "kind": "store",
+        "column": 2,
+        "row": 0
+      },
+      {
+        "id": "standby",
+        "label": "Standby region",
+        "kind": "store",
+        "column": 2,
+        "row": 2
+      },
+      {
+        "id": "control",
+        "label": "Recovery control",
+        "kind": "service",
+        "column": 1,
+        "row": 2
+      }
+    ],
+    "edges": [
+      {
+        "from": "client",
+        "to": "route",
+        "label": "Resolve service",
+        "purpose": "Clients use a stable entrance whose routing can take time to converge."
+      },
+      {
+        "from": "route",
+        "to": "primary",
+        "label": "Send writes",
+        "purpose": "The primary holds the current writer epoch."
+      },
+      {
+        "from": "primary",
+        "to": "standby",
+        "label": "Ship durable history",
+        "purpose": "Asynchronous transfer permits a recovery point behind the primary.",
+        "background": true
+      },
+      {
+        "from": "control",
+        "to": "standby",
+        "label": "Grant new ownership",
+        "purpose": "Promote only with evidence of fencing and a known durable position."
+      },
+      {
+        "from": "control",
+        "to": "route",
+        "label": "Publish new route",
+        "purpose": "Shift traffic after the surviving service is ready."
+      }
+    ],
+    "traces": [
+      {
+        "name": "Replicate a write",
+        "outcome": "The primary may acknowledge data before it is durable in the other region.",
+        "events": [
+          {
+            "from": "route",
+            "to": "primary",
+            "label": "Commit write",
+            "detail": "The primary accepts writes through 12:00:00."
+          },
+          {
+            "from": "primary",
+            "to": "standby",
+            "label": "Copy history",
+            "detail": "The standby reports a durable position through 11:59:55."
+          },
+          {
+            "from": "standby",
+            "to": "control",
+            "label": "Report durable point",
+            "detail": "At failure, this leaves up to five seconds of acknowledged work at risk."
+          }
+        ]
+      },
+      {
+        "name": "Promote the standby",
+        "outcome": "A successful user operation at 12:07 closes a seven-minute recovery interval.",
+        "events": [
+          {
+            "from": "control",
+            "to": "primary",
+            "label": "Fence old writer",
+            "detail": "Enforce fencing through the ownership mechanism even when the old process is unreachable."
+          },
+          {
+            "from": "control",
+            "to": "standby",
+            "label": "Promote in new epoch",
+            "detail": "Open writes only after the old epoch cannot commit."
+          },
+          {
+            "from": "control",
+            "to": "route",
+            "label": "Switch traffic",
+            "detail": "The route now directs clients to the validated standby."
+          },
+          {
+            "from": "client",
+            "to": "route",
+            "label": "Check real operation",
+            "detail": "Measure recovery using a customer action and reconcile the possible five-second gap separately."
+          }
+        ]
+      }
+    ],
+    "boundary": {
+      "label": "Replication pair",
+      "nodes": [
+        "primary",
+        "standby"
+      ],
+      "note": "A copy can be reachable while it is several seconds behind. Promotion also requires a new, exclusive writer epoch."
+    }
+  },
+  "design-observability": {
+    "heading": "Where does checkout failure become measurable?",
+    "intro": "The edge counts eligible completed attempts. A metrics pipeline measures the user-facing failure rate, while traces supply evidence about the dependency involved.",
+    "decision": "Define the denominator and the success condition at a customer boundary. Use traces for diagnosis and compare burn over multiple time windows before paging or rolling back.",
+    "nodes": [
+      {
+        "id": "buyer",
+        "label": "Buyer",
+        "kind": "client",
+        "column": 0,
+        "row": 0
+      },
+      {
+        "id": "edge",
+        "label": "Checkout edge",
+        "kind": "gateway",
+        "column": 1,
+        "row": 0
+      },
+      {
+        "id": "pay",
+        "label": "Payment service",
+        "kind": "service",
+        "column": 2,
+        "row": 0
+      },
+      {
+        "id": "metrics",
+        "label": "Outcome counts",
+        "kind": "monitor",
+        "column": 2,
+        "row": 1
+      },
+      {
+        "id": "traces",
+        "label": "Trace store",
+        "kind": "store",
+        "column": 3,
+        "row": 0
+      },
+      {
+        "id": "alert",
+        "label": "SLO evaluator",
+        "kind": "worker",
+        "column": 3,
+        "row": 1
+      }
+    ],
+    "edges": [
+      {
+        "from": "buyer",
+        "to": "edge",
+        "label": "Attempt checkout",
+        "purpose": "The SLI definition says which attempts count and what qualifies as good."
+      },
+      {
+        "from": "edge",
+        "to": "pay",
+        "label": "Call payment",
+        "purpose": "Trace context links this dependency to the customer operation."
+      },
+      {
+        "from": "edge",
+        "to": "metrics",
+        "label": "Count outcomes",
+        "purpose": "Keep totals and bad outcomes from the same eligible population.",
+        "background": true
+      },
+      {
+        "from": "pay",
+        "to": "traces",
+        "label": "Emit spans",
+        "purpose": "Sampled spans show where time or errors appeared.",
+        "background": true
+      },
+      {
+        "from": "metrics",
+        "to": "alert",
+        "label": "Evaluate burn rate",
+        "purpose": "Compare the observed bad fraction with the allowed bad fraction.",
+        "background": true
+      }
+    ],
+    "traces": [
+      {
+        "name": "Measure the objective",
+        "outcome": "At one million eligible checkouts, a 99.9% objective permits 1,000 bad outcomes.",
+        "events": [
+          {
+            "from": "buyer",
+            "to": "edge",
+            "label": "Eligible attempt",
+            "detail": "Keep synthetic, cancelled, or invalid attempts consistent with the chosen definition."
+          },
+          {
+            "from": "edge",
+            "to": "metrics",
+            "label": "Good or bad outcome",
+            "detail": "Increment the denominator and classify the observed result once."
+          },
+          {
+            "from": "metrics",
+            "to": "alert",
+            "label": "Compute the allowance",
+            "detail": "The allowed bad fraction is 0.001 for this example."
+          }
+        ]
+      },
+      {
+        "name": "A release burns budget",
+        "outcome": "A 1% observed bad rate consumes the budget ten times as fast as the allowed 0.1% rate.",
+        "events": [
+          {
+            "from": "edge",
+            "to": "metrics",
+            "label": "100 bad of 10,000",
+            "detail": "Use the short post-release window to spot the change."
+          },
+          {
+            "from": "metrics",
+            "to": "alert",
+            "label": "Burn rate 10×",
+            "detail": "Check a longer window to avoid treating one brief spike as a sustained incident."
+          },
+          {
+            "from": "pay",
+            "to": "traces",
+            "label": "Failed release spans",
+            "detail": "Correlate the bad customer outcomes with a release or dependency before choosing a mitigation."
+          }
+        ]
+      }
+    ],
+    "boundary": {
+      "label": "SLO evaluation",
+      "nodes": [
+        "metrics",
+        "alert"
+      ],
+      "note": "This path measures customer outcomes in the chosen window. The separate trace store helps operators investigate the cause."
+    }
+  },
+  "design-isolation": {
+    "heading": "What keeps a deleted report from returning?",
+    "intro": "Tenant identity follows a report through its primary store, derived copies, and the restore path. A deletion record outlives the backup that still contains the row.",
+    "decision": "Use the authenticated tenant and object together as the key. Reapply deletions and validate a restored copy before reconnecting it to readers.",
+    "nodes": [
+      {
+        "id": "tenant",
+        "label": "Tenant admin",
+        "kind": "client",
+        "column": 0,
+        "row": 0
+      },
+      {
+        "id": "api",
+        "label": "Report API",
+        "kind": "gateway",
+        "column": 1,
+        "row": 0
+      },
+      {
+        "id": "rows",
+        "label": "Report records",
+        "kind": "store",
+        "column": 2,
+        "row": 0
+      },
+      {
+        "id": "index",
+        "label": "Search index",
+        "kind": "index",
+        "column": 3,
+        "row": 0
+      },
+      {
+        "id": "deletes",
+        "label": "Deletion log",
+        "kind": "queue",
+        "column": 2,
+        "row": 2
+      },
+      {
+        "id": "restore",
+        "label": "Restore job",
+        "kind": "worker",
+        "column": 3,
+        "row": 2
+      }
+    ],
+    "edges": [
+      {
+        "from": "tenant",
+        "to": "api",
+        "label": "Delete A / 9",
+        "purpose": "The tenant scope is authorized at the boundary."
+      },
+      {
+        "from": "api",
+        "to": "rows",
+        "label": "Remove the record",
+        "purpose": "B / 9 is a different identity even though the report number matches."
+      },
+      {
+        "from": "api",
+        "to": "deletes",
+        "label": "Record the deletion",
+        "purpose": "This design commits the deletion obligation with the primary change."
+      },
+      {
+        "from": "deletes",
+        "to": "index",
+        "label": "Remove derived copy",
+        "purpose": "Idempotent cleanup addresses the full tenant and object key.",
+        "background": true
+      },
+      {
+        "from": "deletes",
+        "to": "restore",
+        "label": "Replay deletion history",
+        "purpose": "Recovery needs a durable record newer than the snapshot.",
+        "background": true
+      },
+      {
+        "from": "restore",
+        "to": "rows",
+        "label": "Validate restored data",
+        "purpose": "Reopen reads only after the restored copy satisfies the required lifecycle policy."
+      }
+    ],
+    "traces": [
+      {
+        "name": "Delete one tenant’s report",
+        "outcome": "B’s independently owned report 9 remains available.",
+        "events": [
+          {
+            "from": "tenant",
+            "to": "api",
+            "label": "Delete report 9",
+            "detail": "Authorization resolves this request to tenant A."
+          },
+          {
+            "from": "api",
+            "to": "rows",
+            "label": "Remove A / 9",
+            "detail": "The operation targets only the composite key."
+          },
+          {
+            "from": "deletes",
+            "to": "index",
+            "label": "Delete A / 9",
+            "detail": "Derived copies consume the durable deletion obligation."
+          }
+        ]
+      },
+      {
+        "name": "Restore an older snapshot",
+        "outcome": "An older copy may briefly contain A / 9 inside the isolated restore environment.",
+        "events": [
+          {
+            "from": "restore",
+            "to": "rows",
+            "label": "Load old snapshot",
+            "detail": "Keep the recovering dataset closed to customer reads."
+          },
+          {
+            "from": "deletes",
+            "to": "restore",
+            "label": "Replay A / 9",
+            "detail": "Apply deletions since the snapshot cutoff."
+          },
+          {
+            "from": "restore",
+            "to": "rows",
+            "label": "Verify A gone, B present",
+            "detail": "Publish the copy only after checking isolation and the deletion policy."
+          }
+        ]
+      }
+    ],
+    "boundary": {
+      "label": "Deletion replay",
+      "nodes": [
+        "deletes",
+        "restore"
+      ],
+      "note": "The restore process needs deletion history beyond the backup cutoff before it can expose recovered records."
+    }
+  },
+  "design-migrations": {
+    "heading": "How can old and new readers share a live schema?",
+    "intro": "Writers, backfill jobs, and readers overlap during a release. A profile row’s revision tells a background job whether its old snapshot is still safe to apply.",
+    "decision": "Expand first, reconcile with live writes, then switch readers. Remove the old field only when its consumers and rollback window are gone.",
+    "nodes": [
+      {
+        "id": "old",
+        "label": "Old reader",
+        "kind": "service",
+        "column": 0,
+        "row": 0
+      },
+      {
+        "id": "new",
+        "label": "New reader",
+        "kind": "service",
+        "column": 0,
+        "row": 2
+      },
+      {
+        "id": "db",
+        "label": "Profile rows",
+        "kind": "store",
+        "column": 1,
+        "row": 1
+      },
+      {
+        "id": "writer",
+        "label": "Profile writer",
+        "kind": "service",
+        "column": 2,
+        "row": 0
+      },
+      {
+        "id": "job",
+        "label": "Backfill job",
+        "kind": "worker",
+        "column": 2,
+        "row": 2
+      }
+    ],
+    "edges": [
+      {
+        "from": "old",
+        "to": "db",
+        "label": "Read name",
+        "purpose": "The original field remains valid throughout the compatibility window."
+      },
+      {
+        "from": "new",
+        "to": "db",
+        "label": "Read display_name",
+        "purpose": "New readers switch only after the backfill and comparison satisfy the release gate."
+      },
+      {
+        "from": "writer",
+        "to": "db",
+        "label": "Maintain both fields",
+        "purpose": "A live edit updates both representations consistently."
+      },
+      {
+        "from": "job",
+        "to": "db",
+        "label": "Backfill by revision",
+        "purpose": "A checkpointed job conditionally fills the expanded schema without overwriting a newer edit.",
+        "background": true
+      }
+    ],
+    "traces": [
+      {
+        "name": "Expand and fill",
+        "outcome": "Both reader versions can operate while equivalent values accumulate in the new field.",
+        "events": [
+          {
+            "from": "old",
+            "to": "db",
+            "label": "Read name",
+            "detail": "Adding a nullable field lets this binary keep its original contract."
+          },
+          {
+            "from": "writer",
+            "to": "db",
+            "label": "Write both names",
+            "detail": "New edits populate both representations."
+          },
+          {
+            "from": "job",
+            "to": "db",
+            "label": "Fill untouched rows",
+            "detail": "Backfill only rows that still satisfy its expected revision."
+          }
+        ]
+      },
+      {
+        "name": "A live edit races backfill",
+        "outcome": "The stale copy loses the revision check and the current display name survives.",
+        "events": [
+          {
+            "from": "job",
+            "to": "db",
+            "label": "Read revision 8",
+            "detail": "The worker tentatively prepares the old name."
+          },
+          {
+            "from": "writer",
+            "to": "db",
+            "label": "Edit to revision 9",
+            "detail": "The live writer changes both fields and advances the revision."
+          },
+          {
+            "from": "job",
+            "to": "db",
+            "label": "Update if rev = 8",
+            "detail": "Zero matched rows tells the worker to re-read or skip the completed row."
+          },
+          {
+            "from": "new",
+            "to": "db",
+            "label": "Shadow-compare",
+            "detail": "Check for equivalence before switching read traffic and later retiring the old field."
+          }
+        ]
+      }
+    ],
+    "boundary": {
+      "label": "Overlapping readers",
+      "nodes": [
+        "old",
+        "new"
+      ],
+      "note": "Different binaries can read the same live data. Leave both fields available until every supported reader has moved."
+    }
+  },
+  "design-cost": {
+    "heading": "Which work gets the last compute unit?",
+    "intro": "A checkout service can finish a purchase without personalizing suggestions. The admission decision protects the essential path when both compete for a fixed budget.",
+    "decision": "Price each branch in units of work. Reserve enough for the intended checkout rate and degrade optional work while it is still cheap to skip.",
+    "nodes": [
+      {
+        "id": "user",
+        "label": "Shopper",
+        "kind": "client",
+        "column": 0,
+        "row": 1
+      },
+      {
+        "id": "gate",
+        "label": "Budget gate",
+        "kind": "gateway",
+        "column": 1,
+        "row": 1
+      },
+      {
+        "id": "core",
+        "label": "Core checkout",
+        "kind": "service",
+        "column": 2,
+        "row": 0
+      },
+      {
+        "id": "optional",
+        "label": "Personalization",
+        "kind": "service",
+        "column": 2,
+        "row": 2
+      },
+      {
+        "id": "item",
+        "label": "Receipt",
+        "kind": "store",
+        "column": 3,
+        "row": 0
+      }
+    ],
+    "edges": [
+      {
+        "from": "user",
+        "to": "gate",
+        "label": "Start checkout",
+        "purpose": "Count one customer operation even when it fans out."
+      },
+      {
+        "from": "gate",
+        "to": "core",
+        "label": "Reserve 2 units",
+        "purpose": "The essential purchase consumes two modeled compute units."
+      },
+      {
+        "from": "gate",
+        "to": "optional",
+        "label": "Spend 3 more units",
+        "purpose": "Personalization uses capacity remaining after admitted core work."
+      },
+      {
+        "from": "core",
+        "to": "item",
+        "label": "Commit purchase",
+        "purpose": "The core path records the receipt independently of suggestions."
+      }
+    ],
+    "traces": [
+      {
+        "name": "Serve normal traffic",
+        "outcome": "At 200 checkouts/s, five units each account for the full 1,000 units/s.",
+        "events": [
+          {
+            "from": "user",
+            "to": "gate",
+            "label": "200 arrivals/s",
+            "detail": "The normal mix includes a purchase and personalized suggestions."
+          },
+          {
+            "from": "gate",
+            "to": "core",
+            "label": "400 units/s",
+            "detail": "Reserve two units for each essential operation."
+          },
+          {
+            "from": "gate",
+            "to": "optional",
+            "label": "600 units/s",
+            "detail": "All 200 optional calls fit at three units each."
+          }
+        ]
+      },
+      {
+        "name": "Demand rises to 300/s",
+        "outcome": "Only 133 personalized calls fit after protecting all 300 purchases in this simplified budget.",
+        "events": [
+          {
+            "from": "user",
+            "to": "gate",
+            "label": "300 arrivals/s",
+            "detail": "Serving the normal mix now asks for 1,500 units/s."
+          },
+          {
+            "from": "gate",
+            "to": "core",
+            "label": "Reserve 600 units/s",
+            "detail": "The essential operations fit within the original budget."
+          },
+          {
+            "from": "gate",
+            "to": "optional",
+            "label": "At most 133 calls/s",
+            "detail": "The remaining 400 units buy 399 units of optional work. Skip personalization for the other purchases."
+          }
+        ]
+      }
+    ],
+    "boundary": {
+      "label": "Essential purchase",
+      "nodes": [
+        "core",
+        "item"
+      ],
+      "note": "The protected allocation pays for checkout and its receipt. Optional personalization cannot borrow the capacity required for that promise."
+    }
+  },
+  "design-review": {
+    "heading": "Where does load go when workers fall behind?",
+    "intro": "An open-loop generator schedules arrivals independently of completions. A gate, a waiting queue, and completion counters make hidden backlog visible.",
+    "decision": "Measure offered, rejected, and completed work together with queue age. Counting only successful latency hides callers who never entered the system.",
+    "nodes": [
+      {
+        "id": "gen",
+        "label": "Load generator",
+        "kind": "client",
+        "column": 0,
+        "row": 0
+      },
+      {
+        "id": "gate",
+        "label": "Admission gate",
+        "kind": "gateway",
+        "column": 1,
+        "row": 0
+      },
+      {
+        "id": "q",
+        "label": "Waiting queue",
+        "kind": "queue",
+        "column": 2,
+        "row": 0
+      },
+      {
+        "id": "workers",
+        "label": "Workers",
+        "kind": "worker",
+        "column": 3,
+        "row": 0
+      },
+      {
+        "id": "meter",
+        "label": "Test recorder",
+        "kind": "monitor",
+        "column": 2,
+        "row": 1
+      }
+    ],
+    "edges": [
+      {
+        "from": "gen",
+        "to": "gate",
+        "label": "Offer 120/s",
+        "purpose": "The generator maintains the arrival schedule even as replies slow down."
+      },
+      {
+        "from": "gate",
+        "to": "q",
+        "label": "Admit requests",
+        "purpose": "An unbounded gate accepts arrivals faster than the workers can finish."
+      },
+      {
+        "from": "q",
+        "to": "workers",
+        "label": "Serve up to 100/s",
+        "purpose": "In the model this is the sustainable completion rate.",
+        "background": true
+      },
+      {
+        "from": "gate",
+        "to": "meter",
+        "label": "Count rejections",
+        "purpose": "Record requests turned away before queueing."
+      },
+      {
+        "from": "workers",
+        "to": "meter",
+        "label": "Count completions",
+        "purpose": "Compare the completion rate and queue age with offered traffic."
+      }
+    ],
+    "traces": [
+      {
+        "name": "Allow the queue to grow",
+        "outcome": "After ten seconds, approximately 200 of the 1,200 offered requests remain outstanding.",
+        "events": [
+          {
+            "from": "gen",
+            "to": "gate",
+            "label": "Offer 1,200",
+            "detail": "The experiment runs at 120 arrivals per second for ten seconds."
+          },
+          {
+            "from": "gate",
+            "to": "q",
+            "label": "Admit all 1,200",
+            "detail": "No feedback mechanism constrains admission."
+          },
+          {
+            "from": "workers",
+            "to": "meter",
+            "label": "Complete 1,000",
+            "detail": "The difference accumulates as unfinished work, ignoring startup transients."
+          }
+        ]
+      },
+      {
+        "name": "Bound admission",
+        "outcome": "A stable queue can coexist with 20 visible rejections every second.",
+        "events": [
+          {
+            "from": "gen",
+            "to": "gate",
+            "label": "Still offer 120/s",
+            "detail": "Keep the test input fixed to compare policies."
+          },
+          {
+            "from": "gate",
+            "to": "q",
+            "label": "Admit 100/s",
+            "detail": "Work enters at the modeled sustainable completion rate."
+          },
+          {
+            "from": "gate",
+            "to": "meter",
+            "label": "Reject 20/s",
+            "detail": "Record the rejected customer operations alongside successful response times."
+          }
+        ]
+      }
+    ],
+    "boundary": {
+      "label": "Execution capacity",
+      "nodes": [
+        "q",
+        "workers"
+      ],
+      "note": "Time spent waiting belongs to the request. A growing queue can hide behind an apparently steady worker completion rate."
+    }
+  },
+  "design-url-shortener": {
+    "heading": "Which path does a redirect have to wait for?",
+    "intro": "A visitor reads the edge’s current mapping while an owner can edit the durable destination. Click analytics run on a separate path so a slow consumer need not delay a redirect.",
+    "decision": "Choose a cache lifetime compatible with the edit and takedown promise. Purging an edge cannot retract every redirect already cached by a browser.",
+    "nodes": [
+      {
+        "id": "visitor",
+        "label": "Visitor",
+        "column": 0,
+        "row": 1,
+        "kind": "client"
+      },
+      {
+        "id": "edge",
+        "label": "Edge cache",
+        "column": 1,
+        "row": 1,
+        "kind": "cache"
+      },
+      {
+        "id": "links",
+        "label": "Link mappings",
+        "column": 2,
+        "row": 1,
+        "kind": "store"
+      },
+      {
+        "id": "owner",
+        "label": "Link owner",
+        "column": 1,
+        "row": 0,
+        "kind": "client"
+      },
+      {
+        "id": "api",
+        "label": "Edit API",
+        "column": 2,
+        "row": 0,
+        "kind": "gateway"
+      },
+      {
+        "id": "clicks",
+        "label": "Click stream",
+        "column": 2,
+        "row": 2,
+        "kind": "queue"
+      },
+      {
+        "id": "stats",
+        "label": "Analytics",
+        "column": 3,
+        "row": 2,
+        "kind": "worker"
+      }
+    ],
+    "edges": [
+      {
+        "from": "visitor",
+        "to": "edge",
+        "label": "Resolve the code",
+        "purpose": "Resolve a public short code."
+      },
+      {
+        "from": "edge",
+        "to": "links",
+        "label": "Fill a cache miss",
+        "purpose": "Fetch the current mapping on a miss."
+      },
+      {
+        "from": "owner",
+        "to": "api",
+        "label": "Submit an edit",
+        "purpose": "Authorize an edit with its expected revision."
+      },
+      {
+        "from": "api",
+        "to": "links",
+        "label": "Commit a revision",
+        "purpose": "Commit the new destination and revision."
+      },
+      {
+        "from": "api",
+        "to": "edge",
+        "label": "Invalidate the edge",
+        "purpose": "Invalidate the old edge entry.",
+        "background": true
+      },
+      {
+        "from": "edge",
+        "to": "clicks",
+        "label": "Record a click",
+        "purpose": "Emit a click event off the redirect path.",
+        "background": true
+      },
+      {
+        "from": "clicks",
+        "to": "stats",
+        "label": "Aggregate counts",
+        "purpose": "Build delayed traffic counts.",
+        "background": true
+      }
+    ],
+    "traces": [
+      {
+        "name": "Follow a short link",
+        "outcome": "On a cache hit the visitor can receive the redirect before any aggregate count changes.",
+        "events": [
+          {
+            "from": "visitor",
+            "to": "edge",
+            "label": "GET /q7a",
+            "detail": "The cache key identifies the short link and any required routing scope."
+          },
+          {
+            "from": "edge",
+            "to": "visitor",
+            "label": "Redirect to A",
+            "detail": "Revision 3 is available locally, so this hit avoids the backing store."
+          },
+          {
+            "from": "edge",
+            "to": "clicks",
+            "label": "Emit click event",
+            "detail": "A delayed analytics consumer affects reporting according to the event pipeline’s delivery policy."
+          }
+        ]
+      },
+      {
+        "name": "Change a destination",
+        "outcome": "After the invalidation and refill, this edge directs subsequent clicks to B.",
+        "events": [
+          {
+            "from": "owner",
+            "to": "api",
+            "label": "Edit expected v3",
+            "detail": "The management API checks authority and the expected version."
+          },
+          {
+            "from": "api",
+            "to": "links",
+            "label": "Write B at v4",
+            "detail": "The edit becomes durable before the cache is targeted."
+          },
+          {
+            "from": "api",
+            "to": "edge",
+            "label": "Invalidate v3",
+            "detail": "Until this message arrives, the edge can still hold the earlier mapping."
+          },
+          {
+            "from": "edge",
+            "to": "links",
+            "label": "Refill v4",
+            "detail": "The next miss reads the authoritative version. Browser cache policy separately controls older redirects."
+          }
+        ]
+      }
+    ],
+    "boundary": {
+      "label": "Management path",
+      "nodes": [
+        "owner",
+        "api"
+      ],
+      "note": "Changing a mapping needs an authorized edit. Public redirect traffic does not get this authority."
+    }
+  },
+  "design-chat": {
+    "heading": "When has a message actually reached the room?",
+    "intro": "A gateway accepts the socket, a room owner orders sends, and a history store keeps the sequence. Live pushes speed up delivery. The device cursor makes recovery possible.",
+    "decision": "Acknowledge a send after durable room acceptance. A stable client message ID recovers the original sequence, and a contiguous device cursor tracks what the phone still needs.",
+    "nodes": [
+      {
+        "id": "sender",
+        "label": "Sender",
+        "column": 0,
+        "row": 0,
+        "kind": "client"
+      },
+      {
+        "id": "gateway",
+        "label": "Gateway",
+        "column": 1,
+        "row": 1,
+        "kind": "gateway"
+      },
+      {
+        "id": "room",
+        "label": "Room owner",
+        "column": 2,
+        "row": 0,
+        "kind": "service"
+      },
+      {
+        "id": "history",
+        "label": "Room history",
+        "column": 3,
+        "row": 0,
+        "kind": "store"
+      },
+      {
+        "id": "dispatch",
+        "label": "Dispatcher",
+        "column": 2,
+        "row": 2,
+        "kind": "worker"
+      },
+      {
+        "id": "phone",
+        "label": "Phone",
+        "column": 3,
+        "row": 2,
+        "kind": "client"
+      }
+    ],
+    "edges": [
+      {
+        "from": "sender",
+        "to": "gateway",
+        "label": "Submit a send",
+        "purpose": "Submit a send with a stable client message ID."
+      },
+      {
+        "from": "gateway",
+        "to": "room",
+        "label": "Authorize room access",
+        "purpose": "Check room membership and route the command."
+      },
+      {
+        "from": "room",
+        "to": "history",
+        "label": "Append a sequence",
+        "purpose": "Append at the room’s next sequence before acceptance."
+      },
+      {
+        "from": "room",
+        "to": "dispatch",
+        "label": "Dispatch a commit",
+        "purpose": "Dispatch committed events.",
+        "background": true
+      },
+      {
+        "from": "dispatch",
+        "to": "phone",
+        "label": "Push to a device",
+        "purpose": "Push to connected devices.",
+        "background": true
+      },
+      {
+        "from": "phone",
+        "to": "history",
+        "label": "Backfill missing history",
+        "purpose": "Backfill authorized history after the device cursor through the history API."
+      }
+    ],
+    "traces": [
+      {
+        "name": "Send a message",
+        "outcome": "Acceptance proves the room stored message M7 at sequence 41. Device delivery is a later event.",
+        "events": [
+          {
+            "from": "sender",
+            "to": "gateway",
+            "label": "Send M7",
+            "detail": "The client chooses an ID that will survive a connection retry."
+          },
+          {
+            "from": "gateway",
+            "to": "room",
+            "label": "Authorized send",
+            "detail": "The gateway checks current access and reaches the correct room owner."
+          },
+          {
+            "from": "room",
+            "to": "history",
+            "label": "Append 41",
+            "detail": "Persist the message and the association between M7 and its sequence."
+          },
+          {
+            "from": "room",
+            "to": "sender",
+            "label": "Accepted at 41",
+            "detail": "This logical reply travels back through the gateway. The sender can now mark the message as accepted."
+          }
+        ]
+      },
+      {
+        "name": "Reconnect a phone",
+        "outcome": "The phone advances from 40 to 42 only after it has both missing messages.",
+        "events": [
+          {
+            "from": "dispatch",
+            "to": "phone",
+            "label": "Push 41 missed",
+            "detail": "The phone is offline. Its persisted cursor still reads 40."
+          },
+          {
+            "from": "phone",
+            "to": "history",
+            "label": "Sync after 40",
+            "detail": "Through the authorized history API, the phone asks for the missing suffix."
+          },
+          {
+            "from": "history",
+            "to": "phone",
+            "label": "Return 41, 42",
+            "detail": "Merge any overlapping live push by message identity."
+          },
+          {
+            "from": "dispatch",
+            "to": "phone",
+            "label": "Duplicate 42",
+            "detail": "Deduplication keeps a single copy. Persist cursor 42 only after the contiguous history is locally available."
+          }
+        ]
+      }
+    ],
+    "boundary": {
+      "label": "Per-room authority",
+      "nodes": [
+        "room",
+        "history"
+      ],
+      "note": "The owner and its durable history establish room order. A gateway or push worker cannot independently assign the next sequence."
+    }
+  },
+  "design-feed": {
+    "heading": "Where is the cost of fan-out paid?",
+    "intro": "Ordinary posts can be copied into active followers’ inboxes. A high-fan-out author stays on an author timeline. The reader merges both sources on demand.",
+    "decision": "Choose the write policy from the size and activity of the audience. Recheck visibility at read time because a previously enqueued candidate can become ineligible.",
+    "nodes": [
+      {
+        "id": "author",
+        "label": "Publisher",
+        "column": 0,
+        "row": 0,
+        "kind": "client"
+      },
+      {
+        "id": "posts",
+        "label": "Author timeline",
+        "column": 1,
+        "row": 0,
+        "kind": "store"
+      },
+      {
+        "id": "fanout",
+        "label": "Fan-out queue",
+        "column": 2,
+        "row": 0,
+        "kind": "queue"
+      },
+      {
+        "id": "inbox",
+        "label": "Inbox IDs",
+        "column": 3,
+        "row": 0,
+        "kind": "store"
+      },
+      {
+        "id": "merge",
+        "label": "Feed reader",
+        "column": 2,
+        "row": 2,
+        "kind": "service"
+      },
+      {
+        "id": "reader",
+        "label": "Viewer",
+        "column": 3,
+        "row": 2,
+        "kind": "client"
+      }
+    ],
+    "edges": [
+      {
+        "from": "author",
+        "to": "posts",
+        "label": "Publish a post",
+        "purpose": "Commit one authoritative post."
+      },
+      {
+        "from": "posts",
+        "to": "fanout",
+        "label": "Queue follower work",
+        "purpose": "Schedule ordinary posts for their active audience.",
+        "background": true
+      },
+      {
+        "from": "fanout",
+        "to": "inbox",
+        "label": "Insert candidates",
+        "purpose": "Insert one candidate per follower and post.",
+        "background": true
+      },
+      {
+        "from": "inbox",
+        "to": "merge",
+        "label": "Read inbox IDs",
+        "purpose": "Read precomputed ordinary candidates."
+      },
+      {
+        "from": "posts",
+        "to": "merge",
+        "label": "Pull popular posts",
+        "purpose": "Pull popular authors’ recent posts."
+      },
+      {
+        "from": "merge",
+        "to": "reader",
+        "label": "Return a ranked page",
+        "purpose": "Filter visibility, rank the candidates and return a page."
+      }
+    ],
+    "traces": [
+      {
+        "name": "Publish to a small audience",
+        "outcome": "One committed post produces three derived inbox candidates for the example’s active followers.",
+        "events": [
+          {
+            "from": "author",
+            "to": "posts",
+            "label": "Commit P12",
+            "detail": "The author timeline is the authoritative home of this post."
+          },
+          {
+            "from": "posts",
+            "to": "fanout",
+            "label": "Enqueue P12",
+            "detail": "Audience expansion can continue after the source commit."
+          },
+          {
+            "from": "fanout",
+            "to": "inbox",
+            "label": "Write 3 candidates",
+            "detail": "Deduplicate by follower and post on worker retries."
+          }
+        ]
+      },
+      {
+        "name": "Read a mixed feed",
+        "outcome": "A celebrity’s single timeline entry can appear beside pushed candidates without a million immediate writes.",
+        "events": [
+          {
+            "from": "reader",
+            "to": "merge",
+            "label": "Request a page",
+            "detail": "Load the viewer’s following and visibility context."
+          },
+          {
+            "from": "inbox",
+            "to": "merge",
+            "label": "Pushed candidates",
+            "detail": "Read the viewer’s precomputed IDs for ordinary authors."
+          },
+          {
+            "from": "posts",
+            "to": "merge",
+            "label": "Popular candidates",
+            "detail": "Pull recent posts for high-fan-out authors and apply the same page boundary."
+          },
+          {
+            "from": "merge",
+            "to": "reader",
+            "label": "Filter, rank, return",
+            "detail": "Deduplicate, remove ineligible posts, and send a deterministic continuation."
+          }
+        ]
+      }
+    ],
+    "boundary": {
+      "label": "Fan-out on write",
+      "nodes": [
+        "fanout",
+        "inbox"
+      ],
+      "note": "This branch spends background writes preparing inboxes. High-fan-out posts can take the direct timeline route to the reader."
+    }
+  },
+  "design-media": {
+    "heading": "What makes a video safe to publish?",
+    "intro": "The original object, encoded segments, and public playlist have separate lifetimes. A viewer can use a new version only after its playlist points to a complete set of playable segments.",
+    "decision": "Keep the public pointer at the previous complete version while encoding and validation run. Immutable versioned segment URLs let the CDN safely reuse old bytes.",
+    "nodes": [
+      {
+        "id": "creator",
+        "label": "Creator",
+        "column": 0,
+        "row": 1,
+        "kind": "client"
+      },
+      {
+        "id": "source",
+        "label": "Original object",
+        "column": 1,
+        "row": 1,
+        "kind": "store"
+      },
+      {
+        "id": "encode",
+        "label": "Transcoder",
+        "column": 2,
+        "row": 0,
+        "kind": "worker"
+      },
+      {
+        "id": "segments",
+        "label": "Segments",
+        "column": 3,
+        "row": 0,
+        "kind": "store"
+      },
+      {
+        "id": "manifest",
+        "label": "Ready manifest",
+        "column": 3,
+        "row": 1,
+        "kind": "store"
+      },
+      {
+        "id": "cdn",
+        "label": "CDN",
+        "column": 2,
+        "row": 2,
+        "kind": "cache"
+      },
+      {
+        "id": "player",
+        "label": "Player",
+        "column": 1,
+        "row": 2,
+        "kind": "client"
+      }
+    ],
+    "edges": [
+      {
+        "from": "creator",
+        "to": "source",
+        "label": "Upload the original",
+        "purpose": "Upload authorized parts and complete the original."
+      },
+      {
+        "from": "source",
+        "to": "encode",
+        "label": "Schedule transcode",
+        "purpose": "Schedule work for the verified object version.",
+        "background": true
+      },
+      {
+        "from": "encode",
+        "to": "segments",
+        "label": "Write renditions",
+        "purpose": "Produce immutable renditions.",
+        "background": true
+      },
+      {
+        "from": "segments",
+        "to": "manifest",
+        "label": "Validate inventory",
+        "purpose": "Validate the full inventory before publication.",
+        "background": true
+      },
+      {
+        "from": "manifest",
+        "to": "cdn",
+        "label": "Publish a version",
+        "purpose": "Expose only the published version and its referenced objects."
+      },
+      {
+        "from": "cdn",
+        "to": "player",
+        "label": "Serve playback",
+        "purpose": "Serve playlists and segments at the chosen bitrate."
+      }
+    ],
+    "traces": [
+      {
+        "name": "Prepare a video",
+        "outcome": "Finishing an upload makes the original durable. The player still waits for a complete published rendition set.",
+        "events": [
+          {
+            "from": "creator",
+            "to": "source",
+            "label": "Complete upload V5",
+            "detail": "The final upload record identifies the exact source bytes."
+          },
+          {
+            "from": "source",
+            "to": "encode",
+            "label": "Encode this version",
+            "detail": "Schedule work against V5’s identity and separate its outputs from other versions."
+          },
+          {
+            "from": "encode",
+            "to": "segments",
+            "label": "Write low and high",
+            "detail": "Each immutable segment is addressed within its rendition and version."
+          }
+        ]
+      },
+      {
+        "name": "A segment is missing",
+        "outcome": "Viewers never receive a newly published playlist with a known missing segment in this design.",
+        "events": [
+          {
+            "from": "segments",
+            "to": "manifest",
+            "label": "Inventory incomplete",
+            "detail": "Validation finds a missing high-bitrate segment and holds publication."
+          },
+          {
+            "from": "encode",
+            "to": "segments",
+            "label": "Retry missing output",
+            "detail": "Replace the incomplete staging result for the same V5 work item."
+          },
+          {
+            "from": "segments",
+            "to": "manifest",
+            "label": "All segments ready",
+            "detail": "Validate references, then advance the public version pointer."
+          },
+          {
+            "from": "cdn",
+            "to": "player",
+            "label": "Serve V5",
+            "detail": "Players can now select a bitrate and fetch the referenced immutable segments."
+          }
+        ]
+      }
+    ],
+    "boundary": {
+      "label": "Encoding pipeline",
+      "nodes": [
+        "encode",
+        "segments"
+      ],
+      "note": "Staged rendition outputs can be incomplete. Only a validated public manifest makes the version eligible for playback."
+    }
+  },
+  "design-search": {
+    "heading": "Which system decides what can be bought?",
+    "intro": "The catalog owns each product’s current revision. A change log feeds a search index that can answer word and filter queries quickly. The two paths can briefly disagree.",
+    "decision": "Give search a measurable freshness target. Derive results from indexed documents, then check price and availability again at the authoritative purchase boundary.",
+    "nodes": [
+      {
+        "id": "catalog",
+        "label": "Catalog",
+        "column": 0,
+        "row": 0,
+        "kind": "store"
+      },
+      {
+        "id": "changes",
+        "label": "Change log",
+        "column": 1,
+        "row": 0,
+        "kind": "queue"
+      },
+      {
+        "id": "indexer",
+        "label": "Indexer",
+        "column": 2,
+        "row": 0,
+        "kind": "worker"
+      },
+      {
+        "id": "index",
+        "label": "Search index",
+        "column": 3,
+        "row": 1,
+        "kind": "index"
+      },
+      {
+        "id": "shopper",
+        "label": "Shopper",
+        "column": 0,
+        "row": 2,
+        "kind": "client"
+      },
+      {
+        "id": "query",
+        "label": "Query API",
+        "column": 1,
+        "row": 2,
+        "kind": "gateway"
+      },
+      {
+        "id": "rank",
+        "label": "Retrieval + rank",
+        "column": 2,
+        "row": 2,
+        "kind": "service"
+      }
+    ],
+    "edges": [
+      {
+        "from": "catalog",
+        "to": "changes",
+        "label": "Publish a revision",
+        "purpose": "Publish committed revisions.",
+        "background": true
+      },
+      {
+        "from": "changes",
+        "to": "indexer",
+        "label": "Consume catalog changes",
+        "purpose": "Resume from a durable source position.",
+        "background": true
+      },
+      {
+        "from": "indexer",
+        "to": "index",
+        "label": "Apply newer versions",
+        "purpose": "Apply newer documents and tombstones.",
+        "background": true
+      },
+      {
+        "from": "shopper",
+        "to": "query",
+        "label": "Submit search terms",
+        "purpose": "Submit terms and authorized filters."
+      },
+      {
+        "from": "query",
+        "to": "rank",
+        "label": "Retrieve and rank",
+        "purpose": "Analyze terms and bound the candidate set."
+      },
+      {
+        "from": "rank",
+        "to": "index",
+        "label": "Read postings",
+        "purpose": "Retrieve and score candidates across shards."
+      }
+    ],
+    "traces": [
+      {
+        "name": "Search for blue mugs",
+        "outcome": "The intersection of the example’s two postings lists yields candidates 5 and 8 before visibility checks.",
+        "events": [
+          {
+            "from": "shopper",
+            "to": "query",
+            "label": "blue mug",
+            "detail": "The API parses the words, filters, page boundary, and visibility scope."
+          },
+          {
+            "from": "query",
+            "to": "rank",
+            "label": "Require both terms",
+            "detail": "Bound candidate work for this page and query shape."
+          },
+          {
+            "from": "rank",
+            "to": "index",
+            "label": "Intersect postings",
+            "detail": "Blue matches 2, 5, 8. Mug matches 1, 5, 8. Score the overlap."
+          },
+          {
+            "from": "query",
+            "to": "shopper",
+            "label": "Ranked candidates",
+            "detail": "Search returns plausible products as of the index’s visible revision."
+          }
+        ]
+      },
+      {
+        "name": "A product is retired",
+        "outcome": "Once revision 12 is visible, replaying an older edit must not resurrect product 8.",
+        "events": [
+          {
+            "from": "catalog",
+            "to": "changes",
+            "label": "Retire 8 at v12",
+            "detail": "The catalog first records the authoritative retirement."
+          },
+          {
+            "from": "changes",
+            "to": "indexer",
+            "label": "Deliver v12",
+            "detail": "The consumer can resume from a durable position after a restart."
+          },
+          {
+            "from": "indexer",
+            "to": "index",
+            "label": "Apply tombstone",
+            "detail": "Keep enough version information to reject an older replay."
+          },
+          {
+            "from": "rank",
+            "to": "index",
+            "label": "Search after refresh",
+            "detail": "The retired candidate disappears after the index makes this revision searchable."
+          }
+        ]
+      }
+    ],
+    "boundary": {
+      "label": "Indexing path",
+      "nodes": [
+        "catalog",
+        "changes",
+        "indexer"
+      ],
+      "note": "Catalog revisions flow asynchronously toward search. Queries can lag the authoritative state while this path catches up."
+    }
+  },
+  "design-ticketing": {
+    "heading": "Who owns seat B12 when a payment arrives late?",
+    "intro": "The hold service can grant one buyer a time-limited claim. The payment provider has a separate clock and can report success after that claim has expired.",
+    "decision": "Bind confirmation to the hold identity, current state, and authority’s expiry time. Reconcile the payment independently if the buyer no longer owns the seat.",
+    "nodes": [
+      {
+        "id": "buyer",
+        "label": "Buyer",
+        "column": 0,
+        "row": 0,
+        "kind": "client"
+      },
+      {
+        "id": "hold",
+        "label": "Hold API",
+        "column": 1,
+        "row": 0,
+        "kind": "gateway"
+      },
+      {
+        "id": "seat",
+        "label": "Seat authority",
+        "column": 2,
+        "row": 0,
+        "kind": "store"
+      },
+      {
+        "id": "workflow",
+        "label": "Payment workflow",
+        "column": 1,
+        "row": 2,
+        "kind": "worker"
+      },
+      {
+        "id": "provider",
+        "label": "Provider",
+        "column": 2,
+        "row": 2,
+        "kind": "external"
+      },
+      {
+        "id": "callback",
+        "label": "Confirmation",
+        "column": 3,
+        "row": 1,
+        "kind": "service"
+      }
+    ],
+    "edges": [
+      {
+        "from": "buyer",
+        "to": "hold",
+        "label": "Request a hold",
+        "purpose": "Request a seat with a stable operation ID."
+      },
+      {
+        "from": "hold",
+        "to": "seat",
+        "label": "Grant exclusive access",
+        "purpose": "Conditionally create the exclusive hold."
+      },
+      {
+        "from": "hold",
+        "to": "workflow",
+        "label": "Start payment work",
+        "purpose": "Start recoverable authorization against the current hold.",
+        "background": true
+      },
+      {
+        "from": "workflow",
+        "to": "provider",
+        "label": "Authorize payment",
+        "purpose": "Send or reconcile the payment operation."
+      },
+      {
+        "from": "provider",
+        "to": "callback",
+        "label": "Report an outcome",
+        "purpose": "Deliver the definitive outcome, possibly after expiry.",
+        "background": true
+      },
+      {
+        "from": "callback",
+        "to": "seat",
+        "label": "Check the current hold",
+        "purpose": "Confirm only if the hold identity and expiry still allow it."
+      }
+    ],
+    "traces": [
+      {
+        "name": "Hold and confirm",
+        "outcome": "A payment can confirm the ticket only while its original hold is still valid.",
+        "events": [
+          {
+            "from": "buyer",
+            "to": "hold",
+            "label": "Request seat B12",
+            "detail": "Use a stable operation ID if the reply is lost."
+          },
+          {
+            "from": "hold",
+            "to": "seat",
+            "label": "Install hold H1",
+            "detail": "A conditional transaction grants H1 until 10:02 using the authority’s clock."
+          },
+          {
+            "from": "provider",
+            "to": "callback",
+            "label": "Payment for H1",
+            "detail": "This report belongs to the particular payment and hold."
+          },
+          {
+            "from": "callback",
+            "to": "seat",
+            "label": "Confirm if H1 valid",
+            "detail": "The seat authority checks identity, state, and expiry before granting the ticket."
+          }
+        ]
+      },
+      {
+        "name": "Payment arrives too late",
+        "outcome": "Ava’s payment needs reconciliation. Bo’s H2 remains the only current hold.",
+        "events": [
+          {
+            "from": "hold",
+            "to": "seat",
+            "label": "Install H2 at 10:03",
+            "detail": "A new guarded transaction grants B12 to Bo after H1 expired."
+          },
+          {
+            "from": "provider",
+            "to": "callback",
+            "label": "Late success for H1",
+            "detail": "Arrival order at the callback endpoint does not establish seat ownership."
+          },
+          {
+            "from": "callback",
+            "to": "seat",
+            "label": "Compare H1 with H2",
+            "detail": "The conditional confirmation changes no row."
+          },
+          {
+            "from": "workflow",
+            "to": "provider",
+            "label": "Reconcile payment",
+            "detail": "Resolve the captured or authorized amount using the provider operation identity."
+          }
+        ]
+      }
+    ],
+    "boundary": {
+      "label": "Payment path",
+      "nodes": [
+        "workflow",
+        "provider"
+      ],
+      "note": "Payment has its own durable outcome. A provider success must still pass the seat authority’s hold check."
+    }
+  },
+  "design-ledger": {
+    "heading": "How does the ledger know a retry already ran?",
+    "intro": "The transfer API hands a stable operation ID to the posting transaction. The journal records both sides and maintains balances. External settlement can be reconciled later.",
+    "decision": "Keep the operation identity, postings, and required balance checks atomic. Corrections add an auditable reversal or adjustment instead of overwriting history.",
+    "nodes": [
+      {
+        "id": "client",
+        "label": "Client",
+        "column": 0,
+        "row": 1,
+        "kind": "client"
+      },
+      {
+        "id": "transfer",
+        "label": "Transfer API",
+        "column": 1,
+        "row": 1,
+        "kind": "gateway"
+      },
+      {
+        "id": "journal",
+        "label": "Journal",
+        "column": 2,
+        "row": 1,
+        "kind": "store"
+      },
+      {
+        "id": "balances",
+        "label": "Balances",
+        "column": 3,
+        "row": 1,
+        "kind": "store"
+      },
+      {
+        "id": "reports",
+        "label": "Provider report",
+        "column": 1,
+        "row": 2,
+        "kind": "external"
+      },
+      {
+        "id": "reconcile",
+        "label": "Reconciliation",
+        "column": 2,
+        "row": 2,
+        "kind": "worker"
+      },
+      {
+        "id": "review",
+        "label": "Review queue",
+        "column": 3,
+        "row": 2,
+        "kind": "queue"
+      }
+    ],
+    "edges": [
+      {
+        "from": "client",
+        "to": "transfer",
+        "label": "Submit a transfer",
+        "purpose": "Submit or recover a transfer by operation ID."
+      },
+      {
+        "from": "transfer",
+        "to": "journal",
+        "label": "Commit balanced entries",
+        "purpose": "Commit the balanced postings under the funds policy."
+      },
+      {
+        "from": "journal",
+        "to": "balances",
+        "label": "Maintain balances",
+        "purpose": "Maintain the balance within the same posting transaction in this design."
+      },
+      {
+        "from": "reports",
+        "to": "reconcile",
+        "label": "Import settlement data",
+        "purpose": "Import external settlement evidence.",
+        "background": true
+      },
+      {
+        "from": "journal",
+        "to": "reconcile",
+        "label": "Compare posting history",
+        "purpose": "Compare internal postings at the same cutoff.",
+        "background": true
+      },
+      {
+        "from": "reconcile",
+        "to": "review",
+        "label": "Queue discrepancies",
+        "purpose": "Surface unresolved differences for an owner.",
+        "background": true
+      }
+    ],
+    "traces": [
+      {
+        "name": "Post 30 units",
+        "outcome": "Account A moves from 100 to 70 and B from 20 to 50 in the same currency.",
+        "events": [
+          {
+            "from": "client",
+            "to": "transfer",
+            "label": "Submit T9 for 30",
+            "detail": "The operation identifies both accounts, amount, and currency."
+          },
+          {
+            "from": "transfer",
+            "to": "journal",
+            "label": "Post both sides",
+            "detail": "Validate the operation and funds policy in one transaction."
+          },
+          {
+            "from": "journal",
+            "to": "balances",
+            "label": "Apply −30 and +30",
+            "detail": "In this design the balances are maintained inside that same commit."
+          },
+          {
+            "from": "transfer",
+            "to": "client",
+            "label": "Receipt for T9",
+            "detail": "A subsequent settlement report can still reflect a different external milestone."
+          }
+        ]
+      },
+      {
+        "name": "The receipt is lost",
+        "outcome": "T9 recovers one receipt. A repeated request with a different amount must be rejected as a conflicting intent.",
+        "events": [
+          {
+            "from": "client",
+            "to": "transfer",
+            "label": "Retry T9",
+            "detail": "The client could not tell whether its original request committed."
+          },
+          {
+            "from": "transfer",
+            "to": "journal",
+            "label": "Look up T9",
+            "detail": "Check the stored operation payload along with the identity."
+          },
+          {
+            "from": "journal",
+            "to": "transfer",
+            "label": "Existing receipt",
+            "detail": "Matching intent needs no new postings."
+          },
+          {
+            "from": "transfer",
+            "to": "client",
+            "label": "Same receipt",
+            "detail": "The externally uncertain reply no longer creates a second transfer."
+          }
+        ]
+      }
+    ],
+    "boundary": {
+      "label": "Settlement review",
+      "nodes": [
+        "reports",
+        "reconcile",
+        "review"
+      ],
+      "note": "External reports and internal postings meet here at a shared cutoff. An unresolved difference gets an owner for investigation."
+    }
+  },
+  "design-file-sync": {
+    "heading": "Who owns the file’s bytes and its current revision?",
+    "intro": "The block store can hold bytes once and serve many manifests. The metadata owner decides which manifest is the current file. Each device submits the base revision it edited.",
+    "decision": "Verify all referenced blocks before promoting a manifest. If the base revision is stale, preserve the competing edit until the conflict policy resolves it.",
+    "nodes": [
+      {
+        "id": "laptop",
+        "label": "Laptop",
+        "column": 0,
+        "row": 0,
+        "kind": "client"
+      },
+      {
+        "id": "blocks",
+        "label": "Block store",
+        "column": 1,
+        "row": 0,
+        "kind": "store"
+      },
+      {
+        "id": "phone",
+        "label": "Phone",
+        "column": 0,
+        "row": 2,
+        "kind": "client"
+      },
+      {
+        "id": "sync",
+        "label": "Sync API",
+        "column": 1,
+        "row": 2,
+        "kind": "gateway"
+      },
+      {
+        "id": "head",
+        "label": "File revisions",
+        "column": 2,
+        "row": 1,
+        "kind": "store"
+      },
+      {
+        "id": "updates",
+        "label": "Change cursor",
+        "column": 3,
+        "row": 2,
+        "kind": "queue"
+      }
+    ],
+    "edges": [
+      {
+        "from": "laptop",
+        "to": "blocks",
+        "label": "Upload missing blocks",
+        "purpose": "Upload only missing, authorized blocks."
+      },
+      {
+        "from": "phone",
+        "to": "sync",
+        "label": "Submit an edit",
+        "purpose": "Submit a manifest and its expected base revision."
+      },
+      {
+        "from": "laptop",
+        "to": "sync",
+        "label": "Publish a manifest",
+        "purpose": "Publish after verifying the new blocks."
+      },
+      {
+        "from": "sync",
+        "to": "head",
+        "label": "Compare base revision",
+        "purpose": "Conditionally advance the head or preserve a conflict."
+      },
+      {
+        "from": "head",
+        "to": "blocks",
+        "label": "Resolve block references",
+        "purpose": "Resolve authorized manifest references for download."
+      },
+      {
+        "from": "head",
+        "to": "updates",
+        "label": "Publish change cursor",
+        "purpose": "Expose committed revisions to reconnecting devices.",
+        "background": true
+      }
+    ],
+    "traces": [
+      {
+        "name": "Publish a laptop edit",
+        "outcome": "Revision 7 can safely reference A, D, C after the new block D is stored.",
+        "events": [
+          {
+            "from": "laptop",
+            "to": "blocks",
+            "label": "Upload block D",
+            "detail": "Blocks A and C already exist. Verify the content identity and authorization of the new upload."
+          },
+          {
+            "from": "laptop",
+            "to": "sync",
+            "label": "Base 6 · A, D, C",
+            "detail": "The manifest describes the logical file without resending unchanged bytes."
+          },
+          {
+            "from": "sync",
+            "to": "head",
+            "label": "Advance 6 → 7",
+            "detail": "Publish only if 6 is still current and the referenced blocks are available."
+          },
+          {
+            "from": "head",
+            "to": "updates",
+            "label": "Announce revision 7",
+            "detail": "Other devices can resume from their persisted change cursor."
+          }
+        ]
+      },
+      {
+        "name": "An offline phone returns",
+        "outcome": "Both edits remain recoverable even though the head advanced while the phone was offline.",
+        "events": [
+          {
+            "from": "phone",
+            "to": "sync",
+            "label": "Base 6 · A, B, E",
+            "detail": "The phone presents its competing manifest after its new block is available."
+          },
+          {
+            "from": "sync",
+            "to": "head",
+            "label": "Compare base 6",
+            "detail": "The metadata owner sees revision 7 as current and declines a blind overwrite."
+          },
+          {
+            "from": "head",
+            "to": "sync",
+            "label": "Save conflict version",
+            "detail": "Keep the competing manifest reachable under the conflict policy."
+          },
+          {
+            "from": "sync",
+            "to": "phone",
+            "label": "Return both versions",
+            "detail": "The phone can present the conflict or invoke an appropriate merge."
+          }
+        ]
+      }
+    ],
+    "boundary": {
+      "label": "Revision history",
+      "nodes": [
+        "head",
+        "updates"
+      ],
+      "note": "The published head and its change cursor describe logical file versions. Uploading a new block alone cannot change the visible file."
+    }
+  },
+  "design-notifications": {
+    "heading": "Who decides whether a delayed alert is still useful?",
+    "intro": "An event creates one durable notification intent. The scheduler checks channel permissions, deadline, and attempts independently of the business operation that created it.",
+    "decision": "Carry the original expiry across every retry. Distinguish provider acceptance from device delivery and from the human reading the alert.",
+    "nodes": [
+      {
+        "id": "event",
+        "label": "Business event",
+        "column": 0,
+        "row": 0,
+        "kind": "service"
+      },
+      {
+        "id": "intent",
+        "label": "Intent store",
+        "column": 1,
+        "row": 0,
+        "kind": "store"
+      },
+      {
+        "id": "prefs",
+        "label": "Preferences",
+        "column": 1,
+        "row": 2,
+        "kind": "store"
+      },
+      {
+        "id": "scheduler",
+        "label": "Scheduler",
+        "column": 2,
+        "row": 1,
+        "kind": "worker"
+      },
+      {
+        "id": "push",
+        "label": "Push provider",
+        "column": 3,
+        "row": 0,
+        "kind": "external"
+      },
+      {
+        "id": "email",
+        "label": "Email provider",
+        "column": 3,
+        "row": 2,
+        "kind": "external"
+      },
+      {
+        "id": "status",
+        "label": "Delivery state",
+        "column": 3,
+        "row": 1,
+        "kind": "store"
+      }
+    ],
+    "edges": [
+      {
+        "from": "event",
+        "to": "intent",
+        "label": "Create one intent",
+        "purpose": "Persist a unique notification intent."
+      },
+      {
+        "from": "intent",
+        "to": "scheduler",
+        "label": "Schedule available work",
+        "purpose": "Schedule allowed channels and retain the expiry.",
+        "background": true
+      },
+      {
+        "from": "prefs",
+        "to": "scheduler",
+        "label": "Check current consent",
+        "purpose": "Recheck current permissions to send."
+      },
+      {
+        "from": "scheduler",
+        "to": "push",
+        "label": "Dispatch push",
+        "purpose": "Send through the scoped push queue.",
+        "background": true
+      },
+      {
+        "from": "scheduler",
+        "to": "email",
+        "label": "Dispatch email",
+        "purpose": "Send eligible mail independently.",
+        "background": true
+      },
+      {
+        "from": "push",
+        "to": "status",
+        "label": "Record push result",
+        "purpose": "Record the provider’s acceptance or error.",
+        "background": true
+      },
+      {
+        "from": "email",
+        "to": "status",
+        "label": "Record mail result",
+        "purpose": "Record the channel-specific outcome.",
+        "background": true
+      }
+    ],
+    "traces": [
+      {
+        "name": "Send a pickup alert",
+        "outcome": "A provider’s acceptance advances one channel’s state. It does not prove a user saw the message.",
+        "events": [
+          {
+            "from": "event",
+            "to": "intent",
+            "label": "Pickup N7 at 14:00",
+            "detail": "Persist the deduplicated intent and its 14:10 expiry."
+          },
+          {
+            "from": "prefs",
+            "to": "scheduler",
+            "label": "Push is allowed",
+            "detail": "Resolve current channel permission before attempting delivery."
+          },
+          {
+            "from": "scheduler",
+            "to": "push",
+            "label": "Send N7",
+            "detail": "Pass the remaining useful lifetime through where the provider supports it."
+          },
+          {
+            "from": "push",
+            "to": "status",
+            "label": "Accepted by provider",
+            "detail": "Track this as a specific milestone, distinct from a device receipt."
+          }
+        ]
+      },
+      {
+        "name": "A retry misses expiry",
+        "outcome": "At 14:11 the user can still check the order, but the old pickup alert is no longer dispatched.",
+        "events": [
+          {
+            "from": "push",
+            "to": "scheduler",
+            "label": "Back off at 14:03",
+            "detail": "Record the delay without extending the intent’s original lifetime."
+          },
+          {
+            "from": "intent",
+            "to": "scheduler",
+            "label": "Retry at 14:11",
+            "detail": "Read the persisted expiry and current channel permissions."
+          },
+          {
+            "from": "scheduler",
+            "to": "status",
+            "label": "Mark N7 expired",
+            "detail": "Finish the work without contacting the provider again."
+          }
+        ]
+      }
+    ],
+    "boundary": {
+      "label": "Channel outcomes",
+      "nodes": [
+        "push",
+        "email",
+        "status"
+      ],
+      "note": "A channel can accept, reject, or delay its own attempt. Record each outcome independently for the same notification intent."
+    }
+  },
+  "design-metrics": {
+    "heading": "Where does one extra label become expensive?",
+    "intro": "Agents send labeled series into a gateway, which enforces limits before durable buffering. Storage and query paths both inherit the number of distinct series that admission permits.",
+    "decision": "Budget active label combinations before accepting them. A trace can carry an individual request ID without turning that ID into a permanent dimension of a counter.",
+    "nodes": [
+      {
+        "id": "agents",
+        "label": "Agents",
+        "column": 0,
+        "row": 1,
+        "kind": "client"
+      },
+      {
+        "id": "ingest",
+        "label": "Ingest gateway",
+        "column": 1,
+        "row": 1,
+        "kind": "gateway"
+      },
+      {
+        "id": "buffer",
+        "label": "Durable buffer",
+        "column": 2,
+        "row": 0,
+        "kind": "queue"
+      },
+      {
+        "id": "blocks",
+        "label": "Time blocks",
+        "column": 3,
+        "row": 1,
+        "kind": "store"
+      },
+      {
+        "id": "alerts",
+        "label": "Dashboards",
+        "column": 1,
+        "row": 2,
+        "kind": "client"
+      },
+      {
+        "id": "query",
+        "label": "Query planner",
+        "column": 2,
+        "row": 2,
+        "kind": "service"
+      }
+    ],
+    "edges": [
+      {
+        "from": "agents",
+        "to": "ingest",
+        "label": "Send sample batches",
+        "purpose": "Submit authenticated batches of series samples."
+      },
+      {
+        "from": "ingest",
+        "to": "buffer",
+        "label": "Admit to the buffer",
+        "purpose": "Enforce budgets and record the acknowledged data."
+      },
+      {
+        "from": "buffer",
+        "to": "blocks",
+        "label": "Build time blocks",
+        "purpose": "Flush and compact time-bounded samples.",
+        "background": true
+      },
+      {
+        "from": "alerts",
+        "to": "query",
+        "label": "Request a time range",
+        "purpose": "Request a bounded time range and resolution."
+      },
+      {
+        "from": "query",
+        "to": "blocks",
+        "label": "Read matching blocks",
+        "purpose": "Prune by time and series, then aggregate."
+      }
+    ],
+    "traces": [
+      {
+        "name": "Ingest a bounded counter",
+        "outcome": "Ten services × four regions × three outcomes makes at most 120 series and 12 samples/s at ten-second intervals.",
+        "events": [
+          {
+            "from": "agents",
+            "to": "ingest",
+            "label": "counter + three labels",
+            "detail": "Authenticate the sender and validate the allowed dimensions."
+          },
+          {
+            "from": "ingest",
+            "to": "buffer",
+            "label": "Persist accepted batch",
+            "detail": "An acknowledgment must correspond to the durability the service promises."
+          },
+          {
+            "from": "buffer",
+            "to": "blocks",
+            "label": "Flush time blocks",
+            "detail": "Group samples by series and time for bounded later queries."
+          }
+        ]
+      },
+      {
+        "name": "A request ID becomes a label",
+        "outcome": "A value that changes on every call can create a new series per request before byte throughput looks high.",
+        "events": [
+          {
+            "from": "agents",
+            "to": "ingest",
+            "label": "Include request_id",
+            "detail": "The incoming label set violates the example’s metric contract."
+          },
+          {
+            "from": "ingest",
+            "to": "agents",
+            "label": "Reject the series",
+            "detail": "Return a visible rejection and count it so missing telemetry can be investigated."
+          },
+          {
+            "from": "alerts",
+            "to": "query",
+            "label": "Query bounded labels",
+            "detail": "Dashboards operate on stable dimensions. Individual request identity belongs in a separate trace or log."
+          }
+        ]
+      }
+    ],
+    "boundary": {
+      "label": "Query path",
+      "nodes": [
+        "alerts",
+        "query"
+      ],
+      "note": "The planner limits the queried time range and series before reading blocks. Ingest has its own admission and durability decisions."
+    }
+  }
+}

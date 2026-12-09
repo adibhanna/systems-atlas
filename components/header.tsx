@@ -230,6 +230,8 @@ function SearchDialog({ dismiss: onDismiss }: { dismiss: () => void }) {
                     <BookOpen size={17} />
                   ) : entry.type === "Collection" ? (
                     <LibraryBig size={17} />
+                  ) : entry.type === "Diagram" ? (
+                    <Network size={17} />
                   ) : (
                     <FileText size={16} />
                   )}

@@ -30,6 +30,7 @@ import { Lab } from "@/components/labs";
 import { DesignTopologyFigure } from "@/components/design-topology";
 import { designTopologies } from "@/lib/design-topologies";
 import { SourceOutline, Walkthrough } from "@/components/walkthrough";
+import "@/app/architecture.css";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -45,6 +46,8 @@ export default async function LessonPage({ params }: Props) {
   const lesson = getLesson((await params).slug);
   if (!lesson) notFound();
   const { slug, title, track, sections, guide, designBrief } = lesson;
+  const architecture =
+    track === "system-design" ? designTopologies[slug] : undefined;
   const source = sources[track];
   const experiment = isExperiment(slug);
   const related = lesson.related
@@ -64,6 +67,7 @@ export default async function LessonPage({ params }: Props) {
   const outlineTitle =
     track === "reliability" ? "Inside the chapter" : "Explore the concepts";
   const pageLinks = [
+    ...(architecture ? [["architecture", "Architecture diagrams"]] : []),
     ["idea", "The idea in brief"],
     ["mechanics", "A closer look"],
     ...(designBrief ? [["design-brief", "Architecture brief"]] : []),
@@ -84,7 +88,9 @@ export default async function LessonPage({ params }: Props) {
   ));
   return (
     <article className={"shell subpage lesson-page " + track}>
-      <header className="lesson-intro">
+      <header
+        className={"lesson-intro" + (architecture ? " design-intro" : "")}
+      >
         <div className="reader-head-copy">
           <div className="reader-label">
             <Link href={"/collections/" + track}>{tracks[track].name}</Link>
@@ -102,7 +108,7 @@ export default async function LessonPage({ params }: Props) {
             <BookmarkButton slug={slug} title={title} full />
           </div>
         </div>
-        {slug === "leader-and-followers" ? (
+        {architecture ? null : slug === "leader-and-followers" ? (
           <ReplicationPlate />
         ) : (
           <a
@@ -125,6 +131,9 @@ export default async function LessonPage({ params }: Props) {
           {outlineLinks}
         </nav>
       </details>
+      {architecture && (
+        <DesignTopologyFigure key={slug} graph={architecture} slug={slug} />
+      )}
       <div className="reading-layout">
         <div className="lesson-content">
           <section id="idea" className="reading-section idea-note">
@@ -167,11 +176,9 @@ export default async function LessonPage({ params }: Props) {
               className="reading-section architecture-brief"
             >
               <h2>Architecture brief</h2>
-              <DesignTopologyFigure
-                graph={designTopologies[slug]}
-                slug={slug}
-                title={title}
-              />
+              <a href="#architecture" className="arch-brief-back">
+                Explore the architecture diagrams <ArrowRight size={14} />
+              </a>
               <dl>
                 {(
                   [

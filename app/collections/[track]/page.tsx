@@ -35,6 +35,21 @@ export default async function CollectionPage({ params }: Props) {
   if (!isTrack(track)) notFound();
   const collection = collections[track];
   const parts = collectionParts(track, topicCards);
+  const cover = (
+    <div className="collection-page-plate">
+      <Image
+        src={collectionPlate(track)}
+        alt={
+          track === "system-design"
+            ? "A room owner appends a chat message to history before a dispatcher pushes it to a phone."
+            : ""
+        }
+        fill
+        sizes="(max-width: 690px) 90vw, 36vw"
+        preload
+      />
+    </div>
+  );
   return (
     <article className={"collection-page shell subpage " + track}>
       <header className="collection-intro">
@@ -57,19 +72,19 @@ export default async function CollectionPage({ params }: Props) {
             </a>
           )}
         </div>
-        <div className="collection-page-plate">
-          <Image
-            src={collectionPlate(track)}
-            alt={
-              track === "system-design"
-                ? "A service in three layers, from the edge through application workers to durable storage."
-                : ""
-            }
-            fill
-            sizes="(max-width: 690px) 90vw, 36vw"
-            preload
-          />
-        </div>
+        {track === "system-design" ? (
+          <Link
+            className="architecture-feature"
+            href="/learn/design-chat#architecture"
+          >
+            {cover}
+            <span>
+              Trace a chat message <ArrowRight size={14} />
+            </span>
+          </Link>
+        ) : (
+          cover
+        )}
       </header>
       {track === "system-design" && (
         <nav
