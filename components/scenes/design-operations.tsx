@@ -123,7 +123,7 @@ function ErrorBudget({ step }: SceneProps) {
         {
           [
             "One million checkouts allow 1,000 bad outcomes",
-            "100 failures among the latest 10,000 checkouts",
+            "100 failures among the first 10,000 checkouts",
             "1% observed failure ÷ 0.1% allowed = 10×",
           ][step]
         }

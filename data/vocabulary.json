@@ -20,7 +20,7 @@
     "lesson": "write-ahead-log"
   },
   "Checkpoint": {
-    "definition": "A recorded recovery position and its corresponding state. Recovery can start from there and apply the later history.",
+    "definition": "A recorded recovery position, plus the information needed to resume safely. Some checkpoints capture a complete snapshot. Others also require older log records to reconstruct pages that were still being written.",
     "lesson": "low-water-mark"
   },
   "Segment": {
@@ -48,7 +48,7 @@
     "lesson": "leader-and-followers"
   },
   "Quorum": {
-    "definition": "A set of participants sufficient for a specific protocol decision. A strict majority of five fixed voters contains at least three.",
+    "definition": "A set of participants whose responses suffice for a particular protocol step. In a fixed group of five, a strict majority needs three distinct voters. Some protocols use other intersecting sets.",
     "lesson": "majority-quorum"
   },
   "Term": {
@@ -88,7 +88,7 @@
     "lesson": "key-range-partitions"
   },
   "Causality": {
-    "definition": "An event can influence a later event through a chain of local actions and messages. Two events with no such path may be concurrent.",
+    "definition": "An event precedes another in the happened-before relation if local order and message delivery connect them, directly or transitively. Without a path in either direction the events are concurrent in this model.",
     "lesson": "lamport-clock"
   },
   "Logical clock": {
@@ -112,7 +112,7 @@
     "lesson": "request-pipeline"
   },
   "Throughput": {
-    "definition": "Useful operations completed per unit of time, such as transactions per second. The observation interval and what counts as success matter.",
+    "definition": "Work completed per unit of time across a chosen boundary. Compare completions with arrivals to detect backlog growth. Count successful outcomes separately when measuring useful throughput.",
     "lesson": "request-batch"
   },
   "Deadline": {
@@ -184,11 +184,11 @@
     "lesson": "design-for-resilience"
   },
   "Recovery point": {
-    "definition": "The point in persisted history a service must be able to restore. It expresses the amount of recent data loss the service can tolerate.",
+    "definition": "The position in history a restored system actually reaches. The recovery point objective (RPO) sets the maximum tolerable loss horizon, measured backward from the disruption.",
     "lesson": "design-for-recovery"
   },
   "Recovery time": {
-    "definition": "The time allowed to restore the required service after disruption. Verification and returning traffic are part of the timeline.",
+    "definition": "Elapsed time from disruption until the required service works again, including detection, restoration, and validation. The recovery time objective (RTO) is the target upper bound.",
     "lesson": "design-for-recovery"
   },
   "Admission control": {
@@ -236,7 +236,7 @@
     "lesson": "recovery-and-aftermath"
   },
   "Isolation": {
-    "definition": "A boundary that limits how much one component can affect another, even when one fails or behaves unexpectedly.",
+    "definition": "A boundary that limits interference between components or tenants. In a database transaction, isolation controls which effects of other concurrent transactions an operation may observe.",
     "lesson": "the-chrome-security-team"
   },
   "Near miss": {
@@ -256,7 +256,7 @@
     "lesson": "big-o"
   },
   "Uniform sample": {
-    "definition": "A sample in which each eligible stream position has the same chance of inclusion under the sampling rule.",
+    "definition": "A sample for which all eligible selections of the specified size are equally likely. With one slot, every stream position has the same chance of being selected.",
     "lesson": "reservoir-sampling"
   },
   "Machine state": {
@@ -280,7 +280,7 @@
     "lesson": "retries"
   },
   "Token": {
-    "definition": "A unit of model input or output after tokenization. A word may consist of several tokens, and prefix reuse depends on the actual token sequence.",
+    "definition": "A unit of text or a special marker in a language model’s input or output. In rate limiting, a token is a separate concept, a unit of admission credit spent from a bucket.",
     "lesson": "prompt-caching"
   },
   "Prefill": {
@@ -296,7 +296,7 @@
     "lesson": "quantization"
   },
   "Readiness": {
-    "definition": "A container signal used in deciding whether a pod is ready to receive service traffic.",
+    "definition": "A signal that an instance can serve its intended traffic. In Kubernetes, a failing readiness check can remove a Pod from normal Service routing while the container continues running.",
     "lesson": "kubernetes-probes"
   },
   "Liveness": {
@@ -340,7 +340,7 @@
     "lesson": "design-caching"
   },
   "Cache hit ratio": {
-    "definition": "The fraction of eligible lookups served from the cache during a specified measurement window.",
+    "definition": "Hits divided by eligible lookups over the same interval. With one origin read per miss, the origin read rate equals the lookup rate multiplied by one minus the hit ratio.",
     "lesson": "design-caching"
   },
   "Token bucket": {
@@ -376,7 +376,7 @@
     "lesson": "design-stream-processing"
   },
   "Error budget": {
-    "definition": "The quantity of unsuccessful outcomes an objective allows over its specified measurement window.",
+    "definition": "The allowed shortfall from a service objective over its measurement window. For a 99.9% request-based objective, one million eligible operations allow 1,000 bad outcomes.",
     "lesson": "design-observability"
   },
   "Retention policy": {
@@ -398,5 +398,133 @@
   "Cardinality": {
     "definition": "For metrics, the number of distinct time series created by a metric name and the combinations of its labels.",
     "lesson": "design-metrics"
+  },
+  "Linearizability": {
+    "definition": "Each operation appears to take effect at a single point between invocation and completion, in an order consistent with real-time precedence. Overlapping operations may be ordered either way when their results allow it.",
+    "lesson": "design-consistency"
+  },
+  "Monotonic reads": {
+    "definition": "Once a session has observed a version, its later reads of that item do not go back to an older version in the same history. This differs from seeing one’s own writes.",
+    "lesson": "design-consistency"
+  },
+  "Serializable isolation": {
+    "definition": "A guarantee that the effects of committed transactions match some execution of those transactions one at a time. A database may abort a transaction to make this possible.",
+    "lesson": "design-transactions"
+  },
+  "Compare and set": {
+    "definition": "An atomic conditional update. The store checks that the observed value or revision still matches the caller’s expectation and writes the new value only if that condition holds.",
+    "lesson": "design-transactions"
+  },
+  "Availability": {
+    "definition": "The ability to serve eligible requests when needed. State which outcomes count as usable, from whose point of view, and over what interval.",
+    "lesson": "design-requirements"
+  },
+  "Little’s law": {
+    "definition": "For a stable system, average work in progress equals the long-run throughput times average time in the system. Count work, arrivals, and time across the same boundary.",
+    "lesson": "design-capacity"
+  },
+  "Percentile": {
+    "definition": "A value at a given rank in an ordered distribution. With the nearest-rank method, p99 is the smallest observed value at or below which at least 99% of the samples fall. Interpolation and histogram estimates can produce different results.",
+    "lesson": "design-latency"
+  },
+  "Fan-out": {
+    "definition": "One input causes work for several destinations. A post distributed to 200 inboxes creates 200 logical deliveries before batching, retries, or filtering.",
+    "lesson": "design-feed"
+  },
+  "Load balancer": {
+    "definition": "A component that selects an eligible backend for a connection or request. The unit it routes and the signal it measures determine how evenly actual work is distributed.",
+    "lesson": "load-balancing"
+  },
+  "DNS": {
+    "definition": "The Domain Name System is a distributed naming service. A resolver can follow records and cached answers to discover the network addresses associated with a hostname.",
+    "lesson": "design-request-routing"
+  },
+  "TLS": {
+    "definition": "Transport Layer Security protects messages in transit and authenticates the peer according to the negotiated protocol and verification policy. It does not decide which business operations the caller may perform.",
+    "lesson": "design-request-routing"
+  },
+  "CDN": {
+    "definition": "A content delivery network serves eligible responses from distributed edge locations. A miss may need a trip to the origin. Shared responses need cache keys and policies that protect private data.",
+    "lesson": "design-caching"
+  },
+  "Cache invalidation": {
+    "definition": "Removing a saved result or preventing its reuse after a change. A delayed reader can still refill an old value unless the fill path enforces the required freshness rule.",
+    "lesson": "design-caching"
+  },
+  "Shard key": {
+    "definition": "A field or combination of fields used to route a record to a partition. The choice determines which queries stay local and which keys can concentrate traffic.",
+    "lesson": "design-sharding"
+  },
+  "B-tree": {
+    "definition": "A balanced search tree with many children per internal node. Sorted keys guide lookups toward a narrow range and support ordered traversal without scanning every record.",
+    "lesson": "design-indexes"
+  },
+  "Inverted index": {
+    "definition": "A mapping from a term to the records that contain it. Intersecting the lists for two terms finds candidates containing both before filtering and ranking.",
+    "lesson": "design-search"
+  },
+  "Transactional outbox": {
+    "definition": "An outgoing message stored in the same local transaction as a state change. A relay publishes committed messages later and may send a message more than once.",
+    "lesson": "design-workflows"
+  },
+  "Saga": {
+    "definition": "A sequence of local transactions with explicit continuation or compensation rules. Intermediate effects can be visible before the overall workflow has finished.",
+    "lesson": "design-workflows"
+  },
+  "Event time": {
+    "definition": "The time assigned to the underlying occurrence by its source. An event can arrive after its event-time window has already produced a preliminary result.",
+    "lesson": "design-stream-processing"
+  },
+  "At-least-once delivery": {
+    "definition": "Under the delivery system’s retention and retry assumptions, a message may be delivered again until acknowledged. Consumers must handle repeated effects explicitly.",
+    "lesson": "design-messaging"
+  },
+  "Service level indicator": {
+    "definition": "A measurement of service behavior as observed at a defined boundary. A common request-based indicator divides good outcomes by all eligible outcomes over the same period.",
+    "lesson": "design-observability"
+  },
+  "Burn rate": {
+    "definition": "The observed bad-event fraction divided by the fraction allowed by the objective. A rate of 2× spends budget at twice the sustainable rate for the same amount of eligible traffic.",
+    "lesson": "design-observability"
+  },
+  "Authentication": {
+    "definition": "Establishing evidence for a claimed identity. Authorization separately decides whether that identity may perform a particular action on a particular resource.",
+    "lesson": "least-privilege"
+  },
+  "Failure detector": {
+    "definition": "A mechanism that uses observations such as missing heartbeats to suspect a failed peer. A delayed or partitioned peer can produce the same observations as a crashed one.",
+    "lesson": "heartbeat"
+  },
+  "Ballot": {
+    "definition": "A uniquely ordered proposal round in Paxos. An acceptor reports prior accepted proposals and promises to ignore requests from lower ballots according to the protocol.",
+    "lesson": "paxos"
+  },
+  "Commit wait": {
+    "definition": "A delay before exposing a transaction’s result until the clock service can establish that the chosen commit timestamp is in the past. This relies on a trustworthy uncertainty bound.",
+    "lesson": "clock-bound-wait"
+  },
+  "Idempotence": {
+    "definition": "The property that repeating an operation has the same intended effect as applying it once. An operation key is one way to enforce that property for a request that could otherwise duplicate a change.",
+    "lesson": "idempotent-receiver"
+  },
+  "Queue discipline": {
+    "definition": "The policy that chooses which waiting job goes next. Arrival order, urgency, and deadlines can produce different waiting times even when service capacity stays fixed.",
+    "lesson": "queueing"
+  },
+  "False negative": {
+    "definition": "An incorrect report that a present item is absent. A standard insert-only Bloom filter avoids this when all insertions are visible and readers use the same bit layout and hash functions.",
+    "lesson": "bloom-filters"
+  },
+  "Zero point": {
+    "definition": "In affine quantization, the integer level that represents the real value zero. A stored level q reconstructs as the scale multiplied by the difference between q and the zero point.",
+    "lesson": "quantization"
+  },
+  "Startup probe": {
+    "definition": "A Kubernetes check for completion of container initialization. While a configured startup probe has yet to succeed, the kubelet holds back readiness and liveness checks for that container.",
+    "lesson": "kubernetes-probes"
+  },
+  "Key-value cache": {
+    "definition": "In transformer inference, stored attention keys and values for tokens already processed. A compatible prefix can reuse this intermediate state while a new suffix still requires computation.",
+    "lesson": "prompt-caching"
   }
 }

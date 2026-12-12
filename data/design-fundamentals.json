@@ -54,11 +54,11 @@
   "design-latency": {
     "definition": "Latency is the elapsed time a caller waits for an operation. The critical path is the longest chain of dependent work that must finish before the caller can receive a response.",
     "heading": "Find which waits add together",
-    "mechanism": "Durations along a serial chain add. Independent branches that run concurrently can overlap, but a caller waiting for all of them waits for the slowest branch. Connection setup, queuing, and returning the response all consume part of the same deadline.",
+    "mechanism": "Durations along a serial chain add. When parallel branches start together and all must complete, the longest branch determines the wait at the join. If a branch starts later, include that delay when finding the last finish. Connection setup, queuing, and returning the response all consume part of the same deadline.",
     "decision": "A percentile describes a distribution of individual observations. You cannot reconstruct the end-to-end p99 by adding the component p99s. Measure complete requests and use traces to locate slow spans on their critical paths.",
     "model": {
       "kind": "formula",
-      "title": "Completion time = serial work + longest required parallel branch",
+      "title": "Time for one fork and join = serial time + time until the last required branch finishes",
       "items": [
         {
           "term": "Serial work",

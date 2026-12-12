@@ -5,6 +5,7 @@ import systemDesign from "@/data/system-design.json";
 import archive from "@/data/archive.json";
 import blogs from "@/data/blogs.json";
 import vocabularyData from "@/data/vocabulary.json";
+import variations from "@/data/variations.json";
 import { collectionIds, collections } from "./collections";
 import { designTopologies } from "./design-topologies";
 import {
@@ -219,6 +220,14 @@ export function searchIndex(): SearchEntry[] {
     const url = "/learn/" + lesson.slug;
     const foundation = getFoundation(lesson.slug);
     const appliedUrl = foundation ? exampleHref(lesson.slug) : url;
+    const variation = variations[lesson.slug as keyof typeof variations];
+    entries.push({
+      title: variation.question,
+      detail: lesson.title + " · Change one condition",
+      terms: variation.reason,
+      href: appliedUrl + "#prediction",
+      type: "Section",
+    });
     const appliedTerms = [
       lesson.idea,
       lesson.guide.heading,

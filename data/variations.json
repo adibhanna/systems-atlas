@@ -1,0 +1,875 @@
+{
+  "leader-and-followers": {
+    "question": "The leader and follower A have stored the booking. Follower B takes over alone before catching up. Can B safely sell the seat?",
+    "choices": [
+      "Yes, its local chart shows it free",
+      "No, it must recover the committed history"
+    ],
+    "answer": 1,
+    "reason": "The receipt depends on the copies held by the old majority. B has neither evidence that the seat is free nor a quorum to establish leadership. It needs a valid election and the missing history before it can decide."
+  },
+  "replicated-log": {
+    "question": "Both replicas replay “apply today’s discount” at different times. Will agreeing on log order give both carts the same total?",
+    "choices": [
+      "Only if the discount input is fixed",
+      "Yes, the sequence numbers are identical"
+    ],
+    "answer": 0,
+    "reason": "A local clock is an extra input. If one replica replays after midnight, it could choose another rate. Record the applied rate or the effective date and the rule version with the decision."
+  },
+  "write-ahead-log": {
+    "question": "After a crash, the disk page already includes the logged increment. What should redo do with that record?",
+    "choices": [
+      "Increment again",
+      "Skip an update already present"
+    ],
+    "answer": 1,
+    "reason": "Replaying a non-idempotent increment twice changes the answer. A page log sequence number can show that this update has reached the page. Recovery still checks subsequent records for work the page lacks."
+  },
+  "segmented-log": {
+    "question": "A crash leaves a valid record 101 and half of record 102 in the new segment. Where can recovery safely resume in a prefix-based log?",
+    "choices": [
+      "After the last verified complete record",
+      "After the last nonempty byte"
+    ],
+    "answer": 0,
+    "reason": "Size alone cannot establish a record boundary. Validate the expected length and checksum, keep the verified prefix through 101, and repair or discard the incomplete tail according to the log protocol."
+  },
+  "high-water-mark": {
+    "question": "The first uncommitted offset is 42. Which offset is the last one this reader may expose?",
+    "choices": [
+      "42",
+      "41"
+    ],
+    "answer": 1,
+    "reason": "This version of the boundary is exclusive. A reader may expose offsets below 42. The same safe prefix would be labeled 41 in a system that stores the last committed offset instead."
+  },
+  "low-water-mark": {
+    "question": "The slower consumer advances from 85 through 90. Can the sealed segment containing 81–90 now be reclaimed?",
+    "choices": [
+      "Yes, with the stated snapshot and readers",
+      "No, every reader must reach 100"
+    ],
+    "answer": 0,
+    "reason": "The remaining reader has processed through 92, and recovery can use the snapshot through 100. Every entry in the segment is now covered. This assumes no other retention contract needs those entries."
+  },
+  "follower-reads": {
+    "question": "A replica downloads through 82 while its query engine has applied through 80. Can it serve a read requiring revision 82?",
+    "choices": [
+      "Yes, the bytes have arrived",
+      "Wait for application through 82"
+    ],
+    "answer": 1,
+    "reason": "The read runs against the query engine’s state. A log file can contain the required write before that state reflects it. A read barrier must check the applied position in the correct history."
+  },
+  "heartbeat": {
+    "question": "Contact resumes after the group has installed a new owner. Does a fresh heartbeat return ownership to the old worker?",
+    "choices": [
+      "No, the new grant still governs",
+      "Yes, the worker is reachable again"
+    ],
+    "answer": 0,
+    "reason": "A pulse is evidence of recent communication. Ownership is a separate decision. The returning worker must learn the current assignment, and protected resources must continue rejecting stale authority."
+  },
+  "majority-quorum": {
+    "question": "A fixed group grows to six voters after a safe configuration change. How many votes make a strict majority now?",
+    "choices": [
+      "Three",
+      "Four"
+    ],
+    "answer": 1,
+    "reason": "Two disjoint groups of three could form, so three cannot establish majority intersection. The threshold is the integer part of half the group size plus one. Both five and six voters tolerate two unavailable voters for this decision."
+  },
+  "generation-clock": {
+    "question": "A resource restarts and forgets the highest authorized term it has seen. What must happen before it accepts writes?",
+    "choices": [
+      "Restore or establish the current fence",
+      "Accept the first caller’s term"
+    ],
+    "answer": 0,
+    "reason": "A delayed command could arrive first. Recover the durable high-water mark or consult the authority before reopening writes. Check the token and update the protected state in the same guarded operation."
+  },
+  "paxos": {
+    "question": "The promise quorum reports blue at ballot 7 and red at ballot 9. Which value goes into the new proposal?",
+    "choices": [
+      "Red from ballot 9",
+      "The value reported more often"
+    ],
+    "answer": 0,
+    "reason": "After obtaining a valid promise quorum, the proposer uses the value from the highest accepted ballot reported by that quorum. The number of responses mentioning a color does not replace that rule."
+  },
+  "consistent-core": {
+    "question": "The coordination group loses its majority during a shard move. Can a worker independently assign itself the next ownership revision?",
+    "choices": [
+      "Yes, if the old owner is silent",
+      "No, the ownership decision must wait"
+    ],
+    "answer": 1,
+    "reason": "Several workers can observe the same silence. Continue only the operations allowed by existing valid grants. A new exclusive assignment needs the coordination protocol and a fence at the resource."
+  },
+  "lease": {
+    "question": "A delayed write carrying 14 reaches storage before storage has seen any command carrying 15. Does comparing against the largest token seen always reject 14?",
+    "choices": [
+      "No, the new fence may still be unknown",
+      "Yes, expiry automatically reaches storage"
+    ],
+    "answer": 0,
+    "reason": "A highest-seen comparison can reject old writes only after the resource learns the newer token. If safety must begin at handoff, install the fence before allowing the replacement owner to rely on it."
+  },
+  "emergent-leader": {
+    "question": "Two members use the same roster but disagree about join order. Will “oldest member wins” select the same coordinator?",
+    "choices": [
+      "Yes, a matching roster is enough",
+      "Only with a shared order and tie-breaker"
+    ],
+    "answer": 1,
+    "reason": "The selection rule consumes an ordered view. Local arrival times can differ across machines. Establish the ordering in the membership protocol and define what to do when two candidates tie."
+  },
+  "gossip-dissemination": {
+    "question": "A peer misses the first announcement. Can it still learn the revision if the original publisher disconnects?",
+    "choices": [
+      "Yes, another informed peer can relay it",
+      "No, only the original publisher can send it"
+    ],
+    "answer": 0,
+    "reason": "Gossip gains redundancy when informed peers keep exchanging state. The update must still be retained, and the peer must eventually contact a path to someone with that state. There is no fixed delivery deadline."
+  },
+  "fixed-partitions": {
+    "question": "Bucket 12 alone exceeds one server’s capacity. Will moving the whole bucket to an equally sized idle server fix the overload?",
+    "choices": [
+      "Yes, the destination is empty",
+      "No, the bucket itself exceeds the limit"
+    ],
+    "answer": 1,
+    "reason": "Reassignment helps when the combined load of several buckets is the problem. A single oversized bucket needs a finer split, less work per request, or more capacity at its owner."
+  },
+  "key-range-partitions": {
+    "question": "Every new key is larger than the previous one. Which owner receives the next insertion?",
+    "choices": [
+      "The last range owner",
+      "A different owner on each write"
+    ],
+    "answer": 0,
+    "reason": "The highest interval absorbs the append workload. Splitting an old interval moves historical data but leaves the newest writes concentrated at the end. Spreading writes may make ordered scans more expensive."
+  },
+  "versioned-value": {
+    "question": "A long-running reader still uses revision 4. Can the store discard the only copy of that price after committing revision 5?",
+    "choices": [
+      "Yes, revision 5 is current",
+      "No, the snapshot still depends on 4"
+    ],
+    "answer": 1,
+    "reason": "The latest price and the price visible to an existing snapshot answer different questions. Reclamation must respect the oldest supported reader or provide another way to reconstruct its view."
+  },
+  "lamport-clock": {
+    "question": "B performs five extra local events before receiving stamp 6. Starting from 3, what timestamp does B assign to the receive?",
+    "choices": [
+      "7",
+      "9"
+    ],
+    "answer": 1,
+    "reason": "Five local increments take B to 8. The receive rule is max(local, incoming) + 1, so the new event gets 9. Using the message alone would move B’s clock backward."
+  },
+  "hybrid-clock": {
+    "question": "Local time is 699, the saved stamp is (700, 4), and an incoming stamp is (700, 2). What is the receive stamp?",
+    "choices": [
+      "(700, 5)",
+      "(700, 3)"
+    ],
+    "answer": 0,
+    "reason": "Both logical clocks share the greatest physical component. Preserve that component and increment the larger counter. A physical reading that lags behind either stamp cannot reset the logical sequence."
+  },
+  "clock-bound-wait": {
+    "question": "The latest interval is [104, 109] ms. May a writer with stamp 104 reply under the strictly-after rule?",
+    "choices": [
+      "Yes, the upper end has passed 104",
+      "No, the lower end must exceed 104"
+    ],
+    "answer": 1,
+    "reason": "The actual time could still be exactly 104. Only a lower bound above the chosen stamp rules that out. Replication and the rest of the commit protocol must also have completed."
+  },
+  "version-vector": {
+    "question": "Two versions carry (3, 1) and (2, 2) for writers A and B. Which includes the other?",
+    "choices": [
+      "Neither includes the other",
+      "The larger first coordinate wins"
+    ],
+    "answer": 0,
+    "reason": "The first version includes more A updates while the second includes more B updates. Retain both until the application resolves their content. A merged causal context must cover at least (3, 2)."
+  },
+  "single-socket-channel": {
+    "question": "One read returns all of frame A and part of frame B. What should the receiver do?",
+    "choices": [
+      "Treat the read as one message",
+      "Deliver A and retain the partial B"
+    ],
+    "answer": 1,
+    "reason": "TCP preserves byte order and leaves message boundaries to the application. Consume exactly the validated frame length and keep the unused bytes for the next read."
+  },
+  "request-batch": {
+    "question": "Three of four independent items succeed and the fourth fails permanently. Should the client resend the entire batch with new operation IDs?",
+    "choices": [
+      "No, preserve the three results",
+      "Yes, a batch has one outcome"
+    ],
+    "answer": 0,
+    "reason": "Transport grouping alone gives no atomicity. Retain the successful outcomes and report the permanent error for the remaining item. For an unknown outcome, reuse the original operation identity when retrying safely."
+  },
+  "request-pipeline": {
+    "question": "The protocol permits out-of-order replies. B completes first while A is still running. Which request should receive B’s result?",
+    "choices": [
+      "The oldest pending request",
+      "The request matching B’s ID"
+    ],
+    "answer": 1,
+    "reason": "Position in the outstanding queue cannot identify a reply under this contract. A correlation ID selects the correct pending operation. Releasing that slot also creates room for another request."
+  },
+  "request-waiting-list": {
+    "question": "Operation 27 times out locally. Its late acknowledgment arrives after a new caller has been assigned ID 27. What prevents a false completion?",
+    "choices": [
+      "Use distinct request generations",
+      "Take the first matching number"
+    ],
+    "answer": 0,
+    "reason": "Reusing an ID while old replies can still arrive creates ambiguity. Include a session or generation in the correlation key and retire expired work so an old acknowledgment cannot satisfy a new waiter."
+  },
+  "singular-update-queue": {
+    "question": "A handler starts an asynchronous stock update and immediately dequeues the next buyer. Is the last unit still protected?",
+    "choices": [
+      "Yes, the queue is FIFO",
+      "Only if the decision stays serialized"
+    ],
+    "answer": 1,
+    "reason": "The second handler can read the old stock while the first write is in flight. Keep the decision and mutation in the serialized section, or ask the store to enforce the conditional change atomically."
+  },
+  "idempotent-receiver": {
+    "question": "The same caller sends operation 813 again with a different amount. How should the receiver interpret it?",
+    "choices": [
+      "A conflicting use of the key",
+      "A second legitimate credit"
+    ],
+    "answer": 0,
+    "reason": "A stored request fingerprint binds the key to one intent. Return a conflict if the content changes. Only an equivalent retry should recover the recorded outcome, and a genuinely new credit needs a fresh key."
+  },
+  "state-watch": {
+    "question": "A change occurs after the snapshot but before the subscription opens. How can the client avoid a gap?",
+    "choices": [
+      "Subscribe only to future events",
+      "Resume from the snapshot boundary"
+    ],
+    "answer": 1,
+    "reason": "Use the revision returned with the snapshot to request every later change, following the API’s inclusive or exclusive convention. If the required history has expired, take a fresh consistent snapshot."
+  },
+  "two-phase-commit": {
+    "question": "The coordinator durably records commit, then crashes before notifying either ledger. What may the recovered coordinator do?",
+    "choices": [
+      "Resend the recorded commit",
+      "Choose abort to release locks"
+    ],
+    "answer": 0,
+    "reason": "The outcome is already decided. Recovery must deliver that same outcome, and each participant must tolerate a repeated notification. Starting a new vote could conflict with a participant that already learned the decision."
+  },
+  "security-and-reliability": {
+    "question": "The emergency credential is in a separate vault. Both vaults use the same unavailable identity provider. Can responders recover?",
+    "choices": [
+      "Yes, the vaults are separate",
+      "No, both depend on the same sign-in path"
+    ],
+    "answer": 1,
+    "reason": "Trace the identities, network, and approvals needed before the first recovery action. An independently authorized, tightly scoped path must still work during this failure and produce an audit record for later review."
+  },
+  "understanding-adversaries": {
+    "question": "A verified account owner changes their recovery contact just before requesting a high-impact action. What does the completed sign-in establish?",
+    "choices": [
+      "Identity evidence for that sign-in",
+      "Approval for every later action"
+    ],
+    "answer": 0,
+    "reason": "Sign-in and permission to change account ownership are different decisions. Evaluate the sensitivity of the requested change, recent recovery events, and whether independent confirmation is appropriate for the risk."
+  },
+  "safe-proxies": {
+    "question": "The target service changes ownership between approval and execution. Can the proxy rely on approval of the old name alone?",
+    "choices": [
+      "Yes, the name still matches",
+      "Recheck the target identity and scope"
+    ],
+    "answer": 1,
+    "reason": "A stable object ID and version tie authorization to a particular target. When the binding changes, re-evaluate policy before execution and record what the backend actually acted on."
+  },
+  "design-tradeoffs": {
+    "question": "The product now promises the receipt is delivered before checkout succeeds. Is a durable work item enough to report success?",
+    "choices": [
+      "No, acceptance and delivery are distinct",
+      "Yes, the queue will eventually drain"
+    ],
+    "answer": 0,
+    "reason": "The service needs evidence of the promised delivery milestone. If that cannot fit the latency budget, expose an honest pending state or renegotiate the promise. A durable queue alone records intent."
+  },
+  "least-privilege": {
+    "question": "A publisher can edit only one setting, but it can also change who may publish. Which permission changes the effective risk?",
+    "choices": [
+      "Only the setting edit",
+      "The ability to grant more access"
+    ],
+    "answer": 1,
+    "reason": "Policy edits can expand the publisher’s future authority. Evaluate permissions reachable through delegation and role changes as well as direct permissions, and separate policy administration from routine publishing."
+  },
+  "understandable-systems": {
+    "question": "The report service checks tenant ownership. A shared cache keys responses only by a tenant-local report number. Where is the gap?",
+    "choices": [
+      "A cache hit can bypass the ownership check",
+      "There is no gap after the first check"
+    ],
+    "answer": 0,
+    "reason": "Two tenants can both have report 9. Authorize the request before returning any cached representation and include the relevant tenant and visibility scope in the key. Trace the hit path separately from a miss."
+  },
+  "designing-for-change": {
+    "question": "The canary passes, but a scheduled worker runs only at month end. Is the new dependency fully exercised?",
+    "choices": [
+      "Yes, live requests are healthy",
+      "No, the delayed path needs coverage"
+    ],
+    "answer": 1,
+    "reason": "A short observation window omits infrequent jobs. Replay representative inputs in a controlled environment and verify the deployed artifact inventory so an old worker cannot silently keep using the retired version."
+  },
+  "design-for-resilience": {
+    "question": "Demand is 135 requests/s. One of three 50-request/s zones fails. How much load must be removed to fit nominal capacity?",
+    "choices": [
+      "At least 35 requests/s",
+      "At least 15 requests/s"
+    ],
+    "answer": 0,
+    "reason": "Two surviving zones supply 100 requests/s. Removing 35 exactly reaches the nominal limit. Suspending all 45 optional requests leaves 90 checkout requests and 10 requests/s of spare capacity under even routing."
+  },
+  "design-for-recovery": {
+    "question": "The backup restores in six minutes, but it takes eight minutes to obtain recovery access first. What is the minimum elapsed recovery time?",
+    "choices": [
+      "Six minutes",
+      "Fourteen minutes"
+    ],
+    "answer": 1,
+    "reason": "The steps are serial. Access and restoration already take fourteen minutes, even before verification or traffic changes. A recovery objective must cover the full user-visible disruption."
+  },
+  "denial-of-service-defense": {
+    "question": "The team doubles the queue while arrivals and service capacity stay fixed. What happens during sustained overload?",
+    "choices": [
+      "The backlog takes longer to fill",
+      "The sustained completion rate doubles"
+    ],
+    "answer": 0,
+    "reason": "Buffer space can absorb a short burst. When arrivals keep exceeding completions, the extra space mostly increases waiting time. Track useful completions before deadline and reject work that cannot finish in time."
+  },
+  "operating-a-certificate-authority": {
+    "question": "The new certificate chains to a trusted root, but its names exclude the requested service. Should a client accept it?",
+    "choices": [
+      "Yes, the chain is trusted",
+      "No, the service identity must also match"
+    ],
+    "answer": 1,
+    "reason": "A valid chain identifies an issuer’s assertion about a particular subject. The client must independently validate the intended service identity, validity period, and applicable usage constraints before relying on it."
+  },
+  "writing-secure-code": {
+    "question": "A comment is safely inserted into a text node. A second view uses the same input as a link target. Is the first rendering rule sufficient?",
+    "choices": [
+      "No, the new URL context has different rules",
+      "Yes, the value was previously displayed"
+    ],
+    "answer": 0,
+    "reason": "Text rendering treats the value as characters. A link destination has navigation semantics, so parse it as a URL, allow only the intended schemes and destinations, and use the destination’s safe interface."
+  },
+  "testing-code": {
+    "question": "A decoder rejects a truncated record correctly. What else would establish that boundary handling works?",
+    "choices": [
+      "Repeat the same failing input",
+      "Check inputs on both sides of the limit"
+    ],
+    "answer": 1,
+    "reason": "Include the largest accepted record, the smallest rejected record, an empty value, and a mismatched declared length. Verify the decoded result or defined error and that the decoder leaves subsequent records intact."
+  },
+  "deploying-code": {
+    "question": "Admission checked the approved digest, but a mutable tag is resolved again at startup. Which evidence confirms what ran?",
+    "choices": [
+      "The digest of the artifact actually loaded",
+      "The tag written in the release request"
+    ],
+    "answer": 0,
+    "reason": "A tag can move after approval. Pin the verified digest through deployment and compare the runtime identity with the approved record. A healthy process alone cannot establish the origin of its bytes."
+  },
+  "investigating-systems": {
+    "question": "Only successful requests emit a completion trace. Can those traces reveal the proportion of requests that timed out?",
+    "choices": [
+      "Yes, use the slowest recorded traces",
+      "No, the failed requests are missing"
+    ],
+    "answer": 1,
+    "reason": "Measure attempts at entry and terminal outcomes at a boundary that also sees timeouts. Join those counts to trace samples by cohort. A successful-request sample can hide the entire failing population."
+  },
+  "disaster-planning": {
+    "question": "An exercise succeeds only after the facilitator supplies an undocumented credential. How should the result be recorded?",
+    "choices": [
+      "A recovery dependency still needs repair",
+      "A clean pass because service returned"
+    ],
+    "answer": 0,
+    "reason": "The intervention changed the conditions being tested. Record its timing and effect, assign the missing access path to an owner, and repeat the exercise using the procedure available to the on-call team."
+  },
+  "crisis-management": {
+    "question": "Two teams propose changes to the same traffic route. Which approach makes their effects easiest to interpret?",
+    "choices": [
+      "Apply both immediately",
+      "Give the route one owner and stage the changes"
+    ],
+    "answer": 1,
+    "reason": "Name an operator, record each change and expected signal, and agree on a rollback condition. Other responders can investigate independently while the shared control has a single decision path."
+  },
+  "recovery-and-aftermath": {
+    "question": "A restored service passes its health check. A previously affected credential can still access it. What remains unresolved?",
+    "choices": [
+      "Whether trust has been restored",
+      "Whether the process responds"
+    ],
+    "answer": 0,
+    "reason": "The health check confirms a narrow serving behavior. Recovery also requires reassessing affected identities, revoking obsolete access, and checking that restored state came from a trusted source before closing the incident."
+  },
+  "the-chrome-security-team": {
+    "question": "A security fix is in the release channel. Which number better estimates how many users have received its protection?",
+    "choices": [
+      "Builds produced",
+      "Active installations running the fixed version"
+    ],
+    "answer": 1,
+    "reason": "A release becomes effective as it reaches users. Measure adoption by platform and supported version, account for telemetry gaps, and identify cohorts that need help completing an update."
+  },
+  "roles-and-responsibilities": {
+    "question": "A service has an owner, but nobody can authorize a restore out of hours. Which part of the operating plan is missing?",
+    "choices": [
+      "Decision authority and escalation coverage",
+      "An additional service dashboard"
+    ],
+    "answer": 0,
+    "reason": "Assign an authorized role, a reachable backup, and a bounded recovery procedure. A named owner without the necessary authority cannot perform the action the recovery plan assumes."
+  },
+  "a-culture-of-security-and-reliability": {
+    "question": "Near-miss reports double after the team makes reporting easier. What can the count alone establish?",
+    "choices": [
+      "Underlying risk doubled",
+      "More reports were recorded"
+    ],
+    "answer": 1,
+    "reason": "Reporting frequency depends on detection and willingness to report. Compare independently measured impact, repeated failure modes, and completion of corrective actions before inferring whether actual risk changed."
+  },
+  "disaster-risk-assessment-matrix": {
+    "question": "Two scenarios score 10 and 5 on the illustrative matrix. Is the first expected to cost twice as much?",
+    "choices": [
+      "No, the categories are ordinal",
+      "Yes, the score ratio measures expected loss"
+    ],
+    "answer": 0,
+    "reason": "An ordinal score ranks categories. Its steps need not represent equal changes in probability or harm. Estimating expected loss requires calibrated probabilities and consequences expressed in comparable units."
+  },
+  "bringing-security-and-reliability-together": {
+    "question": "A new restoration path passes its initial drill. The identity service changes next month. What evidence should the team refresh?",
+    "choices": [
+      "Only the deployment record",
+      "The recovery drill under the new dependency"
+    ],
+    "answer": 1,
+    "reason": "The original exercise tested a specific set of relationships. Rehearse the affected failure again, verify who can act and how long recovery takes, and update the owner and procedure if the new dependency changes the result."
+  },
+  "load-balancing": {
+    "question": "A has one connection carrying ten requests. B has two connections carrying one request each. Which server does unweighted least connections prefer?",
+    "choices": [
+      "A, with one active connection",
+      "B, with two active requests"
+    ],
+    "answer": 0,
+    "reason": "The policy compares connections. A multiplexed connection can carry many requests, so the policy can select the busier server. If request counts better predict cost, measure outstanding requests or use a workload-aware policy."
+  },
+  "big-o": {
+    "question": "The shelf doubles from 128 to 256 distinct sorted titles. What is the worst-case number of midpoint inspections for ordinary binary search?",
+    "choices": [
+      "16",
+      "9"
+    ],
+    "answer": 1,
+    "reason": "Each comparison discards about half of the remaining interval. For a nonempty range of n items, this implementation inspects at most floor(log₂ n) + 1 midpoints. Doubling 128 adds one inspection to eight."
+  },
+  "reservoir-sampling": {
+    "question": "A fourth event arrives. What is the probability that A, the first event, is still the single selected item afterward?",
+    "choices": [
+      "One quarter",
+      "One third"
+    ],
+    "answer": 0,
+    "reason": "A had a one-third chance after three events. It survives the fourth replacement with probability three quarters. Multiplying gives one quarter, the same chance as the newest arrival."
+  },
+  "turing-machines": {
+    "question": "The head starts on the blank immediately after the marks. Which transition runs first in this machine?",
+    "choices": [
+      "Move left to count the input",
+      "Write one mark and halt"
+    ],
+    "answer": 1,
+    "reason": "The transition depends on the current control state and scanned symbol. In the scan state, a blank triggers the append rule immediately. The machine never needs the length of the preceding run."
+  },
+  "bloom-filters": {
+    "question": "A lookup selects positions 1 and 7 in the illustrated eight-bit filter. Bit 1 is set and bit 7 is clear. What can you conclude?",
+    "choices": [
+      "The key is absent",
+      "The key might be present"
+    ],
+    "answer": 0,
+    "reason": "An insertion would have set both selected bits. The single zero rules it out under the same hash configuration and insert-only rule. Many shared ones can produce a false positive, but they cannot erase that zero."
+  },
+  "hashing": {
+    "question": "The table doubles from four to eight buckets. A key’s hash is 6. Where does simple modulo routing put it now?",
+    "choices": [
+      "Bucket 2, as before",
+      "Bucket 6"
+    ],
+    "answer": 1,
+    "reason": "The hash stayed 6, but the index calculation changed from 6 mod 4 = 2 to 6 mod 8 = 6. Resizing requires redistributing entries or using a transition scheme that can still find the old locations."
+  },
+  "memory-allocation": {
+    "question": "The middle four-cell block is also freed. With immediate coalescing and no metadata overhead, how large is the resulting free block?",
+    "choices": [
+      "Ten contiguous cells",
+      "Six contiguous cells"
+    ],
+    "answer": 0,
+    "reason": "The adjacent regions of sizes three, four, and three now touch with no live allocation between them. Coalescing combines them without moving an allocated object. Before that release, total free space exceeded the largest usable block."
+  },
+  "queueing": {
+    "question": "A worker finishes 20 jobs/s while 25 jobs/s arrive for one minute. With no expiry, rejection, or initial backlog, how much unfinished work accumulates?",
+    "choices": [
+      "Five jobs",
+      "300 jobs"
+    ],
+    "answer": 1,
+    "reason": "The net growth rate is five jobs each second. After sixty seconds that is 300 jobs. Even if arrivals stop, the worker needs another fifteen seconds at the same rate to clear them."
+  },
+  "retries": {
+    "question": "Three nested layers each make up to three attempts, including the original. If every call fails, how many calls can reach the deepest dependency for one request?",
+    "choices": [
+      "27",
+      "9"
+    ],
+    "answer": 0,
+    "reason": "Each outer attempt can start three middle attempts, and each middle attempt can start three inner attempts. The upper bound is 3 × 3 × 3. A shared deadline or retry budget can cut the actual total."
+  },
+  "prompt-caching": {
+    "question": "Two requests share 900 starting tokens and differ at token 901. How much is eligible for exact prefix reuse before provider-specific rules?",
+    "choices": [
+      "All matching text anywhere in the requests",
+      "At most the first 900 tokens"
+    ],
+    "answer": 1,
+    "reason": "A causal model’s later representations depend on earlier context. A different token breaks the shared prefix. Block boundaries, eviction, model identity, and isolation policy can reduce actual reuse below 900."
+  },
+  "quantization": {
+    "question": "With nearest-level rounding, zero point 0, and scale 0.25, what does a weight of 0.63 reconstruct to?",
+    "choices": [
+      "0.75",
+      "0.50"
+    ],
+    "answer": 0,
+    "reason": "The quotient is 2.52, which rounds to level 3. Multiplying by 0.25 reconstructs 0.75. A small change across the midpoint at 0.625 makes the encoded level jump by one."
+  },
+  "kubernetes-probes": {
+    "question": "Startup has succeeded. The readiness probe now fails repeatedly while liveness stays healthy. What does the usual Service routing path do?",
+    "choices": [
+      "Restart the container immediately",
+      "Withdraw the endpoint from ready traffic"
+    ],
+    "answer": 1,
+    "reason": "After the threshold is reached, the Pod becomes unready and normal routing updates propagate. Existing connections can persist. A readiness failure alone does not request a restart, and a later success can restore eligibility."
+  },
+  "design-requirements": {
+    "question": "The dock loses its connection after granting an unlock, before the reply reaches the rider. Which result may the app safely display?",
+    "choices": [
+      "Definitely failed",
+      "Pending confirmation"
+    ],
+    "answer": 1,
+    "reason": "A missing reply leaves the physical outcome uncertain. Keep the same claim identifier, look up the durable result, and reconcile the dock state. Releasing the bike to another rider immediately could violate the exclusive claim."
+  },
+  "design-capacity": {
+    "question": "The fleet still handles 600 requests/s, but mean time in the system rises to 0.4 seconds. How many requests are in flight on average in steady state?",
+    "choices": [
+      "240",
+      "1,500"
+    ],
+    "answer": 0,
+    "reason": "Little’s law multiplies throughput by mean time in the same stable boundary. The units cancel to requests. Doubling time doubles average concurrency even though the completion rate is unchanged. This calculation alone cannot determine CPU capacity."
+  },
+  "design-latency": {
+    "question": "After a 150 ms wait for recommendations, fetching the fallback takes another 15 ms. With 20 ms each for the gateway and assembly, does the page meet 200 ms?",
+    "choices": [
+      "Yes, the cutoff guarantees it",
+      "No, it now takes 205 ms"
+    ],
+    "answer": 1,
+    "reason": "The fallback is serial work on this path. The total is 20 + 150 + 15 + 20 = 205 ms. A 145 ms cutoff just fits the arithmetic, leaving no margin for additional delays."
+  },
+  "design-boundaries": {
+    "question": "Checkout commits and crashes before the receipt worker runs. What lets the worker discover the accepted order?",
+    "choices": [
+      "An event committed with the order",
+      "An in-memory callback scheduled after commit"
+    ],
+    "answer": 0,
+    "reason": "The outbox row and the order share one transaction. A relay can discover the unsent row after restart. A callback that exists only in the old process disappears even though the order survived."
+  },
+  "design-api-contracts": {
+    "question": "After the first page ends at 80, a new order with ID 75 appears. With descending IDs and a live keyset cursor, what comes next?",
+    "choices": [
+      "70 and 60",
+      "75 and 70"
+    ],
+    "answer": 1,
+    "reason": "The cursor selects IDs below 80 in the current view. The new record qualifies. A cursor provides an ordered boundary, while a pinned snapshot would preserve the original membership and return 70 and 60."
+  },
+  "design-request-routing": {
+    "question": "Backend A is draining. A new request arrives over a connection already open to the HTTP edge. Must the edge send it to A?",
+    "choices": [
+      "No, the edge can choose a ready backend",
+      "Yes, the client connection pins the backend"
+    ],
+    "answer": 0,
+    "reason": "An HTTP reverse proxy can terminate the client connection and make a separate upstream choice per request. An established tunnel or transport-level connection can have different draining behavior."
+  },
+  "design-caching": {
+    "question": "A version-7 read is still running when the version-8 guard expires. Can the delayed fill make the price stale again?",
+    "choices": [
+      "No, a prior invalidation covers future fills",
+      "Yes, the revision evidence has disappeared"
+    ],
+    "answer": 1,
+    "reason": "Deleting the old value cleared one copy. The delayed reader can create another unless its write is checked against current version evidence. Retain the guard for the possible fill lifetime or validate against the authority."
+  },
+  "design-rate-limiting": {
+    "question": "The five-token bucket is empty. After 1.25 seconds at two tokens per second, how many whole unit-cost requests can enter immediately?",
+    "choices": [
+      "Two",
+      "Three"
+    ],
+    "answer": 0,
+    "reason": "Continuous refill has earned 2.5 tokens. Two complete requests can spend one each, leaving half a token. A third request needs another quarter second if no other traffic consumes the balance."
+  },
+  "design-data-models": {
+    "question": "The catalog renames an item after purchase. Which representation can reproduce the item name the buyer saw?",
+    "choices": [
+      "A join to the current catalog only",
+      "A purchase-time snapshot or version"
+    ],
+    "answer": 1,
+    "reason": "The catalog and the purchase have different time semantics. Preserve the purchased description or a reference to immutable history. Current catalog reads may still use the newest name without rewriting previous receipts."
+  },
+  "design-indexes": {
+    "question": "An index orders rows by tenant, status, then descending invoice ID. The query now needs the newest invoices across all statuses for one tenant. Is that one ordered run?",
+    "choices": [
+      "No, each status has its own ID order",
+      "Yes, ID is somewhere in the index"
+    ],
+    "answer": 0,
+    "reason": "The status field splits the tenant’s rows into separate runs. The engine may merge or sort them. If this query is frequent, an index beginning with tenant and descending ID may reduce work at an additional write cost."
+  },
+  "design-sharding": {
+    "question": "One of three lanes receives 60% of 900 writes/s. Can each lane stay below a 400 writes/s limit?",
+    "choices": [
+      "Yes, the average is 300",
+      "No, the hottest lane receives 540"
+    ],
+    "answer": 1,
+    "reason": "A mean across shards hides the limiting owner. Measure the busiest lane and the properties of its keys. Adding idle owners helps only if the mapping can move some of the hot work to them."
+  },
+  "design-consistency": {
+    "question": "The client requires revision 18. The local replica reaches 19 in the same committed history. Can it satisfy a read-your-writes lower bound?",
+    "choices": [
+      "Yes, it includes revision 18",
+      "No, it must return exactly 18"
+    ],
+    "answer": 0,
+    "reason": "A lower bound allows later committed state, including a later change to the same field. Reading exactly revision 18 would be a historical snapshot operation. The comparison requires revisions from a common ordered history."
+  },
+  "design-transactions": {
+    "question": "Ava’s successful reservation reply disappears. She retries with the same operation ID after available stock reaches zero. What should the service return?",
+    "choices": [
+      "Sold out",
+      "Ava’s original reservation"
+    ],
+    "answer": 1,
+    "reason": "Check whether this authenticated operation already has a recorded result before attempting a new decrement. The reservation and the operation result must commit together so a retry cannot lose the winning outcome."
+  },
+  "design-messaging": {
+    "question": "A second worker receives job 31 after the first saved the thumbnail. What makes a retry safe?",
+    "choices": [
+      "A conditional write for the same input version",
+      "A fresh output name for every delivery"
+    ],
+    "answer": 0,
+    "reason": "Use an output identity that includes the input revision and transformation version. A conditional create or equivalent atomic check lets the second worker verify the completed effect and acknowledge without duplicating it."
+  },
+  "design-workflows": {
+    "question": "The payment service times out instead of returning a decline. Should the workflow treat the payment as definitely rejected?",
+    "choices": [
+      "Yes, release the order as declined",
+      "No, reconcile the payment outcome"
+    ],
+    "answer": 1,
+    "reason": "The provider may have authorized payment before the reply was lost. Record an unresolved state, query the provider with the original operation identity, and choose the next step or compensation from the confirmed result."
+  },
+  "design-stream-processing": {
+    "question": "The same late trip is delivered twice within the correction period. What should the revised count be after deduplication?",
+    "choices": [
+      "13",
+      "14"
+    ],
+    "answer": 0,
+    "reason": "The first late arrival adds one to twelve. Keep event identity long enough to recognize the redelivery. Publish a replacement revision, or a well-defined delta, so readers do not add the entire corrected count twice."
+  },
+  "design-regions": {
+    "question": "The service returns in seven minutes, but the promoted copy lacks five seconds of writes. Targets are ten minutes to recover and two seconds of tolerable loss. Which target is met?",
+    "choices": [
+      "Both targets",
+      "Only the recovery time target"
+    ],
+    "answer": 1,
+    "reason": "Seven minutes is inside the ten-minute time objective. A recovered point five seconds behind is older than the two-second allowance. Measure the missing durable positions separately from the time to restore service."
+  },
+  "design-observability": {
+    "question": "A second batch has 20 bad results among 20,000 eligible operations. What is its burn rate against a 99.9% objective?",
+    "choices": [
+      "1×",
+      "2×"
+    ],
+    "answer": 0,
+    "reason": "The new bad fraction is 20 ÷ 20,000 = 0.1%, exactly the allowed rate. Those failures still spend 20 outcomes. Together with the earlier 100, they leave 880 of the original 1,000 if there are no other failures."
+  },
+  "design-isolation": {
+    "question": "A backup predates a tenant’s deletion request. When should the service apply the retained deletion record?",
+    "choices": [
+      "After the first customer read",
+      "Before returning restored data to service"
+    ],
+    "answer": 1,
+    "reason": "A restore can recreate removed data. Replay the relevant deletion records, propagate them to rebuilt views, and verify the tenant boundary before reopening traffic. Keep the deletion evidence available across the supported restore horizon."
+  },
+  "design-migrations": {
+    "question": "A backfill read revision 4. The live writer has already stored revision 5. What should the backfill do?",
+    "choices": [
+      "Skip or recompute against the latest revision",
+      "Overwrite with its earlier result"
+    ],
+    "answer": 0,
+    "reason": "Condition the write on the source revision still matching. A failed precondition is evidence that the record moved. Recompute if necessary, then include the record in the comparison before retiring the old field."
+  },
+  "design-cost": {
+    "question": "Each checkout needs two units and each suggestion needs three. At 300 checkouts/s, can a 1,000-unit/s budget support 140 suggestions/s?",
+    "choices": [
+      "Yes, 140 is below half the requests",
+      "No, total demand is 1,020 units/s"
+    ],
+    "answer": 1,
+    "reason": "The core uses 600 units/s. The extra 140 × 3 uses 420. The remaining 400 units allow at most 133 whole suggestions per second before reserving any operational headroom."
+  },
+  "design-review": {
+    "question": "After the ten-second burst leaves 200 jobs queued, arrivals fall to 80/s. At 100 completions/s, how long does the queue take to drain?",
+    "choices": [
+      "Ten seconds",
+      "Two seconds"
+    ],
+    "answer": 0,
+    "reason": "New arrivals still consume 80 slots every second. Only 20 slots per second are available for the backlog, so 200 ÷ 20 = 10 seconds. Two seconds would require stopping arrivals entirely."
+  },
+  "design-url-shortener": {
+    "question": "The edge hit ratio drops from 98% to 90% at 20,000 redirects/s. How many lookups reach the store if every miss makes one lookup?",
+    "choices": [
+      "400 per second",
+      "2,000 per second"
+    ],
+    "answer": 1,
+    "reason": "The miss fraction rises from 2% to 10%. Multiplying 20,000 by 0.10 gives 2,000 lookups per second, five times the earlier 400. The store needs a defined response when a popular mapping expires."
+  },
+  "design-chat": {
+    "question": "The phone receives message 42 live before history delivers 41. Its last contiguous cursor was 40. Which cursor can it safely persist for a gap-free resume?",
+    "choices": [
+      "40",
+      "42"
+    ],
+    "answer": 0,
+    "reason": "Buffer or display 42 as pending, then fetch after 40. Persisting 42 now could make the next reconnect skip 41 forever. Advance the contiguous cursor after the gap closes and both messages are durable locally."
+  },
+  "design-feed": {
+    "question": "An author switches delivery modes during publication. A post is present in the inbox and the on-demand timeline. How many times should it appear?",
+    "choices": [
+      "Twice, once per delivery path",
+      "Once, after merging by post ID"
+    ],
+    "answer": 1,
+    "reason": "The source paths are different representations of the same post. Merge by stable identity, recheck visibility, and establish a deterministic ordering before building a page and its continuation."
+  },
+  "design-media": {
+    "question": "The playlist names a high-resolution segment that is still uploading. What must happen before publishing that playlist?",
+    "choices": [
+      "Finish and verify every referenced segment",
+      "Publish as soon as any rendition exists"
+    ],
+    "answer": 0,
+    "reason": "A player may choose any advertised rendition immediately. Publish only a complete, reachable version. A separate low-only playlist can be valid if the service explicitly supports that alternative and all its references are ready."
+  },
+  "design-search": {
+    "question": "The eight-shard search now routes each query to just two shards. At 500 queries/s, what is the new shard request rate?",
+    "choices": [
+      "4,000 per second",
+      "1,000 per second"
+    ],
+    "answer": 1,
+    "reason": "Each user query now generates two shard searches. Routing saves work only if those shards cover every eligible match for that query. An incomplete routing key can silently lose results."
+  },
+  "design-ticketing": {
+    "question": "The payment callback names the expired hold H1 after the seat has been granted to H2. Which record can the old payment confirm?",
+    "choices": [
+      "Neither hold can be confirmed by that callback",
+      "H2, because the seat number matches"
+    ],
+    "answer": 0,
+    "reason": "Bind payment to the original hold and buyer, then check state and expiry at the seat authority. The late payment needs independent reconciliation. It cannot silently transfer a charge or a seat to the new holder."
+  },
+  "design-ledger": {
+    "question": "T9 is retried for 35 units after the original 30-unit transfer committed. How should the ledger handle the changed amount under the same operation ID?",
+    "choices": [
+      "Apply the extra five",
+      "Reject the changed intent"
+    ],
+    "answer": 1,
+    "reason": "A transfer identifier binds the authenticated caller, accounts, amount, and currency. A mismatched retry must leave the original postings intact. A correction requires its own authorized, linked transaction."
+  },
+  "design-file-sync": {
+    "question": "The offline phone uploads its changed block but still names revision 6 as the base. The server is at 7. Can the upload replace the current manifest unconditionally?",
+    "choices": [
+      "No, compare and resolve the concurrent edits",
+      "Yes, uploading the block grants ownership"
+    ],
+    "answer": 0,
+    "reason": "Durable chunks and the current file version are separate decisions. Check the expected manifest revision atomically, preserve both changes, then merge or publish an explicit conflict according to the file contract."
+  },
+  "design-notifications": {
+    "question": "The provider’s next allowed attempt falls after the alert expires. Should the worker schedule a new send?",
+    "choices": [
+      "Yes, until the provider accepts it",
+      "No, record expiry and stop sending"
+    ],
+    "answer": 1,
+    "reason": "The delivery deadline is part of the intent. Recheck it at dequeue time as well as at scheduling time. A worker can stop future submissions even when the final status of an earlier provider call remains uncertain."
+  },
+  "design-metrics": {
+    "question": "The sampling interval doubles to 20 seconds for all 120 series. How many samples arrive per 24-hour day?",
+    "choices": [
+      "518,400",
+      "2,073,600"
+    ],
+    "answer": 0,
+    "reason": "Each series produces 86,400 ÷ 20 = 4,320 samples. Multiply by 120 series. The sample rate halves while the number of active series stays fixed, so the index can still cost roughly as much."
+  }
+}

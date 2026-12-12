@@ -9,15 +9,15 @@
     "steps": [
       {
         "label": "Watch the workers",
-        "detail": "Three servers currently have 3, 1, and 0 requests in flight. The next request is ready to route."
+        "detail": "A, B, and C have 3, 1, and 0 active connections. Assume equal server weights and one unfinished request per connection. A new connection needs a destination."
       },
       {
         "label": "Choose a policy",
-        "detail": "Round robin follows its next position. Least connections chooses the worker with zero active requests."
+        "detail": "If A is next in rotation, round robin would send the request there. Least connections sends it to C. It counts connections, which only match outstanding requests under the assumption above."
       },
       {
         "label": "Measure the result",
-        "detail": "Compare completed work, rejections, and slow-tail latency over many requests to see who benefits."
+        "detail": "C now has one active connection. Compare latency, completions, and rejections under the same offered load. If one connection can carry many simultaneous requests, repeat the comparison with a request-based signal."
       }
     ],
     "tradeoff": "Connection counts are an imperfect measure of work. A worker with one expensive job may be busier than a worker serving three cheap ones. Use a workload that resembles production.",
@@ -72,7 +72,8 @@
       "answer": "The current unfinished work better describes the next request’s likely wait. Historical totals can be perfectly equal even when the present queues are badly imbalanced.",
       "terms": [
         "Latency",
-        "Throughput"
+        "Throughput",
+        "Load balancer"
       ]
     }
   },
@@ -86,7 +87,7 @@
     "steps": [
       {
         "label": "Start with 64 titles",
-        "detail": "An unsorted scan might inspect every title. Knowing the shelf is sorted allows a different strategy."
+        "detail": "The scan can inspect all 64 titles. In a sorted, randomly accessible shelf, binary search needs at most seven midpoint inspections, counting the final single title."
       },
       {
         "label": "Halve the interval",
@@ -94,7 +95,7 @@
       },
       {
         "label": "Double the input",
-        "detail": "A full scan now has up to 128 titles to check. Binary search needs at most one additional comparison."
+        "detail": "On 128 titles the worst-case scan doubles to 128 inspections. Binary search needs at most eight midpoint inspections, one more than for 64 titles."
       }
     ],
     "tradeoff": "Constants, cache behavior, preprocessing, and actual input sizes matter. A theoretically faster lookup can lose overall if building the index costs more than it saves.",
@@ -336,10 +337,10 @@
       },
       {
         "label": "Query a stranger",
-        "detail": "A new key mapping to 1 and 3 would pass the filter even though it was never added. Verify it in the exact store."
+        "detail": "An uninserted key maps to 1 and 3. Both bits are set by other keys. This is a false positive, so check the exact store before treating the key as present."
       }
     ],
-    "tradeoff": "The no-false-negative property assumes insert-only operation and consistent hashing. Clearing a shared bit to delete one key can hide another key.",
+    "tradeoff": "The no-false-negative property assumes every relevant insertion was applied, the same bit layout and hash functions are used, and set bits stay set. A stale filter can miss a recent insertion. The interactive lab below uses a separate 16-bit filter with computed positions.",
     "track": "fundamentals",
     "order": 5,
     "source": "https://samwho.dev/bloom-filters/",
@@ -415,7 +416,8 @@
       "answer": "Bit 4 becomes zero even though plum still belongs to the set. A lookup could now report a false absence. A standard insert-only Bloom filter relies on leaving shared bits set.",
       "terms": [
         "False positive",
-        "Collision"
+        "Collision",
+        "False negative"
       ]
     }
   },
@@ -665,7 +667,8 @@
       "answer": "About five seconds if the jobs are comparable and there are no interruptions or priority changes. A two-second caller deadline would expire in the queue under those assumptions.",
       "terms": [
         "Backpressure",
-        "Deadline"
+        "Deadline",
+        "Queue discipline"
       ]
     }
   },
@@ -690,7 +693,7 @@
         "detail": "A successful response, nonretryable error, exhausted budget, or expired deadline ends the retry loop."
       }
     ],
-    "tradeoff": "Retries at multiple layers multiply total work. Coordinate budgets and measure attempted work alongside original user requests.",
+    "tradeoff": "Count the original call in the attempt budget. With nested retries, three attempts per layer across three layers can generate 27 calls to one dependency. Give one layer responsibility for retrying, cap total elapsed time, and use jitter to avoid synchronized retries.",
     "track": "fundamentals",
     "order": 9,
     "source": "https://encore.dev/blog/retries",
@@ -889,7 +892,8 @@
       "answer": "No. The intermediate state for those tokens depends on the preceding context. Standard prefix reuse requires a matching eligible prefix under the same computation conditions.",
       "terms": [
         "Prefill",
-        "Token"
+        "Token",
+        "Key-value cache"
       ]
     }
   },
@@ -907,11 +911,11 @@
       },
       {
         "label": "Choose levels",
-        "detail": "With an illustrative scale of 0.25, a weight of 0.62 rounds to integer 2 and reconstructs as 0.50."
+        "detail": "With scale 0.25, zero point 0, and nearest-integer rounding, 0.62 ÷ 0.25 = 2.48 rounds to 2. The reconstructed value is 2 × 0.25 = 0.50."
       },
       {
         "label": "Evaluate the model",
-        "detail": "Compare task quality, memory footprint, and actual inference speed on the target hardware."
+        "detail": "This weight has absolute error 0.12. Measure task quality, memory footprint, and inference time on the target hardware. Small errors in individual weights can interact across layers."
       }
     ],
     "tradeoff": "Fewer bits save storage but can increase approximation error and conversion work. Outliers, grouping, kernels, and the device all influence the outcome.",
@@ -1123,7 +1127,8 @@
       "answer": "No. Both reconstruct to approximately 0.3 in this example. The lost distinction is quantization error and cannot be recovered from the integer and scale alone.",
       "terms": [
         "Scale",
-        "Rounding error"
+        "Rounding error",
+        "Zero point"
       ]
     }
   },
@@ -1145,7 +1150,7 @@
       },
       {
         "label": "Detect a stuck process",
-        "detail": "Repeated liveness failures trigger a container restart according to its policy. A readiness failure alone withdraws normal traffic."
+        "detail": "Once startup succeeds, the kubelet can act on repeated liveness failures by restarting the affected container under the applicable restart policy. Failed readiness alone changes traffic eligibility."
       }
     ],
     "tradeoff": "Using the health of a shared database as a liveness condition can restart an entire fleet during a database outage. Check whether restarting this container would actually help.",
@@ -1297,7 +1302,8 @@
       "answer": "Readiness should reflect whether the instance can serve. Liveness can stay healthy when restarting would only discard progress and prolong the wait.",
       "terms": [
         "Readiness",
-        "Liveness"
+        "Liveness",
+        "Startup probe"
       ]
     }
   }

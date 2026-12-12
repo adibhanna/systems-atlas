@@ -1,10 +1,18 @@
 import { ArrowRight } from "lucide-react";
 import type { ConceptModel } from "@/lib/design-curriculum";
+import { PrincipleDiagram } from "./scenes/principles";
 
-export function ConceptFigure({ model }: { model: ConceptModel }) {
+export function ConceptFigure({
+  model,
+  slug,
+}: {
+  model: ConceptModel;
+  slug: string;
+}) {
   return (
     <figure className={"concept-figure concept-" + model.kind}>
       <figcaption>{model.title}</figcaption>
+      <PrincipleDiagram slug={slug} />
       {model.kind === "path" ? (
         <ol>
           {model.items.map(({ term, detail }, i) => (

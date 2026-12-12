@@ -375,8 +375,8 @@
           {
             "from": "web",
             "to": "recs",
-            "label": "150 ms deadline",
-            "detail": "The branch would take 230 ms if the page waited for it."
+            "label": "150 ms branch budget",
+            "detail": "Start the branch 20 ms into the request. It would take 230 ms to finish, so set its cutoff at 170 ms of total elapsed time."
           },
           {
             "from": "stock",
@@ -2375,8 +2375,8 @@
         ]
       },
       {
-        "name": "A release burns budget",
-        "outcome": "A 1% observed bad rate consumes the budget ten times as fast as the allowed 0.1% rate.",
+        "name": "Burn after a release",
+        "outcome": "A 1% bad rate is ten times the allowance per request. The first 10,000 attempts spend 100 of the 1,000 allowed failures. The cause still needs investigation.",
         "events": [
           {
             "from": "edge",
@@ -2393,7 +2393,7 @@
           {
             "from": "pay",
             "to": "traces",
-            "label": "Failed release spans",
+            "label": "Failed checkout spans",
             "detail": "Correlate the bad customer outcomes with a release or dependency before choosing a mitigation."
           }
         ]

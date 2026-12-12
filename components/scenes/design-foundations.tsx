@@ -402,7 +402,7 @@ function BucketLimit({ step }: SceneProps) {
           <Wire d="M211 81h129" color={rust} />
           <Cross x={352} y={81} />
           <T x={221} y={110} size={12} color={rust}>
-            Sixth request waits
+            Retry requested
           </T>
         </>
       ) : step === 2 ? (

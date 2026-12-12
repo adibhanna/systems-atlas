@@ -34,7 +34,14 @@ import { ReplicationPlate } from "@/components/replication-plate";
 import { Lab } from "@/components/labs";
 import { DesignTopologyFigure } from "@/components/design-topology";
 import { designTopologies } from "@/lib/design-topologies";
-import { SourceOutline, Walkthrough } from "@/components/walkthrough";
+import {
+  Prediction,
+  SourceOutline,
+  Walkthrough,
+} from "@/components/walkthrough";
+import variations from "@/data/variations.json";
+import traces from "@/data/traces.json";
+import furtherReading from "@/data/further-reading.json";
 import "@/app/architecture.css";
 
 function nextCollectionLesson({ track, slug }: Lesson) {
@@ -67,6 +74,7 @@ export function LessonReader({
   const architecture =
     design && !foundation ? designTopologies[slug] : undefined;
   const source = sources[track];
+  const reference = furtherReading[slug as keyof typeof furtherReading];
   const experiment = isExperiment(slug);
   const related = lesson.related
     ? lesson.related.map((slug) => getLesson(slug)!)
@@ -89,7 +97,12 @@ export function LessonReader({
       ? [["building-blocks", foundation.detail.heading]]
       : []),
     ...(designBrief ? [["design-brief", "Architecture brief"]] : []),
-    ...(!foundation ? [["example", "Worked example"]] : []),
+    ...(!foundation
+      ? [
+          ["example", "Worked example"],
+          ["prediction", "Change one condition"],
+        ]
+      : []),
     ...(experiment && !foundation ? [["experiment", "Try it yourself"]] : []),
     ["tradeoffs", "What to watch for"],
     ["checkpoint", "Check your understanding"],
@@ -194,7 +207,7 @@ export function LessonReader({
             {foundation ? (
               <>
                 <p>{foundation.mechanism}</p>
-                <ConceptFigure model={foundation.model} />
+                <ConceptFigure model={foundation.model} slug={slug} />
               </>
             ) : (
               guide.paragraphs.map((p) => <p key={p}>{p}</p>)
@@ -262,12 +275,20 @@ export function LessonReader({
           {!foundation && (
             <section id="example" className="reading-section">
               <Walkthrough
+                key={slug}
+                trace={traces[slug as keyof typeof traces]}
                 steps={lesson.steps}
                 scenario={lesson.scenario}
                 track={track}
                 frames={lessonFrames(lesson)}
               />
             </section>
+          )}
+          {!foundation && (
+            <Prediction
+              key={slug}
+              variation={variations[slug as keyof typeof variations]}
+            />
           )}
           {!foundation && experiment && <Lab slug={slug} />}
           <section id="tradeoffs" className="takeaway">
@@ -321,6 +342,19 @@ export function LessonReader({
                 : "Read the original"}{" "}
               <ExternalLink size={14} />
             </a>
+            {reference && reference.url !== foundation?.detail?.source && (
+              <div className="lesson-reference">
+                <div className="eyebrow">Further reading</div>
+                <a
+                  href={reference.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="quiet-link"
+                >
+                  {reference.title} <ExternalLink size={14} />
+                </a>
+              </div>
+            )}
           </section>
           <Link
             href={next?.href ?? "/collections/" + track}

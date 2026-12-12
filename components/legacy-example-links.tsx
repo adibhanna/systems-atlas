@@ -33,6 +33,7 @@ export function LegacyExampleLinks({
     { id: "architecture", label: "Architecture diagrams" },
     { id: slug + "-architecture", label: "Architecture diagrams" },
     { id: "example", label: "Worked example" },
+    { id: "prediction", label: "Change one condition" },
     ...(hasExperiment
       ? [{ id: "experiment", label: "Interactive experiment" }]
       : []),

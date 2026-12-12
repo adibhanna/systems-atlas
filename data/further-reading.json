@@ -1,0 +1,114 @@
+{
+  "paxos": {
+    "title": "Leslie Lamport on choosing a value in Paxos",
+    "url": "https://lamport.azurewebsites.net/pubs/paxos-simple.pdf"
+  },
+  "replicated-log": {
+    "title": "Google SRE on managing critical state",
+    "url": "https://sre.google/sre-book/managing-critical-state/"
+  },
+  "write-ahead-log": {
+    "title": "PostgreSQL on write-ahead logging and recovery",
+    "url": "https://www.postgresql.org/docs/current/wal-intro.html"
+  },
+  "lease": {
+    "title": "Martin Kleppmann on fencing tokens and delayed clients",
+    "url": "https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html"
+  },
+  "clock-bound-wait": {
+    "title": "Google Research on Spanner and bounded clock uncertainty",
+    "url": "https://research.google/pubs/spanner-googles-globally-distributed-database/"
+  },
+  "single-socket-channel": {
+    "title": "The TCP specification on reliable, ordered byte streams",
+    "url": "https://www.rfc-editor.org/rfc/rfc9293.html#section-2.2"
+  },
+  "two-phase-commit": {
+    "title": "PostgreSQL on prepared transactions",
+    "url": "https://www.postgresql.org/docs/current/sql-prepare-transaction.html"
+  },
+  "idempotent-receiver": {
+    "title": "AWS on retries with idempotent APIs",
+    "url": "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/"
+  },
+  "design-for-resilience": {
+    "title": "Google SRE on preventing cascading failures",
+    "url": "https://sre.google/sre-book/addressing-cascading-failures/"
+  },
+  "least-privilege": {
+    "title": "Google Cloud on granting limited service account permissions",
+    "url": "https://cloud.google.com/iam/docs/best-practices-service-accounts"
+  },
+  "disaster-planning": {
+    "title": "AWS on recovery objectives and testing",
+    "url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/plan-for-disaster-recovery-dr.html"
+  },
+  "crisis-management": {
+    "title": "Google SRE on incident command and handoffs",
+    "url": "https://sre.google/sre-book/managing-incidents/"
+  },
+  "recovery-and-aftermath": {
+    "title": "Google SRE on learning from incidents",
+    "url": "https://sre.google/sre-book/postmortem-culture/"
+  },
+  "design-tradeoffs": {
+    "title": "Google SRE on balancing reliability and change with error budgets",
+    "url": "https://sre.google/sre-book/embracing-risk/"
+  },
+  "deploying-code": {
+    "title": "Google SRE on canary releases",
+    "url": "https://sre.google/workbook/canarying-releases/"
+  },
+  "load-balancing": {
+    "title": "NGINX on round robin, least connections, and weights",
+    "url": "https://nginx.org/en/docs/http/load_balancing.html"
+  },
+  "kubernetes-probes": {
+    "title": "Kubernetes on liveness, readiness, and startup probes",
+    "url": "https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/"
+  },
+  "retries": {
+    "title": "AWS on timeouts, backoff, and jitter",
+    "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/"
+  },
+  "quantization": {
+    "title": "ONNX on linear quantization, scale, and zero point",
+    "url": "https://onnx.ai/onnx/operators/onnx__QuantizeLinear.html"
+  },
+  "bloom-filters": {
+    "title": "Redis on Bloom filter membership checks and false positives",
+    "url": "https://redis.io/docs/latest/develop/data-types/probabilistic/bloom-filter/"
+  },
+  "design-transactions": {
+    "title": "PostgreSQL on retrying serialization failures",
+    "url": "https://www.postgresql.org/docs/current/mvcc-serialization-failure-handling.html"
+  },
+  "design-observability": {
+    "title": "Google SRE on choosing indicators and setting objectives",
+    "url": "https://sre.google/workbook/implementing-slos/"
+  },
+  "design-caching": {
+    "title": "RFC 9111 on HTTP cache keys, freshness, and validation",
+    "url": "https://www.rfc-editor.org/rfc/rfc9111.html"
+  },
+  "design-latency": {
+    "title": "gRPC on deadline propagation",
+    "url": "https://grpc.io/docs/guides/deadlines/"
+  },
+  "design-consistency": {
+    "title": "Microsoft on the guarantees of session consistency",
+    "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels"
+  },
+  "design-api-contracts": {
+    "title": "RFC 9110 on idempotent HTTP methods",
+    "url": "https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2"
+  },
+  "design-workflows": {
+    "title": "AWS on coordinating a saga",
+    "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/saga-orchestration.html"
+  },
+  "design-search": {
+    "title": "Elasticsearch on choosing which shards to search",
+    "url": "https://www.elastic.co/docs/reference/elasticsearch/rest-apis/search-shard-routing"
+  }
+}

@@ -836,7 +836,8 @@
       "answer": "No. Authority includes the permissions it can acquire through other operations. Review the policy-editing capability and any chain of delegation when assessing the service’s effective privileges.",
       "terms": [
         "Authorization",
-        "Trust boundary"
+        "Trust boundary",
+        "Authentication"
       ]
     }
   },
@@ -1206,7 +1207,7 @@
     "title": "Design for Resilience",
     "illustration": "shield",
     "summary": "Keep essential work running when a component fails or a system comes under stress.",
-    "idea": "Redundant copies only help when they can fail independently. Resilience combines independent safeguards, bounded failure domains, and a deliberate choice about which features can degrade first. Validate those boundaries under realistic load.",
+    "idea": "A replica can survive a machine failure yet depend on the same failing network, identity service, or database as every other replica. Name the failure each copy covers. Then check whether the surviving paths have enough independent capacity to carry essential work.",
     "scenario": "Lose one availability zone",
     "steps": [
       {
@@ -1533,7 +1534,7 @@
         "Three zones can all be healthy at 80 percent utilization and still be unable to survive the loss of one. Suppose each can complete 100 requests a second and the service receives 240. Everything fits while three zones run. After one zone disappears, 240 requests compete for 200 slots every second. The surviving machines can fall behind even though no additional machine has failed.",
         "Resilience requires a capacity plan and a dependency map. All three zones might depend on the same configuration service or require the same credential to start a replacement worker. Decide what remains available under each failure and which optional work can be delayed. Exercise the design with the failed component absent and representative load on the survivors. A healthy idle standby answers only part of the question."
       ],
-      "question": "A three-zone service has 100 requests per second of capacity per zone and receives 180. If one zone fails and traffic balances evenly, what load reaches each survivor?",
+      "question": "In a separate sizing exercise, three zones can each serve 100 requests/s. Total demand is 180 requests/s. What load reaches each surviving zone after one failure under even routing?",
       "answer": "Each receives 90 requests per second, leaving 10 of nominal spare capacity. Startup delays, uneven routing, and shared dependencies still need testing before the team can promise that behavior in production.",
       "terms": [
         "Failure domain",

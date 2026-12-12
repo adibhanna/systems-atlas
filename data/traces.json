@@ -417,12 +417,12 @@
       [
         "Prepare 12",
         "3 promises",
-        "Undecided"
+        "No choice known"
       ],
       [
         "Adopt blue",
         "Prior blue reported",
-        "Undecided"
+        "No choice known"
       ],
       [
         "Send blue",
@@ -703,7 +703,7 @@
     ],
     "states": [
       [
-        "Change recorded",
+        "Update and commit durable",
         "Old count",
         "Old count"
       ],
@@ -1286,7 +1286,7 @@
       [
         "3 active",
         "1 active",
-        "Selected least busy"
+        "Fewest connections"
       ],
       [
         "3 active",
@@ -1385,9 +1385,9 @@
         "Shared bit"
       ],
       [
-        "Query hits 1",
-        "Query hits 3",
-        "Possible match"
+        "Hit by new key",
+        "Hit by new key",
+        "Set by both inserts"
       ]
     ]
   },
@@ -1746,8 +1746,8 @@
       ],
       [
         "1 before retry",
-        "6 total",
-        "Can proceed"
+        "5 so far",
+        "Can now retry"
       ]
     ]
   },
@@ -1977,7 +1977,7 @@
       [
         "1,000 bad allowed",
         "No observation",
-        "Target 1×"
+        "Baseline 1×"
       ],
       [
         "100 spent",

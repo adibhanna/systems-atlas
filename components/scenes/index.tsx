@@ -18,7 +18,7 @@ import { storageScenes } from "./storage";
 import type { Phase, SceneProps } from "./drawing";
 
 // The trace catalog and the illustrated catalog must cover exactly the same lessons.
-const scenes = {
+export const scenes = {
   ...algorithmScenes,
   ...computingScenes,
   ...designFoundations,

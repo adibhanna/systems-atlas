@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import {
   ArrowDown,
   ArrowRight,
@@ -19,6 +20,9 @@ import { tracks, type TopicCard, type Track } from "@/lib/types";
 import { TopicDiagram } from "./diagrams";
 import { BookmarkButton, useBookmarks } from "./bookmarks";
 
+// Load the detailed drawings only when the reader opens a grid.
+const LessonPreview = dynamic(() => import("./lesson-preview"));
+
 const filters: { id: Track | "all"; label: string; icon: typeof Grid2X2 }[] = [
   { id: "all", label: "All topics", icon: Grid2X2 },
   { id: "patterns", label: "Distributed systems", icon: Network },
@@ -27,12 +31,22 @@ const filters: { id: Track | "all"; label: string; icon: typeof Grid2X2 }[] = [
   { id: "system-design", label: "System Design", icon: DraftingCompass },
 ];
 
-export function LessonCard({ lesson }: { lesson: TopicCard }) {
+export function LessonCard({
+  lesson,
+  compact = false,
+}: {
+  lesson: TopicCard;
+  compact?: boolean;
+}) {
   return (
     <article className={"topic-card " + lesson.track}>
       <Link href={"/learn/" + lesson.slug} className="card-link">
         <div className="card-artboard">
-          <TopicDiagram kind={lesson.illustration} track={lesson.track} />
+          {compact ? (
+            <TopicDiagram kind={lesson.illustration} track={lesson.track} />
+          ) : (
+            <LessonPreview lesson={lesson} />
+          )}
         </div>
         <div className="card-body">
           <div className="track-label">
@@ -62,7 +76,9 @@ export function Library({
   dedicated?: boolean;
 }) {
   const [filter, setFilter] = useState(initialTrack);
-  const [view, setView] = useState<"grid" | "list">("list");
+  const [view, setView] = useState<"grid" | "list">(
+    dedicated ? "grid" : "list",
+  );
   const [limit, setLimit] = useState(9);
   const items =
     filter === "all"
@@ -134,7 +150,7 @@ export function Library({
       )}
       <div className={"topic-grid " + (view === "list" ? "list-view" : "")}>
         {items.slice(0, limit).map((l) => (
-          <LessonCard key={l.slug} lesson={l} />
+          <LessonCard key={l.slug} lesson={l} compact={view === "list"} />
         ))}
       </div>
       <div className="load-row">

@@ -733,6 +733,26 @@ h2 {
 .topic-card:hover {
   border-color: color-mix(in srgb, var(--track-color) 48%, white);
 }
+.topic-grid:not(.list-view) .topic-card {
+  container-type: inline-size;
+}
+.topic-grid:not(.list-view) .card-artboard {
+  --diagram-paper: #faf9f3;
+  background: var(--diagram-paper);
+  border-bottom: 1px solid var(--line);
+  aspect-ratio: 2;
+  width: 100%;
+}
+.topic-grid:not(.list-view) .card-artboard svg {
+  display: block;
+  width: 100%;
+}
+.topic-grid:not(.list-view) .track-label {
+  margin-right: 27px;
+}
+.topic-grid:not(.list-view) .topic-card .bookmark {
+  top: calc(50cqw + 8px);
+}
 .card-link {
   display: flex;
   flex-direction: column;

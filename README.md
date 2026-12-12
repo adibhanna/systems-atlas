@@ -17,7 +17,7 @@ Open [the local site](http://localhost:3000). For a production build, run `npm r
 
 ## Source coverage
 
-The source snapshot was reviewed on December 7, 2026.
+The source snapshot was reviewed on December 12, 2026. Directory names, links, and feed assignments were compared with the upstream list. Individual publishers can change their addresses.
 
 | Collection | Included in the site |
 | --- | --- |
@@ -36,4 +36,6 @@ The System Design reading path opens with an illustrated primer and 22 fundament
 
 The second stage contains 22 companion worked examples at `/learn/[slug]/example`, followed by ten end-to-end case studies. All 32 applied readings include an interactive system map, two message sequences, and a three-step walkthrough. The case studies also cover API contracts, data models, capacity, and recovery. The diagrams and their transcripts live in `data/architectures.json`. Capacity and cost figures are illustrative assumptions. [Browse use cases and examples](https://systems-atlas-pi.vercel.app/collections/system-design#applications).
 
-Lesson text and citations live in `data/`. Each lesson has a three-step SVG illustration in `components/scenes/` and a matching text description of each state in `data/traces.json`. The glossary defines 100 terms, links each one to a lesson, and supplies the vocabulary notes in each reader. Nine hands-on experiments cover replication, quorums, logical clocks, resilience, load balancing, Bloom filters, disaster risk assessment, fleet sizing, and cache misses. The site serves its content, illustrations, diagrams, search index, and fonts locally.
+Each of the 22 fundamentals has a conceptual diagram in `components/scenes/principles.tsx`. All 97 worked examples support playback, an enlarged view, and a table comparing the three steps. Readers can change one assumption in each example and check their prediction against an explanation.
+
+Lesson text and citations live in `data/`. The SVG illustrations in `components/scenes/` have matching text descriptions in `data/traces.json`. The practice questions and answers live in `data/variations.json`. The glossary defines 132 terms, links each one to a lesson, and supplies the vocabulary notes in each reader. Nine hands-on experiments cover replication, quorums, logical clocks, resilience, load balancing, Bloom filters, disaster risk assessment, fleet sizing, and cache misses. The site serves its content, illustrations, diagrams, search index, and fonts locally.

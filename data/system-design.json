@@ -15,7 +15,8 @@
       ],
       "terms": [
         "Invariant",
-        "Service objective"
+        "Service objective",
+        "Availability"
       ],
       "question": "Can the map show an available bike after another rider has claimed it?",
       "answer": "Yes, within the map’s stated freshness limit. The authoritative claim must still reject the second request. Measure stale map impressions separately from conflicting grants so a usability problem cannot conceal a correctness failure."
@@ -72,7 +73,8 @@
       "terms": [
         "Throughput",
         "Headroom",
-        "Concurrency"
+        "Concurrency",
+        "Little’s law"
       ],
       "question": "If response size doubles but request rate stays fixed, what must you resize?",
       "answer": "The response payload bandwidth doubles from 12 to 24 MB per second. Serialization CPU and transfer time may rise too. Instance count changes only if a new measurement shows less usable capacity or a different bottleneck."
@@ -85,7 +87,7 @@
       },
       {
         "label": "Apply the peak",
-        "detail": "A peak factor of six gives 600 requests per second. At 0.2 seconds mean response time this workload has about 120 concurrent requests."
+        "detail": "A peak factor of six gives 600 requests/s. If this rate is sustained in steady state, Little’s law gives an average of 600 requests/s × 0.2 s = 120 requests in flight, including waiting time."
       },
       {
         "label": "Reserve a spare",
@@ -129,7 +131,8 @@
       "terms": [
         "Latency",
         "Deadline",
-        "Critical path"
+        "Critical path",
+        "Percentile"
       ],
       "question": "Why can a page miss its goal even if every dependency reports a healthy median?",
       "answer": "The customer waits for an entire critical path. Different requests can encounter a different slow branch, and queues can add time before service metrics begin. Observe end-to-end percentiles and trace requests in the slow tail."
@@ -146,7 +149,7 @@
       },
       {
         "label": "Bound optional work",
-        "detail": "Give recommendations a 150 ms branch budget. Return a saved list when it expires, then assemble the page. This example now finishes in 190 ms."
+        "detail": "Stop waiting after 150 ms on the optional branch. An already available local fallback adds no time in this model. The page takes 20 + max(60, 150) + 20 = 190 ms, leaving 10 ms of slack."
       }
     ],
     "tradeoff": "Fallbacks can hide a permanently broken dependency. Measure how often the fallback is used and whether it changes the customer outcome alongside the overall latency target.",
@@ -300,7 +303,9 @@
       "terms": [
         "Readiness",
         "Failure domain",
-        "Time to live"
+        "Time to live",
+        "DNS",
+        "TLS"
       ],
       "question": "Why might changing a DNS record leave some traffic on the old site?",
       "answer": "Resolvers and clients can hold an unexpired address, and existing connections can remain open. Keep the old site able to drain or safely forward traffic during the transition and observe where connections actually land."
@@ -357,7 +362,9 @@
       "terms": [
         "Cache hit ratio",
         "Time to live",
-        "Revision"
+        "Revision",
+        "CDN",
+        "Cache invalidation"
       ],
       "question": "If hit ratio drops from 95% to 80% at a constant 1,000 reads per second, what changes?",
       "answer": "Assuming one origin read per miss, origin load rises from 50 to 200 reads per second. That is four times the former demand. A modest change in a top-line percentage can exhaust the origin."
@@ -431,7 +438,7 @@
       },
       {
         "label": "Refill one token",
-        "detail": "Half a second later one token has accrued. A retry can spend it. A longer wait could refill only up to five."
+        "detail": "After half a second the bucket has one token. The diagram shows the instant before the retry. If that request spends the token, six requests will have entered in total and the balance will be zero."
       }
     ],
     "tradeoff": "A per-tenant request rate cannot on its own protect memory against long-running work. Combine a rate allowance with a bounded in-flight count, deadlines, and a policy for clients that retry.",
@@ -528,7 +535,8 @@
       "terms": [
         "Access pattern",
         "Cursor",
-        "Write amplification"
+        "Write amplification",
+        "B-tree"
       ],
       "question": "If almost every invoice is open, will an index on status alone greatly reduce the rows visited?",
       "answer": "Usually it offers little selectivity for that filter. The tenant and requested ordering can narrow the range more effectively. Compare the planner’s estimates with the actual rows examined before committing to a change."
@@ -585,7 +593,8 @@
       "terms": [
         "Partition",
         "Hotspot",
-        "Write amplification"
+        "Write amplification",
+        "Shard key"
       ],
       "question": "Does hashing the stadium ID again solve the single-stadium hotspot?",
       "answer": "No. All of that stadium’s events still share a routing value. The workload needs another dimension with useful variation, or a different write path such as aggregation or batching."
@@ -636,13 +645,15 @@
     "guide": {
       "heading": "Decide which histories are acceptable",
       "paragraphs": [
-        "With asynchronous replication a nearby follower can serve an older revision. A session token can carry the latest revision a caller has observed. On a subsequent read, serve a replica that has reached the token, wait within a deadline, or route to an authoritative owner. This provides a specific session guarantee. It does not force every unrelated reader to see the same order at the same instant.",
+        "With asynchronous replication, a nearby follower can serve an older revision. To guarantee read-your-writes, return the committed revision with each successful write and carry that minimum forward in the session. A later read must use a replica that has applied through that point in the same history, wait within its deadline, or route to an owner that can prove it is current. Also carrying revisions seen on reads can prevent a session from moving backward.",
         "During a network partition, two sides cannot both guarantee a successful answer to every request and a single linearizable history for a shared mutable object. A system can make different choices for different operations. It may show cached profiles while refusing an inventory reservation it cannot safely coordinate. Quorum overlap is a building block. The write protocol, membership, conflict rules, and read procedure determine the actual guarantee."
       ],
       "terms": [
         "Quorum",
         "Revision",
-        "Read-your-writes"
+        "Read-your-writes",
+        "Linearizability",
+        "Monotonic reads"
       ],
       "question": "Does a read-your-writes guarantee prevent two unrelated editors from overwriting each other?",
       "answer": "No. It describes visibility to a session. Preventing lost updates also requires a write contract, such as comparing a stored revision with the revision the editor read and resolving a mismatch."
@@ -699,7 +710,9 @@
       "terms": [
         "Atomicity",
         "Invariant",
-        "Isolation"
+        "Isolation",
+        "Serializable isolation",
+        "Compare and set"
       ],
       "question": "A user times out just after the database commits. Is running the guarded update again sufficient?",
       "answer": "The stock check alone could return sold out to the original winner. Look up the operation key in the same authoritative system so the client can recover its committed reservation and distinguish it from a competing sale."
@@ -756,7 +769,8 @@
       "terms": [
         "Offset",
         "Backpressure",
-        "Consumer lag"
+        "Consumer lag",
+        "At-least-once delivery"
       ],
       "question": "Does moving the acknowledgment before the thumbnail write guarantee exactly one thumbnail?",
       "answer": "It can turn duplication into loss. If the worker stops just after acknowledging, no worker owes the output. Couple state and progress atomically when possible or make the repeated external effect safe."
@@ -813,7 +827,9 @@
       "terms": [
         "Atomicity",
         "Idempotency key",
-        "Compensation"
+        "Compensation",
+        "Transactional outbox",
+        "Saga"
       ],
       "question": "The relay sent E9 twice. Which component can most directly prevent a second reservation?",
       "answer": "The inventory owner can enforce uniqueness on the operation or order ID in the same transaction as creating the reservation. A producer-side sent flag alone cannot cover a crash between publication and recording that flag."
@@ -870,7 +886,8 @@
       "terms": [
         "Watermark",
         "Materialized view",
-        "Offset"
+        "Offset",
+        "Event time"
       ],
       "question": "Does a watermark prove no earlier event can ever arrive?",
       "answer": "It reflects the source and runner’s progress estimate. Design the downstream contract for the actual late-data policy. A preliminary result may need a new revision even after its first on-time trigger."
@@ -930,7 +947,7 @@
         "Fencing token"
       ],
       "question": "Does a five-second replication gap tell you the service can recover in five seconds?",
-      "answer": "No. It describes a potential data-loss interval. Recovery time also includes detection, fencing, promotion, capacity, routing, and verification. Measure both during a rehearsal with realistic dependencies."
+      "answer": "No. Five seconds describes the potentially missing history in this scenario. Here the outage lasts seven minutes. Compare those measurements separately with the maximum loss and downtime the service has agreed to tolerate."
     },
     "scenario": "Promote a standby with a known gap",
     "steps": [
@@ -984,7 +1001,9 @@
       "terms": [
         "Service objective",
         "Trace",
-        "Error budget"
+        "Error budget",
+        "Service level indicator",
+        "Burn rate"
       ],
       "question": "If retries eventually succeed, should every first attempt count as good?",
       "answer": "It depends on the customer promise. A retry that completes after the deadline can still be a poor experience. Keep the journey indicator explicit and track internal attempt rates separately to understand load amplification."
@@ -997,11 +1016,11 @@
       },
       {
         "label": "Observe a release",
-        "detail": "In a short post-release window, 100 of 10,000 attempts fail. That is a 1% bad rate and consumes 100 of the window’s budget."
+        "detail": "Of the first 10,000 eligible checkouts, 100 fail. The short-window bad rate is 1%. Those 100 failures spend 10% of the full million-checkout budget, leaving 900 bad outcomes."
       },
       {
         "label": "Prioritize the response",
-        "detail": "The observed rate is ten times the allowed rate. Compare a longer window and trace failed checkouts to the release before deciding whether to roll back."
+        "detail": "The short-window bad fraction divided by the allowed fraction is 1% ÷ 0.1% = 10×. Compare a longer window and trace the failed checkouts before attributing them to the release."
       }
     ],
     "tradeoff": "An average across all users can hide a small region that fails every request. Slice the indicator by meaningful cohorts while guarding against tiny denominators and unbounded metric cardinality.",
@@ -1399,7 +1418,8 @@
       "terms": [
         "Materialized view",
         "Hotspot",
-        "Cursor"
+        "Cursor",
+        "Fan-out"
       ],
       "question": "A blocked author still has a post ID in a cached inbox. What prevents a privacy leak?",
       "answer": "Check visibility before returning the post and invalidate or clean affected projections asynchronously. A stale candidate can safely remain internal if it cannot bypass the authoritative disclosure decision."
@@ -1529,7 +1549,8 @@
       "terms": [
         "Materialized view",
         "Revision",
-        "Cursor"
+        "Cursor",
+        "Inverted index"
       ],
       "question": "A product disappears from the source but remains in search for two seconds. Which guarantee actually broke?",
       "answer": "Compare the delay with the agreed search freshness target. If checkout still verifies availability, a stale candidate need not cause an invalid sale. A strict takedown promise may require a separate, faster serving-time deny rule."
@@ -1573,7 +1594,7 @@
       "api": "GET /search accepts terms, filters, and a continuation tied to the query. Catalog mutations publish revisions. A separate autocomplete endpoint has a lower latency target and a smaller response.",
       "data": "CatalogItem(id, revision, status) owns the product. The derived index stores analyzed terms, postings, filter fields, and a revision. Search generations have explicit input positions and read aliases.",
       "path": "Analyze the query, retrieve postings, intersect or combine candidates, apply filters, score, and merge shard results. Hydrate only the bounded page. Check purchase eligibility independently at checkout.",
-      "scale": "At 500 searches/s spread over eight queried shards, the cluster sees roughly 4,000 shard searches/s before retries. Candidate count, cache state, and slow shards all affect the response tail.",
+      "scale": "If each of 500 searches/s queries all eight shards, the cluster handles 500 × 8 = 4,000 shard searches/s before retries. A routing key that targets one shard would reduce that to 500. The response time still depends on the slowest required shard.",
       "recovery": "If analysis rules change, replay into a new generation and compare shadow queries. A source tombstone prevents older updates from reviving a retired product during catch-up."
     }
   },
@@ -1638,7 +1659,7 @@
       "api": "POST /shows/{id}/holds takes seat IDs and a request key. POST /holds/{hold}/confirm names the original hold and payment intent. GET /holds/{hold} exposes the recoverable state.",
       "data": "Seat(show, seat, state, hold_id, expires_at, revision) has one transaction owner. PaymentAttempt(operation_id, hold_id, provider_id, state) and a unique ticket record link external work to the sale.",
       "path": "Claim the seat under a guard, obtain authorization outside the short local transaction, and confirm the matching live hold. A durable workflow coordinates capture or release with the payment provider.",
-      "scale": "Ten thousand users selecting one seat create contention on one record even if the rest of the fleet is idle. Bound admission for the show and make unavailable-seat responses inexpensive.",
+      "scale": "If 10,000 buyers try one seat over five seconds, they average 2,000 competing attempts/s on one key. An authority tested at 200 decisions/s would accumulate 9,000 pending attempts over those five seconds without admission control. Bound the queue and return unavailable as soon as the winning hold is known.",
       "recovery": "Use owner time for expiry and compare hold identity on confirmations and cleanup. Reconcile unknown payment results. Never reassign the newer holder’s seat to compensate a previous buyer."
     }
   },

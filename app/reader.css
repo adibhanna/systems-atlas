@@ -40,6 +40,26 @@
 .primer-definitions {
   margin: 0;
 }
+.principle {
+  background: #fbf9f4;
+  padding-top: 12px;
+}
+.principle svg {
+  display: block;
+  width: 100%;
+  max-width: 615px;
+  height: auto;
+  margin-inline: auto;
+}
+.concept-figure .principle p {
+  padding: 12px 18px 16px;
+  font: 400 15px/1.55 var(--sans);
+  margin: 0;
+  color: var(--ink);
+}
+.concept-path .principle {
+  border-bottom: 1px solid var(--line);
+}
 .concept-figure dl > div,
 .primer-definitions > div {
   display: grid;
@@ -578,7 +598,7 @@
   padding: clamp(8px, 1.1vw, 16px) 0;
 }
 .example-frame {
-  max-width: 640px;
+  max-width: 710px;
   margin-inline: auto;
 }
 .lesson-scene {
@@ -664,26 +684,96 @@
     opacity: 1;
   }
 }
-.walk-detail {
-  padding: 16px 18px 9px;
-  display: flex;
-  gap: 12px;
-  min-height: 100px;
+.walkthrough {
+  container: example / inline-size;
 }
-.step-no {
-  flex: none;
-  width: 28px;
-  height: 28px;
+.walkthrough .walk-play,
+.walkthrough .step-arrow {
+  min-height: 34px;
+  font-size: 12px;
+}
+.walkthrough .step-arrow {
+  width: 35px;
+  padding: 0;
+}
+.walk-tools {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 18px;
+  color: var(--muted);
+}
+.walk-tools button {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  padding: 8px 0;
+  font-weight: 600;
+  font-size: 13px;
+  border-bottom: 2px solid transparent;
+}
+.walk-tools button[aria-pressed="true"] {
+  border-color: var(--track-color);
+  color: var(--track-color);
+}
+.walk-tools button:hover {
+  color: var(--track-color);
+}
+.walk-tools .walk-expand {
+  margin-left: auto;
+  padding: 9px 5px;
+}
+.step-rail {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.step-rail button {
+  display: flex;
+  align-items: flex-start;
+  text-align: left;
+  gap: 7px;
+  padding: 13px;
+  font-size: 13px;
+  font-weight: 580;
+  line-height: 1.45;
+  color: var(--muted);
+  box-shadow: inset 0 2px transparent;
+  transition: background-color 180ms ease;
+}
+.step-rail button + button {
+  border-left: 1px solid var(--line);
+}
+.step-rail button span,
+.prediction-choices button span {
   display: grid;
   place-items: center;
-  border: 1px solid color-mix(in srgb, var(--track-color) 23%, white);
+  flex: none;
+  height: 21px;
+  width: 21px;
+  border-radius: 50%;
+  font: 11px var(--mono);
+  border: 1px solid currentColor;
+}
+.step-rail button:hover {
+  background: var(--soft);
+}
+.step-rail button[aria-pressed="true"] {
+  box-shadow: inset 0 2px var(--track-color);
   background: var(--track-wash);
   color: var(--track-color);
-  font: 11px var(--mono);
-  border-radius: 4px;
+}
+.step-rail button[aria-pressed="true"] span {
+  color: var(--surface);
+  background: var(--track-color);
+  border-color: var(--track-color);
+}
+.step-rail button:focus-visible {
+  outline-offset: -3px;
 }
 .walk-detail h4 {
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 650;
   line-height: 1.4;
 }
@@ -691,43 +781,239 @@
 .outline-content > p,
 .lab-panel > p {
   color: var(--muted);
-  font-size: 14px;
-  line-height: 1.66;
-  margin-top: 3px;
+  font-size: 15px;
+  line-height: 1.65;
+  margin-top: 4px;
+}
+.walk-narrative {
+  padding: 18px 20px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+}
+.walk-detail {
+  max-width: 68ch;
 }
 .walk-controls {
   display: flex;
+  flex: none;
   align-items: center;
-  gap: 5px;
-  padding: 0 18px 14px;
-}
-.step-dots {
-  display: flex;
-  gap: 3px;
-}
-.step-dots button {
-  width: 23px;
-  padding: 12px 0;
-}
-.step-dots span {
-  display: block;
-  height: 3px;
-  background: #cdd2cc;
-  border-radius: 3px;
-}
-.step-dots button[aria-pressed="true"] span {
-  background: var(--track-color);
+  gap: 10px;
 }
 .walk-position {
-  margin-left: auto;
-  margin-right: 4px;
-  font: 10px var(--mono);
+  font: 11px var(--mono);
+  color: var(--faint);
+  white-space: nowrap;
+}
+.state-comparison {
+  border-block: 1px solid var(--line);
+  background: #faf9f3;
+  padding: 18px;
+}
+.state-comparison table {
+  table-layout: fixed;
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.state-comparison caption {
+  text-align: left;
+  padding-bottom: 12px;
+  font-weight: 600;
+}
+.state-comparison th,
+.state-comparison td {
+  padding: 12px 9px;
+  border: 1px solid var(--line);
+}
+.state-comparison th {
+  font-weight: 620;
+}
+.state-comparison tbody {
+  background: var(--surface);
+}
+.state-comparison thead th {
+  font: 12px var(--mono);
   color: var(--faint);
 }
-.step-arrow {
-  width: 29px;
-  height: 29px;
+.state-comparison th[aria-current="step"] {
+  color: white;
+  background: var(--track-color);
+}
+.state-comparison td.is-current {
+  background: var(--track-wash);
+  color: var(--track-color);
+  font-weight: 620;
+}
+.walk-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(94vw, 1160px);
+  max-height: 92dvh;
   padding: 0;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  overscroll-behavior: contain;
+}
+.walk-dialog::backdrop {
+  background: rgb(20 30 40 / 0.65);
+}
+.dialog-bar {
+  padding: 12px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  font-size: 16px;
+}
+.dialog-bar .step-arrow {
+  flex: none;
+}
+.scene-viewport {
+  overflow-x: auto;
+}
+.scene-viewport:focus-visible {
+  outline-offset: -3px;
+}
+.scene-viewport .example-illustration {
+  min-width: min(660px, 130vw);
+}
+.scene-viewport .example-frame {
+  max-width: min(100%, 134dvh);
+}
+.pan-hint {
+  display: none;
+}
+@media (max-width: 740px) {
+  .pan-hint {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    justify-content: center;
+    padding: 9px;
+    background: var(--track-wash);
+    color: var(--track-color);
+    font-size: 13px;
+  }
+}
+.prediction {
+  border-block: 1px solid var(--line);
+  padding: 22px 0;
+}
+.prediction .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.prediction.reading-section > h2 {
+  margin: 9px 0 16px;
+  font-size: clamp(25px, 2.05vw, 32px);
+  line-height: 1.18;
+}
+.prediction-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.prediction-choices button {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  border: 1px solid #c9cfc8;
+  color: var(--ink);
+  border-radius: 6px;
+  background: var(--surface);
+  padding: 13px 14px;
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.45;
+  font-weight: 550;
+}
+.prediction-choices button:hover {
+  border-color: var(--track-color);
+}
+.prediction-choices .is-answer {
+  color: #155440;
+  background: #e4f3e9;
+  border-color: #659782;
+}
+.prediction-choices .is-miss {
+  color: #883820;
+  background: #faeae2;
+  border-color: #c79b89;
+}
+.prediction-answer {
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--muted);
+  margin-top: 13px;
+}
+.prediction-answer strong {
+  color: var(--ink);
+}
+@container example (max-width:590px) {
+  .walk-narrative {
+    flex-direction: column;
+    gap: 12px;
+    padding: 15px;
+  }
+  .walk-controls {
+    align-self: flex-end;
+  }
+  .step-rail button {
+    flex-direction: column;
+    padding: 10px 9px;
+    font-size: 12px;
+    gap: 6px;
+  }
+  .walk-tools {
+    padding-inline: 13px;
+    gap: 14px;
+  }
+  .walk-tools button {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .state-comparison {
+    padding: 10px 7px;
+  }
+  .state-comparison table {
+    font-size: 12px;
+  }
+  .state-comparison th,
+  .state-comparison td {
+    padding: 9px 5px;
+  }
+}
+@media (max-width: 610px) {
+  .prediction-choices {
+    grid-template-columns: 1fr;
+  }
+  .walk-dialog .walk-narrative {
+    flex-direction: column;
+    gap: 9px;
+    padding: 14px;
+  }
+  .walk-dialog .walk-controls {
+    align-self: flex-end;
+  }
+}
+@media (scripting: none) {
+  .walk-tools,
+  .walk-header .walk-play,
+  .step-rail,
+  .walk-controls {
+    display: none;
+  }
+  .prediction-choices {
+    display: none;
+  }
 }
 .walk-transcript {
   border-top: 1px solid var(--line);
@@ -892,6 +1178,19 @@
 }
 .original-source .quiet-link {
   color: var(--track-color);
+}
+.lesson-reference {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  margin-top: 16px;
+}
+.lesson-reference .quiet-link {
+  white-space: normal;
+  align-items: baseline;
+  line-height: 1.5;
+}
+.lesson-reference svg {
+  flex: none;
 }
 .next-lesson {
   border-top: 1px solid var(--line);
@@ -1111,6 +1410,37 @@
   font: 22px var(--mono);
   color: var(--track-color);
 }
+.risk-matrix {
+  width: min(100%, 430px);
+  margin: 16px auto;
+  font: 13px var(--mono);
+  text-align: center;
+  border-spacing: 4px;
+}
+.risk-matrix caption {
+  margin-bottom: 10px;
+  color: var(--muted);
+  font: 13px/1.5 var(--sans);
+}
+.risk-matrix th {
+  font: 600 12px var(--sans);
+  color: var(--muted);
+}
+.risk-matrix td {
+  height: 34px;
+  width: 17%;
+  border-radius: 4px;
+  color: #291807;
+}
+.risk-matrix td[aria-current] {
+  outline: 2px solid var(--ink);
+  color: white;
+  background: var(--ink) !important;
+  box-shadow: inset 0 0 0 2px var(--surface);
+}
+.lab-status {
+  overflow-wrap: anywhere;
+}
 .risk-sliders {
   margin: 12px 0;
 }
@@ -1203,13 +1533,6 @@
   }
   .walkthrough > h3 {
     margin: 6px 12px 12px;
-  }
-  .walk-detail {
-    padding: 12px;
-    min-height: 105px;
-  }
-  .walk-controls {
-    padding: 0 12px 10px;
   }
   .walk-transcript {
     padding: 8px 12px;

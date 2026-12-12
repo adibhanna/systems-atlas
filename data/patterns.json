@@ -13,11 +13,11 @@
       },
       {
         "label": "Copy the entry",
-        "detail": "The leader sends the numbered entry to two followers. Each stores it after the preceding entry."
+        "detail": "The leader sends the entry to both followers. A durably appends it after the matching prefix. B is still catching up. The leader and A now hold two of the three copies."
       },
       {
         "label": "Confirm the booking",
-        "detail": "In this example the leader waits for a majority to store the entry before confirming. A slower follower can catch up later."
+        "detail": "Under this fixed three-voter protocol, the leader can commit its current-term entry with A’s acknowledgment. After applying the reservation, it confirms the booking. B resumes replication later."
       }
     ],
     "tradeoff": "A leader simplifies ordering but concentrates write traffic. Failover needs a protocol that preserves committed entries and prevents an old leader from accepting conflicting writes.",
@@ -113,7 +113,7 @@
     "steps": [
       {
         "label": "Append the change",
-        "detail": "The system writes a record for a counter update and forces the required log bytes to durable storage."
+        "detail": "In this simplified redo log, the counter goes from 0 to 1. The engine records the increment and flushes the update and commit records before acknowledging success."
       },
       {
         "label": "Update memory",
@@ -121,7 +121,7 @@
       },
       {
         "label": "Replay after restart",
-        "detail": "Recovery loads a checkpoint, validates the log tail, and replays entries that the checkpoint has yet to include."
+        "detail": "Recovery starts from the checkpoint, validates the log tail, and redoes committed changes missing from the page. A page already at this log position stays at 1."
       }
     ],
     "tradeoff": "An operating-system write alone may only reach a cache. The storage guarantees, flush ordering, and handling of torn records determine what survives a crash.",
@@ -225,7 +225,7 @@
       },
       {
         "label": "Advance the boundary",
-        "detail": "The high-water mark moves to 41. Consumers can now process that entry as committed."
+        "detail": "The leader advances this inclusive commit boundary from 40 to 41. The consumer may now read entry 41. A protocol using the next offset as an exclusive boundary would publish 42 for the same prefix."
       }
     ],
     "tradeoff": "Different replication protocols set different commit rules. Treating a locally appended tail as committed can expose data that disappears during failover.",
@@ -411,7 +411,8 @@
       "answer": "No. Each side has evidence of missed contact. It can start a recovery procedure, while exclusive ownership still requires the coordination and fencing rules of the system.",
       "terms": [
         "Timeout",
-        "Failover"
+        "Failover",
+        "Failure detector"
       ]
     }
   },
@@ -529,15 +530,15 @@
     "steps": [
       {
         "label": "Prepare a round",
-        "detail": "A proposer requests promises for round 12 from five acceptors. Three promise to reject lower rounds."
+        "detail": "A proposer sends prepare for a unique ballot 12 to five acceptors. Three make durable promises against lower ballots and report their highest previously accepted proposals, if any."
       },
       {
         "label": "Select the value",
-        "detail": "One reply reports an earlier accepted value, blue. It is the highest accepted round in the replies, so the proposer must use blue."
+        "detail": "One reply reports an accepted proposal for blue. The other two report none. Blue is the value of the highest accepted ballot in this promise quorum, so ballot 12 must carry blue."
       },
       {
         "label": "Accept the choice",
-        "detail": "Three acceptors accept blue in round 12. Blue is chosen even if the proposer loses its final reply."
+        "detail": "Three distinct acceptors accept the same proposal, blue at ballot 12. That majority chooses blue even if the proposer crashes before learning the outcome."
       }
     ],
     "tradeoff": "Durable acceptor state is essential. Competing proposers can repeatedly interrupt progress. A stable proposer helps liveness, while the protocol rules preserve safety.",
@@ -553,7 +554,7 @@
       },
       {
         "title": "What if a proposer disappears?",
-        "note": "A value becomes chosen when a majority accepts it, even if no learner receives a success notification. A later proposer uses a new prepare quorum to preserve choices that may already have occurred.",
+        "note": "In classic Paxos, a majority accepting the same numbered proposal chooses its value, even if no learner receives a success notification. A later proposer uses a fresh prepare quorum to preserve choices that may already have occurred.",
         "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/paxos.html"
       }
     ],
@@ -563,11 +564,12 @@
         "Consider three acceptors choosing one value. Two accept red in round 4. Red is now chosen, even if the proposer crashes before announcing it. A later proposer starts round 7 and must ask a majority what they have promised and accepted. Whichever two reply, at least one overlaps the majority that chose red. The replies carry evidence of earlier rounds.",
         "After obtaining promises, the proposer adopts the value with the highest accepted round among those replies when such a value exists. It then asks a majority to accept that value in its round. The promise prevents acceptors from going backward to lower rounds. The protocol preserves the choice even when no one knows yet that a majority chose it. Repeatedly competing proposers can still delay progress, which is one reason implementations coordinate proposal leadership."
       ],
-      "question": "Two of three acceptors accepted red before the proposer lost its connection. May a new proposer start with a clean slate because no client received an answer?",
-      "answer": "No. A choice is made by a majority of acceptances. Delivering the answer to a client is a later event. The new round must follow the promise and value-selection rules to preserve the choice.",
+      "question": "Two of three acceptors accepted red at ballot 4 before the proposer lost its connection. May a new proposer start with a clean slate because no client received an answer?",
+      "answer": "No. A majority accepted the same proposal, red at ballot 4. That chose red even before a learner or client heard the result. A later proposer must obtain a fresh promise quorum and follow the highest-accepted-ballot rule.",
       "terms": [
         "Acceptor",
-        "Quorum"
+        "Quorum",
+        "Ballot"
       ]
     }
   },
@@ -641,7 +643,7 @@
       },
       {
         "label": "Fence old writes",
-        "detail": "B records token 15 at the storage service. A delayed write carrying token 14 is rejected there."
+        "detail": "Storage has already accepted B’s token 15. It checks the token in the same atomic operation as the write and rejects A’s delayed request carrying 14."
       }
     ],
     "tradeoff": "A pause can outlast a lease even while a process believes it still owns the job. Timing assumptions and enforcement at the protected resource determine safety.",
@@ -1001,7 +1003,7 @@
       },
       {
         "label": "Receive the message",
-        "detail": "A second node’s wall clock reads 699. It carries forward the larger observed physical component, 700."
+        "detail": "The timestamp (700, 0) reaches a second node whose wall clock and saved physical component are both below 700. The incoming timestamp supplies the largest physical component."
       },
       {
         "label": "Break the tie",
@@ -1087,7 +1089,8 @@
       "answer": "No. True time could still be 105. An interval whose lower bound exceeds 106 supplies the required evidence.",
       "terms": [
         "Clock uncertainty",
-        "Commit"
+        "Commit",
+        "Commit wait"
       ]
     }
   },
@@ -1451,7 +1454,8 @@
       "answer": "No. Identical parameters can express two different intentions. Give each new purchase a distinct operation key and reuse that key only for attempts to complete that purchase.",
       "terms": [
         "Idempotency key",
-        "Atomicity"
+        "Atomicity",
+        "Idempotence"
       ]
     }
   },

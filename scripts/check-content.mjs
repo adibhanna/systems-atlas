@@ -22,6 +22,8 @@ const [patterns, book, essays, systemDesign, archive, blogs, traces] =
   );
 const lessons = [...patterns, ...book, ...essays, ...systemDesign];
 const vocabulary = await read("vocabulary");
+const variations = await read("variations");
+const furtherReading = await read("further-reading");
 const lessonSlugs = new Set(lessons.map((lesson) => lesson.slug));
 const usedTerms = new Set();
 
@@ -64,12 +66,37 @@ assert.deepEqual(
   Object.keys(traces).sort(),
   lessons.map((lesson) => lesson.slug).sort(),
 );
+assert.deepEqual(Object.keys(variations).sort(), [...lessonSlugs].sort());
+assert.equal(
+  new Set(Object.values(variations).map((v) => v.question)).size,
+  lessons.length,
+);
+for (const [slug, reference] of Object.entries(furtherReading)) {
+  assert(lessonSlugs.has(slug) && reference.title?.trim(), slug);
+  webUrl(reference.url);
+}
 
 for (const lesson of lessons) {
   webUrl(lesson.source);
   for (const field of ["title", "summary", "idea", "scenario", "tradeoff"])
     assert(lesson[field]?.trim(), lesson.slug + " lacks " + field);
   const trace = traces[lesson.slug];
+  const variation = variations[lesson.slug];
+  assert(
+    variation.question.endsWith("?") && variation.reason.trim().length > 80,
+    lesson.slug,
+  );
+  assert.equal(variation.choices.length, 2, lesson.slug);
+  assert.equal(
+    new Set(variation.choices.map((value) => value.trim())).size,
+    2,
+    lesson.slug,
+  );
+  assert(
+    variation.choices.every((value) => value.trim()),
+    lesson.slug,
+  );
+  assert([0, 1].includes(variation.answer), lesson.slug);
   assert(
     lesson.guide.heading.trim() && lesson.guide.question.endsWith("?"),
     lesson.slug,
@@ -89,6 +116,11 @@ for (const lesson of lessons) {
   assert.equal(lesson.steps.length, 3);
   assert.equal(trace.states.length, lesson.steps.length);
   assert.equal(trace.labels.length, 3);
+  assert.equal(new Set(trace.labels).size, 3, lesson.slug);
+  assert(
+    [...trace.labels, ...trace.states.flat()].every((value) => value.trim()),
+    lesson.slug,
+  );
   for (const state of trace.states)
     assert.equal(state.length, trace.labels.length);
   for (const section of allSections(lesson.sections)) {
@@ -261,8 +293,13 @@ for (const post of archive) {
 }
 for (const blog of blogs) {
   webUrl(blog.url);
+  assert(
+    blog.name.trim() && blog.group.trim() && /^[A-Z#]$/.test(blog.letter),
+    blog.name,
+  );
   if (blog.feed) webUrl(blog.feed);
 }
+assert.equal(blogs.filter((blog) => blog.feed).length, 422);
 console.log(
-  `Verified ${lessons.length} lessons and traces, ${archive.length} archive entries, and ${blogs.length} blog listings.`,
+  `Verified ${lessons.length} lessons, traces and predictions, ${usedTerms.size} terms, ${archive.length} archive entries, and ${blogs.length} blog listings.`,
 );

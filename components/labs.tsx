@@ -131,13 +131,34 @@ function BloomLab() {
         <button className="btn btn-primary" disabled={!query} onClick={check}>
           Check key
         </button>
+        <button
+          className="btn btn-secondary"
+          onClick={() => {
+            setKeys(["fern", "bloom"]);
+            setValue("iris");
+            setChecked(null);
+          }}
+        >
+          Load collision example
+        </button>
       </div>
+      <p className="lab-status">
+        Stored keys&nbsp;· {keys.length ? keys.join(", ") : "none"}
+        <br />
+        {query && (
+          <>
+            Hash positions for {query}&nbsp;· {active.join(" and ")}
+          </>
+        )}
+      </p>
       <div className="lab-outcome" role="status">
         <strong>{checked ? checked.key : keys.length + " keys added"}</strong>
         <span>
           {checked
             ? checked.message
-            : "The exact set starts empty. Different keys can share the same bits."}
+            : keys.length
+              ? "Check the key against the highlighted bits. Does it appear in the stored set?"
+              : "Load the collision example to see how fern sets bit 4 and bloom sets bit 6. Then check iris, which uses both positions."}
         </span>
       </div>
       <Reset
@@ -172,8 +193,10 @@ function BalanceLab() {
   return (
     <>
       <p>
-        Send the same burst under two policies. Each processing tick finishes
-        one request on every busy worker.
+        Each unfinished request holds one active connection here. Workers have
+        equal weight and each busy worker finishes one request per tick. A
+        policy change affects new arrivals. Reset the workload between runs to
+        compare the same burst.
       </p>
       <div className="segment-tabs">
         {["Round robin", "Least connections"].map((p) => (
@@ -360,10 +383,43 @@ function RiskLab() {
   return (
     <>
       <p>
-        Compare a service disruption on two illustrative five-point scales.
-        Record the assumptions behind both estimates before prioritizing a
-        drill.
+        Move each slider from 1 (low) to 5 (high). Compare a rare, severe
+        disruption with a frequent, smaller one. The score helps order drills on
+        these illustrative scales. It cannot tell you the expected loss.
       </p>
+      <table className="risk-matrix">
+        <caption>
+          Impact increases upward · Likelihood increases to the right
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Impact</th>
+            {[1, 2, 3, 4, 5].map((value) => (
+              <th key={value} scope="col" aria-label={"Likelihood " + value}>
+                {value}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {[5, 4, 3, 2, 1].map((i) => (
+            <tr key={i}>
+              <th scope="row">{i}</th>
+              {[1, 2, 3, 4, 5].map((l) => (
+                <td
+                  key={l}
+                  aria-current={(i === impact && l === likelihood) || undefined}
+                  style={{
+                    backgroundColor: `color-mix(in srgb, #ba522b ${i * l * 2}%, #f9f4e6)`,
+                  }}
+                >
+                  {i * l}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
       <div className="risk-sliders">
         {[
           { name: "Likelihood", value: likelihood, set: setLikelihood },
@@ -385,8 +441,9 @@ function RiskLab() {
       <div className="lab-outcome" role="status">
         <strong>Priority score {likelihood * impact}</strong>
         <span>
-          {likelihood} × {impact} on these local scales. Review shared
-          dependencies and uncertainty alongside the score.
+          Likelihood {likelihood} × impact {impact}. Equal scores can hide
+          different consequences. Record your assumptions and check shared
+          dependencies before choosing a response.
         </span>
       </div>
     </>
