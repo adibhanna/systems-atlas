@@ -28,12 +28,6 @@
 .syllabus-part {
   scroll-margin-top: 24px;
 }
-.side-link.agent-path {
-  font-size: 12px;
-  line-height: 1.35;
-  padding-left: 32px;
-  color: var(--track-color);
-}
 .glossary-list dl {
   margin: 0;
 }

@@ -1156,6 +1156,13 @@ h2 {
   .side-nav {
     padding-inline: 8px;
   }
+  .nav-group > p {
+    margin-left: 8px;
+  }
+  .side-link {
+    padding-inline: 8px;
+    gap: 8px;
+  }
   .brand > span {
     font-size: 29px;
   }

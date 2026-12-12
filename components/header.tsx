@@ -25,6 +25,7 @@ import {
   Network,
   DraftingCompass,
   BrainCircuit,
+  Bot,
   Shapes,
   Newspaper,
   ShieldCheck,
@@ -350,11 +351,12 @@ function HandbookNavigation({
               </Link>
               {id === "ai-engineering" && (
                 <Link
-                  className="side-link ai-engineering agent-path"
+                  className="side-link track-side agent-path"
                   onClick={close}
                   href="/collections/ai-engineering#agentic-system-design"
                 >
-                  Agentic System Design
+                  <Bot size={17} aria-hidden="true" />
+                  <span>Agentic System Design</span>
                 </Link>
               )}
             </Fragment>
