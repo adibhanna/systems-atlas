@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  Fragment,
   useCallback,
   useEffect,
   useMemo,
@@ -23,6 +24,8 @@ import {
   Menu,
   Network,
   DraftingCompass,
+  BrainCircuit,
+  Shapes,
   Newspaper,
   ShieldCheck,
   X,
@@ -265,6 +268,8 @@ const collectionIcons = {
   reliability: ShieldCheck,
   fundamentals: Cpu,
   "system-design": DraftingCompass,
+  "ai-engineering": BrainCircuit,
+  "design-patterns": Shapes,
 };
 const trackNames = Object.keys(tracks) as Track[];
 
@@ -329,20 +334,30 @@ function HandbookNavigation({
           const Icon = collectionIcons[id];
           const active = currentTrack === id;
           return (
-            <Link
-              className={
-                "side-link track-side " + id + (active ? " active" : "")
-              }
-              href={"/collections/" + id}
-              key={id}
-              aria-current={
-                pathname === "/collections/" + id ? "page" : undefined
-              }
-              onClick={close}
-            >
-              <Icon size={17} aria-hidden="true" />
-              <span>{tracks[id].short}</span>
-            </Link>
+            <Fragment key={id}>
+              <Link
+                className={
+                  "side-link track-side " + id + (active ? " active" : "")
+                }
+                href={"/collections/" + id}
+                aria-current={
+                  pathname === "/collections/" + id ? "page" : undefined
+                }
+                onClick={close}
+              >
+                <Icon size={17} aria-hidden="true" />
+                <span>{tracks[id].short}</span>
+              </Link>
+              {id === "ai-engineering" && (
+                <Link
+                  className="side-link ai-engineering agent-path"
+                  onClick={close}
+                  href="/collections/ai-engineering#agentic-system-design"
+                >
+                  Agentic System Design
+                </Link>
+              )}
+            </Fragment>
           );
         })}
       </div>

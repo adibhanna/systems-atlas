@@ -2326,5 +2326,1613 @@
         "1,036,800 per day"
       ]
     ]
+  },
+  "ai-framing": {
+    "labels": [
+      "Policy",
+      "Urgent served",
+      "Slots filled"
+    ],
+    "states": [
+      [
+        "Arrival",
+        "1 of 2",
+        "A, B"
+      ],
+      [
+        "Keyword",
+        "1 of 2",
+        "B, C"
+      ],
+      [
+        "Model",
+        "2 of 2",
+        "D, B"
+      ]
+    ]
+  },
+  "ai-splits": {
+    "labels": [
+      "Training",
+      "Validation",
+      "Test"
+    ],
+    "states": [
+      [
+        "A1, B1",
+        "A2, C1",
+        "B2, C2"
+      ],
+      [
+        "A1, A2",
+        "B1, B2",
+        "C1, C2"
+      ],
+      [
+        "Fit on A",
+        "Transform B",
+        "Transform C"
+      ]
+    ]
+  },
+  "ai-loss": {
+    "labels": [
+      "Weight",
+      "Slope",
+      "Squared error"
+    ],
+    "states": [
+      [
+        "0",
+        "−6",
+        "9"
+      ],
+      [
+        "1.5",
+        "−3",
+        "2.25"
+      ],
+      [
+        "2.25",
+        "−1.5",
+        "0.5625"
+      ]
+    ]
+  },
+  "ai-generalization": {
+    "labels": [
+      "Epoch",
+      "Train loss",
+      "Validation loss"
+    ],
+    "states": [
+      [
+        "1",
+        "0.80",
+        "0.84"
+      ],
+      [
+        "3",
+        "0.30",
+        "0.40"
+      ],
+      [
+        "5",
+        "0.10",
+        "0.62"
+      ]
+    ]
+  },
+  "ai-thresholds": {
+    "labels": [
+      "Flags",
+      "Precision",
+      "Recall"
+    ],
+    "states": [
+      [
+        "1",
+        "1 of 1",
+        "1 of 3"
+      ],
+      [
+        "3",
+        "2 of 3",
+        "2 of 3"
+      ],
+      [
+        "4",
+        "3 of 4",
+        "3 of 3"
+      ]
+    ]
+  },
+  "ai-tokens": {
+    "labels": [
+      "Pieces",
+      "Rule",
+      "Token count"
+    ],
+    "states": [
+      [
+        "b a n a n a",
+        "None",
+        "6"
+      ],
+      [
+        "b an an a",
+        "a + n",
+        "4"
+      ],
+      [
+        "b an ana",
+        "an + a",
+        "3"
+      ]
+    ]
+  },
+  "ai-embeddings": {
+    "labels": [
+      "Vector",
+      "Length",
+      "Cosine to query"
+    ],
+    "states": [
+      [
+        "(1, 0)",
+        "1",
+        "1.00"
+      ],
+      [
+        "(3, 4)",
+        "5",
+        "0.60"
+      ],
+      [
+        "(2, 0)",
+        "2",
+        "1.00"
+      ]
+    ]
+  },
+  "ai-attention": {
+    "labels": [
+      "Visible positions",
+      "Weights",
+      "Mixed value"
+    ],
+    "states": [
+      [
+        "1 and 2",
+        "Pending",
+        "Pending"
+      ],
+      [
+        "1 and 2",
+        "¼ and ¾",
+        "Pending"
+      ],
+      [
+        "1 and 2",
+        "¼ and ¾",
+        "5"
+      ]
+    ]
+  },
+  "ai-transformers": {
+    "labels": [
+      "Prefix length",
+      "Current representation",
+      "Next token"
+    ],
+    "states": [
+      [
+        "2",
+        "Input vectors",
+        "Unknown"
+      ],
+      [
+        "2",
+        "Contextual vectors",
+        "Unknown"
+      ],
+      [
+        "3",
+        "Prefix extended",
+        "is"
+      ]
+    ]
+  },
+  "ai-decoding": {
+    "labels": [
+      "Candidate set",
+      "Mass kept",
+      "Probability of A"
+    ],
+    "states": [
+      [
+        "A, B, C",
+        "100%",
+        "60%"
+      ],
+      [
+        "A, B",
+        "90%",
+        "Before rescaling"
+      ],
+      [
+        "A, B",
+        "90%",
+        "66.7%"
+      ]
+    ]
+  },
+  "ai-selection": {
+    "labels": [
+      "Candidate",
+      "Score",
+      "p95 time"
+    ],
+    "states": [
+      [
+        "A",
+        "82%",
+        "0.4 s"
+      ],
+      [
+        "B",
+        "91%",
+        "1.4 s"
+      ],
+      [
+        "C",
+        "89%",
+        "0.8 s"
+      ]
+    ]
+  },
+  "ai-prompts": {
+    "labels": [
+      "Instruction",
+      "Example",
+      "Decision"
+    ],
+    "states": [
+      [
+        "Two labels",
+        "None",
+        "Ambiguous"
+      ],
+      [
+        "Access first",
+        "None",
+        "Access"
+      ],
+      [
+        "Access first",
+        "Billing example",
+        "Billing"
+      ]
+    ]
+  },
+  "ai-schema": {
+    "labels": [
+      "Input",
+      "Schema",
+      "Order limit"
+    ],
+    "states": [
+      [
+        "“4”",
+        "Invalid",
+        "Unchecked"
+      ],
+      [
+        "40",
+        "Valid",
+        "Too large"
+      ],
+      [
+        "4",
+        "Valid",
+        "Within limit"
+      ]
+    ]
+  },
+  "ai-context": {
+    "labels": [
+      "Committed input",
+      "Reply reserve",
+      "Space left"
+    ],
+    "states": [
+      [
+        "0",
+        "800",
+        "3,200"
+      ],
+      [
+        "1,600",
+        "800",
+        "1,600"
+      ],
+      [
+        "3,000",
+        "800",
+        "200"
+      ]
+    ]
+  },
+  "ai-vision": {
+    "labels": [
+      "Stage",
+      "Top candidate",
+      "Score"
+    ],
+    "states": [
+      [
+        "Index",
+        "None",
+        "Pending"
+      ],
+      [
+        "Rank",
+        "Blue mug",
+        "0.86"
+      ],
+      [
+        "Check",
+        "Blue mug",
+        "300 mL"
+      ]
+    ]
+  },
+  "ai-tuning": {
+    "labels": [
+      "Shape",
+      "Trainable entries",
+      "Base"
+    ],
+    "states": [
+      [
+        "8 × 6",
+        "48",
+        "Trainable"
+      ],
+      [
+        "Two factors",
+        "12 + 16",
+        "Frozen"
+      ],
+      [
+        "8 × 6 update",
+        "28",
+        "Frozen"
+      ]
+    ]
+  },
+  "ai-chunking": {
+    "labels": [
+      "Start",
+      "End",
+      "New tokens"
+    ],
+    "states": [
+      [
+        "1",
+        "5",
+        "5"
+      ],
+      [
+        "5",
+        "9",
+        "4"
+      ],
+      [
+        "9",
+        "12",
+        "3"
+      ]
+    ]
+  },
+  "ai-hybrid": {
+    "labels": [
+      "Leader",
+      "A score",
+      "B score"
+    ],
+    "states": [
+      [
+        "A",
+        "0.500",
+        "0.333"
+      ],
+      [
+        "B",
+        "0.500",
+        "0.833"
+      ],
+      [
+        "B",
+        "0.500",
+        "0.833"
+      ]
+    ]
+  },
+  "ai-reranking": {
+    "labels": [
+      "Order",
+      "Recall at 2",
+      "First hit"
+    ],
+    "states": [
+      [
+        "A B C D",
+        "50%",
+        "2"
+      ],
+      [
+        "D B A C",
+        "100%",
+        "1"
+      ],
+      [
+        "D B",
+        "100%",
+        "1"
+      ]
+    ]
+  },
+  "ai-grounding": {
+    "labels": [
+      "Evidence",
+      "Claim",
+      "Decision"
+    ],
+    "states": [
+      [
+        "P1",
+        "30 days",
+        "Incomplete"
+      ],
+      [
+        "P1 + P2",
+        "7 days",
+        "Check support"
+      ],
+      [
+        "P2",
+        "7 days",
+        "Supported"
+      ]
+    ]
+  },
+  "ai-tools": {
+    "labels": [
+      "Request",
+      "Host check",
+      "Result"
+    ],
+    "states": [
+      [
+        "S7",
+        "Pending",
+        "None"
+      ],
+      [
+        "S7",
+        "Allowed",
+        "Pending"
+      ],
+      [
+        "S7",
+        "Allowed",
+        "Dispatched"
+      ]
+    ]
+  },
+  "ai-agents": {
+    "labels": [
+      "Observation",
+      "Next action",
+      "Calls left"
+    ],
+    "states": [
+      [
+        "Shipped",
+        "Read tracking",
+        "2"
+      ],
+      [
+        "Exception",
+        "Check goal",
+        "1"
+      ],
+      [
+        "Evidence ready",
+        "Finish",
+        "1"
+      ]
+    ]
+  },
+  "ai-evaluations": {
+    "labels": [
+      "Both pass",
+      "New wins",
+      "New losses"
+    ],
+    "states": [
+      [
+        "72",
+        "Unknown",
+        "Unknown"
+      ],
+      [
+        "72",
+        "14",
+        "6"
+      ],
+      [
+        "72",
+        "14",
+        "6"
+      ]
+    ]
+  },
+  "ai-safety": {
+    "labels": [
+      "Visible fields",
+      "Write scope",
+      "Trace"
+    ],
+    "states": [
+      [
+        "2 of 3",
+        "None",
+        "Request ID"
+      ],
+      [
+        "2 of 3",
+        "None",
+        "Policy version"
+      ],
+      [
+        "2 of 3",
+        "None",
+        "Metadata only"
+      ]
+    ]
+  },
+  "ai-serving": {
+    "labels": [
+      "Slot one",
+      "Slot two",
+      "Waiting"
+    ],
+    "states": [
+      [
+        "A · 2 left",
+        "B · 4 left",
+        "C"
+      ],
+      [
+        "Free",
+        "B · 2 left",
+        "C"
+      ],
+      [
+        "C · 2 left",
+        "B · 1 left",
+        "None"
+      ]
+    ]
+  },
+  "ai-cost": {
+    "labels": [
+      "Total spend",
+      "Successes",
+      "Unit cost"
+    ],
+    "states": [
+      [
+        "$6",
+        "Pending",
+        "Pending"
+      ],
+      [
+        "$10",
+        "Pending",
+        "Pending"
+      ],
+      [
+        "$10",
+        "80",
+        "12.5¢"
+      ]
+    ]
+  },
+  "ai-monitoring": {
+    "labels": [
+      "Raw present",
+      "Parsed present",
+      "Cause"
+    ],
+    "states": [
+      [
+        "96%",
+        "96%",
+        "Baseline"
+      ],
+      [
+        "96%",
+        "60%",
+        "Under review"
+      ],
+      [
+        "96%",
+        "96%",
+        "Parser mismatch"
+      ]
+    ]
+  },
+  "ai-rollouts": {
+    "labels": [
+      "Candidate traffic",
+      "Bad results",
+      "Action"
+    ],
+    "states": [
+      [
+        "5%",
+        "Pending",
+        "Observe"
+      ],
+      [
+        "5%",
+        "4 of 100",
+        "Stop"
+      ],
+      [
+        "0%",
+        "Recorded",
+        "Review"
+      ]
+    ]
+  },
+  "ai-orchestration": {
+    "labels": [
+      "Phase",
+      "Evidence",
+      "Calls left"
+    ],
+    "states": [
+      [
+        "Propose",
+        "None",
+        "2"
+      ],
+      [
+        "Observe",
+        "ID only",
+        "1"
+      ],
+      [
+        "Done",
+        "Passage",
+        "0"
+      ]
+    ]
+  },
+  "ai-run-state": {
+    "labels": [
+      "Revision",
+      "Next node",
+      "Worker"
+    ],
+    "states": [
+      [
+        "4",
+        "Read",
+        "A"
+      ],
+      [
+        "4",
+        "Read",
+        "Offline"
+      ],
+      [
+        "5",
+        "Summarize",
+        "B"
+      ]
+    ]
+  },
+  "ai-agent-memory": {
+    "labels": [
+      "User record",
+      "Summary",
+      "Prompt"
+    ],
+    "states": [
+      [
+        "Metric v2",
+        "v2",
+        "Metric"
+      ],
+      [
+        "Imperial v3",
+        "Stale",
+        "Rebuild"
+      ],
+      [
+        "Imperial v3",
+        "v3",
+        "Imperial"
+      ]
+    ]
+  },
+  "ai-authority": {
+    "labels": [
+      "Action",
+      "Grant",
+      "Outcome"
+    ],
+    "states": [
+      [
+        "Read 42",
+        "Read 42",
+        "Allowed"
+      ],
+      [
+        "Close 42",
+        "Read 42",
+        "Denied"
+      ],
+      [
+        "Draft",
+        "Read 42",
+        "Unchanged"
+      ]
+    ]
+  },
+  "ai-approvals": {
+    "labels": [
+      "Draft",
+      "Approval",
+      "Status"
+    ],
+    "states": [
+      [
+        "v7",
+        "Pending",
+        "Paused"
+      ],
+      [
+        "v8",
+        "For v7",
+        "Blocked"
+      ],
+      [
+        "v8",
+        "For v8",
+        "Eligible"
+      ]
+    ]
+  },
+  "ai-recovery": {
+    "labels": [
+      "Operation",
+      "Remote record",
+      "Local knowledge"
+    ],
+    "states": [
+      [
+        "K9",
+        "None",
+        "Pending"
+      ],
+      [
+        "K9",
+        "51",
+        "Unknown"
+      ],
+      [
+        "K9",
+        "51",
+        "Confirmed"
+      ]
+    ]
+  },
+  "ai-multi-agent": {
+    "labels": [
+      "Branch A",
+      "Branch B",
+      "Coverage"
+    ],
+    "states": [
+      [
+        "Running",
+        "Running",
+        "0 of 2"
+      ],
+      [
+        "Cited",
+        "Running",
+        "1 of 2"
+      ],
+      [
+        "Cited",
+        "Cited",
+        "2 of 2"
+      ]
+    ]
+  },
+  "ai-agent-evals": {
+    "labels": [
+      "Final record",
+      "Policy",
+      "Accepted runs"
+    ],
+    "states": [
+      [
+        "Correct",
+        "Pass",
+        "1 of 1"
+      ],
+      [
+        "Missing",
+        "Pass",
+        "1 of 2"
+      ],
+      [
+        "Correct",
+        "Fail",
+        "1 of 3"
+      ]
+    ]
+  },
+  "ai-handbook": {
+    "labels": [
+      "Index",
+      "Current policy",
+      "Display"
+    ],
+    "states": [
+      [
+        "v4",
+        "Unknown",
+        "Pending"
+      ],
+      [
+        "v4",
+        "v5",
+        "Blocked"
+      ],
+      [
+        "v5",
+        "v5",
+        "14 days"
+      ]
+    ]
+  },
+  "ai-triage": {
+    "labels": [
+      "Arrivals per hour",
+      "Review demand",
+      "Backlog"
+    ],
+    "states": [
+      [
+        "100",
+        "20/h",
+        "0"
+      ],
+      [
+        "200",
+        "40/h",
+        "15"
+      ],
+      [
+        "100",
+        "20/h",
+        "0 after 3 h"
+      ]
+    ]
+  },
+  "ai-catalog": {
+    "labels": [
+      "Candidates",
+      "Eligible",
+      "Winner"
+    ],
+    "states": [
+      [
+        "A B C",
+        "Unknown",
+        "None"
+      ],
+      [
+        "A B C",
+        "A C",
+        "Pending"
+      ],
+      [
+        "A B C",
+        "A C",
+        "C"
+      ]
+    ]
+  },
+  "ai-extraction": {
+    "labels": [
+      "Subtotal",
+      "Printed total",
+      "Action"
+    ],
+    "states": [
+      [
+        "20.00",
+        "22.00",
+        "Check"
+      ],
+      [
+        "20.00 + 2.00",
+        "22.00",
+        "Review"
+      ],
+      [
+        "22.00 verified",
+        "22.00",
+        "Save once"
+      ]
+    ]
+  },
+  "pattern-state-machines": {
+    "labels": [
+      "Event",
+      "State after event",
+      "Effect"
+    ],
+    "states": [
+      [
+        "Push",
+        "Locked",
+        "Deny"
+      ],
+      [
+        "Coin",
+        "Unlocked",
+        "Release"
+      ],
+      [
+        "Push",
+        "Locked",
+        "Admit one"
+      ]
+    ]
+  },
+  "pattern-guards": {
+    "labels": [
+      "Revision",
+      "Guard",
+      "State"
+    ],
+    "states": [
+      [
+        "3",
+        "False",
+        "Draft"
+      ],
+      [
+        "3",
+        "True",
+        "Draft"
+      ],
+      [
+        "3",
+        "True",
+        "Published"
+      ]
+    ]
+  },
+  "pattern-hierarchy": {
+    "labels": [
+      "Parent",
+      "Child",
+      "Event"
+    ],
+    "states": [
+      [
+        "Active",
+        "Sending",
+        "Start"
+      ],
+      [
+        "Active",
+        "Paused",
+        "Pause"
+      ],
+      [
+        "Cancelled",
+        "None",
+        "Cancel"
+      ]
+    ]
+  },
+  "pattern-parallel": {
+    "labels": [
+      "Playback",
+      "Sound",
+      "Event"
+    ],
+    "states": [
+      [
+        "Playing",
+        "Audible",
+        "Start"
+      ],
+      [
+        "Playing",
+        "Muted",
+        "Mute"
+      ],
+      [
+        "Paused",
+        "Muted",
+        "Pause"
+      ]
+    ]
+  },
+  "pattern-state": {
+    "labels": [
+      "Object",
+      "Operation",
+      "Handler"
+    ],
+    "states": [
+      [
+        "D",
+        "Edit",
+        "Draft"
+      ],
+      [
+        "D",
+        "Submit",
+        "Draft → Review"
+      ],
+      [
+        "D",
+        "Edit",
+        "Review"
+      ]
+    ]
+  },
+  "pattern-strategy": {
+    "labels": [
+      "Policy",
+      "Rule",
+      "Quote"
+    ],
+    "states": [
+      [
+        "Standard",
+        "2 × kg",
+        "6"
+      ],
+      [
+        "Express",
+        "5 + 2 × kg",
+        "Pending"
+      ],
+      [
+        "Express",
+        "5 + 6",
+        "11"
+      ]
+    ]
+  },
+  "pattern-command": {
+    "labels": [
+      "Command",
+      "Document",
+      "History"
+    ],
+    "states": [
+      [
+        "Insert X",
+        "AB",
+        "Empty"
+      ],
+      [
+        "Applied",
+        "AXB",
+        "1 edit"
+      ],
+      [
+        "Reversed",
+        "AB",
+        "Undone"
+      ]
+    ]
+  },
+  "pattern-observer": {
+    "labels": [
+      "Subscribers",
+      "Revision",
+      "Notified"
+    ],
+    "states": [
+      [
+        "2",
+        "1",
+        "None"
+      ],
+      [
+        "2",
+        "2",
+        "Both"
+      ],
+      [
+        "1",
+        "3",
+        "Counter"
+      ]
+    ]
+  },
+  "pattern-mediator": {
+    "labels": [
+      "Email",
+      "Consent",
+      "Submit"
+    ],
+    "states": [
+      [
+        "Empty",
+        "No",
+        "Disabled"
+      ],
+      [
+        "Valid",
+        "No",
+        "Disabled"
+      ],
+      [
+        "Valid",
+        "Yes",
+        "Enabled"
+      ]
+    ]
+  },
+  "pattern-chain": {
+    "labels": [
+      "Handler",
+      "Decision",
+      "Next"
+    ],
+    "states": [
+      [
+        "Local",
+        "Pass",
+        "Specialist"
+      ],
+      [
+        "Specialist",
+        "Accept",
+        "Stop"
+      ],
+      [
+        "Intake",
+        "Skipped",
+        "None"
+      ]
+    ]
+  },
+  "pattern-iterator": {
+    "labels": [
+      "Reader A",
+      "Reader B",
+      "List"
+    ],
+    "states": [
+      [
+        "Green next",
+        "Red next",
+        "3 items"
+      ],
+      [
+        "Blue next",
+        "Red next",
+        "3 items"
+      ],
+      [
+        "Blue next",
+        "Green next",
+        "3 items"
+      ]
+    ]
+  },
+  "pattern-visitor": {
+    "labels": [
+      "Element",
+      "Method",
+      "Words"
+    ],
+    "states": [
+      [
+        "Text",
+        "visitText",
+        "2"
+      ],
+      [
+        "Image",
+        "visitImage",
+        "2"
+      ],
+      [
+        "Text",
+        "visitText",
+        "5"
+      ]
+    ]
+  },
+  "pattern-template-method": {
+    "labels": [
+      "Owner",
+      "Step",
+      "Result"
+    ],
+    "states": [
+      [
+        "Base",
+        "Open",
+        "Ready"
+      ],
+      [
+        "CSV",
+        "Parse",
+        "2 rows"
+      ],
+      [
+        "Base",
+        "Validate",
+        "Committed"
+      ]
+    ]
+  },
+  "pattern-memento": {
+    "labels": [
+      "Editor",
+      "Saved state",
+      "Cursor"
+    ],
+    "states": [
+      [
+        "AB",
+        "AB",
+        "2"
+      ],
+      [
+        "ABC",
+        "AB",
+        "3"
+      ],
+      [
+        "AB",
+        "AB",
+        "2"
+      ]
+    ]
+  },
+  "pattern-interpreter": {
+    "labels": [
+      "Node",
+      "Inputs",
+      "Value"
+    ],
+    "states": [
+      [
+        "x",
+        "Environment",
+        "4"
+      ],
+      [
+        "Multiply",
+        "2 and 3",
+        "6"
+      ],
+      [
+        "Add",
+        "4 and 6",
+        "10"
+      ]
+    ]
+  },
+  "pattern-factory-method": {
+    "labels": [
+      "Creator",
+      "Product",
+      "Rows"
+    ],
+    "states": [
+      [
+        "HTML",
+        "Pending",
+        "0"
+      ],
+      [
+        "HTML",
+        "HTML writer",
+        "0"
+      ],
+      [
+        "HTML",
+        "HTML writer",
+        "2"
+      ]
+    ]
+  },
+  "pattern-abstract-factory": {
+    "labels": [
+      "Factory",
+      "Button",
+      "Menu"
+    ],
+    "states": [
+      [
+        "Dark",
+        "None",
+        "None"
+      ],
+      [
+        "Dark",
+        "Dark",
+        "None"
+      ],
+      [
+        "Dark",
+        "Dark",
+        "Dark"
+      ]
+    ]
+  },
+  "pattern-builder": {
+    "labels": [
+      "Title",
+      "Sections",
+      "Product"
+    ],
+    "states": [
+      [
+        "May",
+        "0",
+        "Incomplete"
+      ],
+      [
+        "May",
+        "2",
+        "Ready"
+      ],
+      [
+        "May",
+        "2",
+        "Published"
+      ]
+    ]
+  },
+  "pattern-prototype": {
+    "labels": [
+      "Original",
+      "Copy",
+      "Font"
+    ],
+    "states": [
+      [
+        "10",
+        "None",
+        "F"
+      ],
+      [
+        "10",
+        "10",
+        "Shared F"
+      ],
+      [
+        "10",
+        "16",
+        "Shared F"
+      ]
+    ]
+  },
+  "pattern-singleton": {
+    "labels": [
+      "Process A",
+      "Process B",
+      "Instances"
+    ],
+    "states": [
+      [
+        "R1",
+        "None",
+        "1"
+      ],
+      [
+        "R1 twice",
+        "None",
+        "1"
+      ],
+      [
+        "R1",
+        "R2",
+        "2"
+      ]
+    ]
+  },
+  "pattern-adapter": {
+    "labels": [
+      "Sensor",
+      "Adapter",
+      "Panel"
+    ],
+    "states": [
+      [
+        "68 °F",
+        "Raw value",
+        "Waiting"
+      ],
+      [
+        "68 °F",
+        "20 °C",
+        "Waiting"
+      ],
+      [
+        "68 °F",
+        "Converted",
+        "20 °C"
+      ]
+    ]
+  },
+  "pattern-facade": {
+    "labels": [
+      "Stage",
+      "Image width",
+      "Client calls"
+    ],
+    "states": [
+      [
+        "Decode",
+        "800",
+        "1"
+      ],
+      [
+        "Resize",
+        "200",
+        "1"
+      ],
+      [
+        "Encode",
+        "200",
+        "1"
+      ]
+    ]
+  },
+  "pattern-decorator": {
+    "labels": [
+      "Layer",
+      "Bytes seen",
+      "Count"
+    ],
+    "states": [
+      [
+        "Compress",
+        "100",
+        "0"
+      ],
+      [
+        "Counter",
+        "40",
+        "40"
+      ],
+      [
+        "Storage",
+        "40",
+        "40"
+      ]
+    ]
+  },
+  "pattern-proxy": {
+    "labels": [
+      "Operation",
+      "Pixels",
+      "Loads"
+    ],
+    "states": [
+      [
+        "Layout",
+        "Absent",
+        "0"
+      ],
+      [
+        "Draw",
+        "Loaded",
+        "1"
+      ],
+      [
+        "Redraw",
+        "Reused",
+        "1"
+      ]
+    ]
+  },
+  "pattern-composite": {
+    "labels": [
+      "Leaf A",
+      "Folder B",
+      "Root"
+    ],
+    "states": [
+      [
+        "4 MB",
+        "Pending",
+        "Pending"
+      ],
+      [
+        "4 MB",
+        "5 MB",
+        "Pending"
+      ],
+      [
+        "4 MB",
+        "5 MB",
+        "9 MB"
+      ]
+    ]
+  },
+  "pattern-bridge": {
+    "labels": [
+      "Shapes",
+      "Backends",
+      "Combinations"
+    ],
+    "states": [
+      [
+        "2",
+        "1",
+        "2"
+      ],
+      [
+        "2",
+        "2",
+        "4"
+      ],
+      [
+        "3",
+        "2",
+        "6"
+      ]
+    ]
+  },
+  "pattern-flyweight": {
+    "labels": [
+      "Occurrences",
+      "Shared glyphs",
+      "Positions"
+    ],
+    "states": [
+      [
+        "2",
+        "2",
+        "2"
+      ],
+      [
+        "3",
+        "3",
+        "3"
+      ],
+      [
+        "5",
+        "3",
+        "5"
+      ]
+    ]
   }
 }

@@ -44,9 +44,9 @@ export default function Hero() {
           <em>work.</em>
         </h1>
         <p>
-          Design a service, follow a write across machines, and see how systems
-          behave under load and failure. Work through illustrated lessons,
-          hands-on experiments, and complete system designs.
+          Follow a write across machines, step through a state machine or design
+          an AI agent. Explore the engineering behind each decision with
+          interactive diagrams, experiments and case studies.
         </p>
         <div className="hero-actions">
           <Link href="/learn/leader-and-followers" className="btn btn-primary">

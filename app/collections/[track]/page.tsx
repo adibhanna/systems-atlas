@@ -19,6 +19,7 @@ import {
   primer,
 } from "@/lib/design-curriculum";
 import { BookmarkButton } from "@/components/bookmarks";
+import { experimentTitles, isExperiment } from "@/lib/experiments";
 import type { Track } from "@/lib/types";
 
 type Props = { params: Promise<{ track: string }> };
@@ -50,11 +51,26 @@ function SyllabusGroup({
 }) {
   const Heading = design ? "h3" : "h2";
   return (
-    <section className="syllabus-part" id={"part-" + (index + 1)}>
+    <section
+      className="syllabus-part"
+      id={part.anchor ?? "part-" + (index + 1)}
+    >
       <div className="syllabus-heading">
         {!design && <div className="eyebrow">Part {index + 1}</div>}
         <Heading>{part.title}</Heading>
         <p>{part.introduction}</p>
+        {part.anchor &&
+          part.lessons.map(({ slug }) =>
+            isExperiment(slug) ? (
+              <Link
+                className="stage-start"
+                key={slug}
+                href={"/learn/" + slug + "#experiment"}
+              >
+                Try it · {experimentTitles[slug]} <ArrowRight size={14} />
+              </Link>
+            ) : null,
+          )}
       </div>
       <div className="chapter-links">
         {part.lessons.map((l) => (
@@ -243,6 +259,19 @@ export default async function CollectionPage({ params }: Props) {
         </>
       ) : (
         <div className="syllabus">
+          {collection.parts.some((p) => p.anchor) && (
+            <nav
+              className="syllabus-jumps"
+              aria-label={collection.title + " syllabus"}
+            >
+              {collection.parts.map((part, index) => (
+                <a key={part.anchor} href={"#" + part.anchor}>
+                  <span>{String(index + 1).padStart(2, "0")}</span>
+                  {part.title}
+                </a>
+              ))}
+            </nav>
+          )}
           {parts.map((group) => (
             <SyllabusGroup key={group.index} {...group} design={false} />
           ))}

@@ -20,12 +20,36 @@ const [patterns, book, essays, systemDesign, archive, blogs, traces] =
       "traces",
     ].map(read),
   );
-const lessons = [...patterns, ...book, ...essays, ...systemDesign];
+const ai = await read("ai-engineering");
+const designPatterns = await read("design-patterns");
+const lessons = [
+  ...patterns,
+  ...book,
+  ...essays,
+  ...systemDesign,
+  ...ai,
+  ...designPatterns,
+];
 const vocabulary = await read("vocabulary");
 const variations = await read("variations");
 const furtherReading = await read("further-reading");
 const lessonSlugs = new Set(lessons.map((lesson) => lesson.slug));
 const usedTerms = new Set();
+for (const [track, group, count] of [
+  ["ai-engineering", ai, 40],
+  ["design-patterns", designPatterns, 27],
+]) {
+  assert.equal(group.length, count);
+  group.forEach((l, i) => {
+    assert.equal(l.track, track);
+    assert.equal(l.order, i + 1);
+    assert(l.sections.length >= 2);
+    assert(l.related.length >= 2);
+    for (const slug of l.related)
+      assert(slug !== l.slug && lessonSlugs.has(slug), slug);
+  });
+}
+assert.equal(ai.filter((l) => l.designBrief).length, 4);
 
 function allSections(sections) {
   return sections.flatMap((section) => [
@@ -114,6 +138,18 @@ for (const lesson of lessons) {
     usedTerms.add(term);
   }
   assert.equal(lesson.steps.length, 3);
+  if (lesson.track === "design-patterns") {
+    assert(lesson.execution.principle.trim().length > 65, lesson.slug);
+    assert.equal(
+      lesson.execution.lines.length,
+      lesson.steps.length,
+      lesson.slug,
+    );
+    assert(
+      lesson.execution.lines.every((line) => line.trim()),
+      lesson.slug,
+    );
+  }
   assert.equal(trace.states.length, lesson.steps.length);
   assert.equal(trace.labels.length, 3);
   assert.equal(new Set(trace.labels).size, 3, lesson.slug);
@@ -182,9 +218,10 @@ for (const { slug, scenario } of concepts) {
   }
 }
 const architectures = await read("architectures");
+const mappedLessons = [...systemDesign, ...ai.filter((l) => l.order >= 29)];
 assert.deepEqual(
   Object.keys(architectures).sort(),
-  systemDesign.map((l) => l.slug).sort(),
+  mappedLessons.map((l) => l.slug).sort(),
 );
 const roles = new Set([
   "client",
@@ -198,9 +235,11 @@ const roles = new Set([
   "queue",
   "monitor",
 ]);
-for (const [index, lesson] of systemDesign.entries()) {
-  assert.equal(lesson.track, "system-design");
-  assert.equal(lesson.order, index + 1);
+for (const [index, lesson] of mappedLessons.entries()) {
+  if (index < systemDesign.length) {
+    assert.equal(lesson.track, "system-design");
+    assert.equal(lesson.order, index + 1);
+  }
   assert(lesson.sections.length >= 2);
   assert(lesson.related.length >= 2);
   const graph = architectures[lesson.slug];

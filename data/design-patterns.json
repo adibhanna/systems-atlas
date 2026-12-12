@@ -1,0 +1,1731 @@
+[
+  {
+    "slug": "pattern-state-machines",
+    "title": "Finite state machines",
+    "track": "design-patterns",
+    "order": 1,
+    "illustration": "flow",
+    "summary": "Model a lifecycle as a set of possible states and a rule for each event.",
+    "idea": "A finite state machine remembers only the information needed to decide what can happen next. For a flat deterministic machine, a current state and an event select at most one transition. Events without a valid transition need an explicit policy.",
+    "guide": {
+      "heading": "Read the arrows as rules",
+      "paragraphs": [
+        "Start with an initial state. Draw one node for each meaningful mode and label each arrow with the event that triggers it. A transition specifies where to go next. A self-loop returns to the same state and can still produce an effect. A terminal state ends the modeled lifecycle.",
+        "Consider a gate that accepts a coin and lets one visitor pass. Two booleans called locked and unlocked could be both true or both false. A single state with two alternatives rules out both impossible combinations. The coin count can remain separate data unless it changes future behavior."
+      ],
+      "question": "How do you decide whether two apparent modes need separate states?",
+      "answer": "Ask whether some future sequence of events requires different behavior. If it does, keep the distinction in the state or in explicit guard data.",
+      "terms": [
+        "Finite state machine",
+        "Transition",
+        "State transition"
+      ]
+    },
+    "scenario": "Operate a turnstile",
+    "steps": [
+      {
+        "label": "Try to push",
+        "detail": "The initial state is Locked. Pushing without a coin leaves it locked. The machine records a denied passage."
+      },
+      {
+        "label": "Insert one coin",
+        "detail": "A coin in Locked releases the latch and takes the machine to Unlocked. The next push now has a different meaning."
+      },
+      {
+        "label": "Let one visitor through",
+        "detail": "Pushing in Unlocked admits one visitor and returns the machine to Locked. A second visitor must start again."
+      }
+    ],
+    "tradeoff": "A diagram alone cannot serialize concurrent events. Process each event against one current state and commit the resulting state and effect intent consistently.",
+    "source": "https://www.w3.org/TR/scxml/",
+    "sourceTitle": "W3C · State Chart XML",
+    "sections": [
+      {
+        "title": "Make the table complete",
+        "note": "List states down the left and events along the top. For every cell, write the next state and effect, an explicit rejection or an intentional ignore.",
+        "url": "https://www.w3.org/TR/scxml/"
+      },
+      {
+        "title": "Test event sequences",
+        "note": "Check short paths as well as individual transitions. Coin, push, push must admit exactly one visitor. Two successful pushes would violate the gate invariant.",
+        "url": "https://stately.ai/docs/transitions"
+      }
+    ],
+    "related": [
+      "pattern-guards",
+      "pattern-state"
+    ],
+    "execution": {
+      "principle": "A deterministic transition function δ takes a state and an event and returns a single next state. Here all four pairs have a rule. Denial is an output even when the state stays the same.",
+      "lines": [
+        "step(Locked, Push) → (Locked, deny)",
+        "step(Locked, Coin) → (Unlocked, release)",
+        "step(Unlocked, Push) → (Locked, admit)"
+      ]
+    }
+  },
+  {
+    "slug": "pattern-guards",
+    "title": "Guards, actions and event order",
+    "track": "design-patterns",
+    "order": 2,
+    "illustration": "scope",
+    "summary": "Separate the condition that permits a transition from the work performed when it fires.",
+    "idea": "An event describes what happened. A guard asks whether a transition is currently eligible. An action records or initiates work after a transition is selected. Keeping those roles separate makes it possible to evaluate a decision without accidentally performing it.",
+    "guide": {
+      "heading": "Make a deterministic decision",
+      "paragraphs": [
+        "For a draft publication, evaluate the event against a snapshot of the current draft and the reviewer’s authority. The guard reads that snapshot and returns true or false. It must not send an email, spend a credit or change state just because a branch was considered.",
+        "When several transitions share an event, design disjoint guards or declare which one wins. Persist the chosen transition before dispatching external effects through a recoverable mechanism. If a version changes during evaluation, re-evaluate against current state."
+      ],
+      "question": "Why should a guard avoid side effects?",
+      "answer": "It may be evaluated several times or lose to another transition. Side effects would then occur without the corresponding state change.",
+      "terms": [
+        "Guard",
+        "Transition action"
+      ]
+    },
+    "scenario": "Publish a reviewed draft",
+    "steps": [
+      {
+        "label": "Try without review",
+        "detail": "Draft 3 has no approval. A publish event fails the guard and leaves the draft unchanged."
+      },
+      {
+        "label": "Collect approval",
+        "detail": "A reviewer approves exactly revision 3. The approval updates the context. It does not publish the article."
+      },
+      {
+        "label": "Commit the transition",
+        "detail": "Publish now passes the guard. Store Published and an intent to notify readers in one durable transaction."
+      }
+    ],
+    "tradeoff": "Frameworks differ on guard priority and the order of exit, transition and entry actions. Choose a documented order and test it.",
+    "source": "https://stately.ai/docs/guards",
+    "sourceTitle": "Stately · Guards",
+    "sections": [
+      {
+        "title": "Test the boundary",
+        "note": "Exercise each guard with a true case, a false case and data one step on either side of any cutoff.",
+        "url": "https://stately.ai/docs/guards"
+      },
+      {
+        "title": "Define rejection",
+        "note": "Distinguish an event ignored by design from a rejected request that needs an explanation to the caller.",
+        "url": "https://www.w3.org/TR/scxml/"
+      }
+    ],
+    "related": [
+      "pattern-state-machines",
+      "pattern-hierarchy"
+    ],
+    "execution": {
+      "principle": "A guard is a predicate on an event and its context. Checking it must leave the context intact. Recheck the same revision inside the transaction that commits the change.",
+      "lines": [
+        "canPublish(v3, noApproval) → false",
+        "approvedRevision ← v3",
+        "if approvedRevision = draft.version then commit(Published, notifyIntent)"
+      ]
+    }
+  },
+  {
+    "slug": "pattern-hierarchy",
+    "title": "Hierarchical statecharts",
+    "track": "design-patterns",
+    "order": 3,
+    "illustration": "layers",
+    "summary": "Nest states to express shared behavior once while preserving local transitions.",
+    "idea": "A compound state groups several substates. When a child is active its ancestors are active too. In a single-region hierarchy only one immediate child is active at a time. A shared transition on a parent can apply to each child.",
+    "guide": {
+      "heading": "Move common rules to the parent",
+      "paragraphs": [
+        "An upload has an Active parent with Sending and Paused children. Entry into Active selects an initial child. Pause and resume belong to those children. A cancellation rule on Active can leave the whole group without repeating that rule on every child.",
+        "In a child-first selection scheme, try the deepest active state before walking up to the parent. An enabled local handler can override inherited behavior. Exiting the parent also exits its active descendants, so cleanup must account for the full path."
+      ],
+      "question": "Why have an initial child?",
+      "answer": "Entering a compound state must determine an active configuration. A default child resolves an entry that names only the parent.",
+      "terms": [
+        "Compound state",
+        "Initial state"
+      ]
+    },
+    "scenario": "Cancel a paused upload",
+    "steps": [
+      {
+        "label": "Enter Active",
+        "detail": "Starting the upload enters Active. Its initial child is Sending, which owns the transfer progress."
+      },
+      {
+        "label": "Pause locally",
+        "detail": "The pause transition switches children without leaving Active. The parent’s cancellation handler remains available."
+      },
+      {
+        "label": "Cancel from the parent",
+        "detail": "Paused has no local cancel rule. Active handles it by leaving both the child and parent and entering Cancelled."
+      }
+    ],
+    "tradeoff": "A hierarchy can hide inherited behavior. Show active ancestors in traces and document whether a child is allowed to override a shared rule.",
+    "source": "https://stately.ai/docs/parent-states",
+    "sourceTitle": "Stately · Parent states",
+    "sections": [
+      {
+        "title": "Consider history",
+        "note": "A history target can restore a previously active child instead of the default. Define behavior when no earlier child exists.",
+        "url": "https://stately.ai/docs/parent-states"
+      },
+      {
+        "title": "Check cleanup",
+        "note": "Parent exit may release a shared resource. Ensure that child exit and parent exit do not release the same resource twice.",
+        "url": "https://www.w3.org/TR/scxml/"
+      }
+    ],
+    "related": [
+      "pattern-guards",
+      "pattern-parallel"
+    ],
+    "execution": {
+      "principle": "An active leaf also activates its ancestors. In this machine the innermost matching transition wins, so adding a Cancel rule to Paused could override the parent.",
+      "lines": [
+        "start() → Active.Sending",
+        "Active.Sending + Pause → Active.Paused",
+        "Active + Cancel → Cancelled"
+      ]
+    }
+  },
+  {
+    "slug": "pattern-parallel",
+    "title": "Parallel states and joins",
+    "track": "design-patterns",
+    "order": 4,
+    "illustration": "partition",
+    "summary": "Represent independent modes without naming every combination as a separate state.",
+    "idea": "A parallel state has several active regions. Each region follows its own transition rules. The current configuration is a tuple of region states. Conceptual concurrency does not require multiple threads.",
+    "guide": {
+      "heading": "Decide when all regions are done",
+      "paragraphs": [
+        "A media player can be playing or paused while sound is audible or muted. Two two-state regions describe four configurations. Adding a third independent two-state region doubles the combinations even though it adds only two local state names.",
+        "An event can affect several regions. Decide which events are local, which are broadcast and how simultaneous changes combine. For a workflow that waits for several tasks, define the join explicitly. One completed branch does not imply overall completion."
+      ],
+      "question": "How many configurations do three independent binary regions permit?",
+      "answer": "Two times two times two gives eight configurations. The compact notation saves duplication but the combinations still need testing.",
+      "terms": [
+        "Parallel state",
+        "Fan-in"
+      ]
+    },
+    "scenario": "Change sound during playback",
+    "steps": [
+      {
+        "label": "Start the track",
+        "detail": "The player enters two regions. Playback is Playing and sound is Audible."
+      },
+      {
+        "label": "Mute the audio",
+        "detail": "Mute changes only the sound region. Playback continues advancing the track."
+      },
+      {
+        "label": "Pause the track",
+        "detail": "Pause changes only playback. Sound remains muted, so a later resume should preserve the mute choice."
+      }
+    ],
+    "tradeoff": "If every transition in one region depends on another, the apparent independence may be misleading. Consider a combined state or explicit coordination.",
+    "source": "https://stately.ai/docs/parallel-states",
+    "sourceTitle": "Stately · Parallel states",
+    "sections": [
+      {
+        "title": "Name the join condition",
+        "note": "A join can require every branch, a quorum or the first success. Make cancellation and failed branches part of that definition.",
+        "url": "https://stately.ai/docs/parallel-states"
+      },
+      {
+        "title": "Avoid hidden coupling",
+        "note": "Do not let two regions write the same field without a rule for combining changes. Preserve the active tuple when logging an event.",
+        "url": "https://www.w3.org/TR/scxml/"
+      }
+    ],
+    "related": [
+      "pattern-hierarchy",
+      "pattern-mediator"
+    ],
+    "execution": {
+      "principle": "The product of two two-state regions has four configurations. A join can require both regions to finish. A local event here leaves the other coordinate unchanged.",
+      "lines": [
+        "player ← (Playing, Audible)",
+        "on Mute → (player.playback, Muted)",
+        "on Pause → (Paused, player.sound)"
+      ]
+    }
+  },
+  {
+    "slug": "pattern-state",
+    "title": "State objects",
+    "track": "design-patterns",
+    "order": 5,
+    "illustration": "flow",
+    "summary": "Move behavior that varies by lifecycle state into objects with the same event interface.",
+    "idea": "The State pattern delegates an operation to an object representing the current mode. The context owns stable data and a reference to the active state. Each state implements the operations that make sense in that mode and can request a transition.",
+    "guide": {
+      "heading": "Separate lifecycle from representation",
+      "paragraphs": [
+        "A state machine describes legal behavior. State objects are one implementation. A table often expresses simple transitions more clearly. Objects help when the same event requires substantial and distinct behavior in several modes.",
+        "For a document editor, the document owns content and revision. Draft handles editing, Review checks the reviewer and Published rejects direct edits. Keep transition authority clear. Either states request transitions from the context or a central coordinator selects the next state."
+      ],
+      "question": "How does State differ from Strategy?",
+      "answer": "State represents an evolving lifecycle whose events can change future behavior. Strategy represents a selected way of performing a task.",
+      "terms": [
+        "State pattern",
+        "Context object"
+      ]
+    },
+    "scenario": "Dispatch one document event",
+    "steps": [
+      {
+        "label": "Edit a draft",
+        "detail": "Document D holds Draft. Calling edit delegates to Draft, which updates the text and increments the revision."
+      },
+      {
+        "label": "Submit for review",
+        "detail": "Draft accepts submit. D replaces its state reference with Review while keeping the same identity and content."
+      },
+      {
+        "label": "Try another edit",
+        "detail": "The same edit method now dispatches to Review. This policy rejects the edit until the document returns to Draft."
+      }
+    ],
+    "tradeoff": "Spreading transitions across many state classes can hide the lifecycle. Keep a transition table or executable path tests as a shared reference.",
+    "source": "https://refactoring.guru/design-patterns/state",
+    "sourceTitle": "Refactoring.Guru · State",
+    "sections": [
+      {
+        "title": "Keep shared data stable",
+        "note": "Avoid copying the document between state objects on every transition. Keep long-lived facts on the context and mode-specific data on the state.",
+        "url": "https://refactoring.guru/design-patterns/state"
+      },
+      {
+        "title": "Check the invalid event",
+        "note": "A common interface does not require every operation to succeed in every mode. Define a clear rejection or no-op for unsupported events.",
+        "url": "https://refactoring.guru/design-patterns/strategy"
+      }
+    ],
+    "related": [
+      "pattern-state-machines",
+      "pattern-strategy"
+    ],
+    "execution": {
+      "principle": "The document keeps its identity. The object behind its state field controls which operations are valid. A successful transition changes how the next call will be interpreted.",
+      "lines": [
+        "D.state.edit(D, text) → revision + 1",
+        "D.state ← D.state.submit(D) → Review",
+        "D.state.edit(D, text) → rejected"
+      ]
+    }
+  },
+  {
+    "slug": "pattern-strategy",
+    "title": "Strategy",
+    "track": "design-patterns",
+    "order": 6,
+    "illustration": "balance",
+    "summary": "Choose among interchangeable algorithms while keeping the caller’s task stable.",
+    "idea": "A strategy packages a way to perform one operation. The host supplies inputs and depends on a small contract. A caller or configuration chooses which algorithm satisfies the current goal.",
+    "guide": {
+      "heading": "Preserve the meaning of the result",
+      "paragraphs": [
+        "A shipping quote accepts a parcel and returns money in a specified currency. Standard and Express use different formulas. The checkout delegates to the chosen strategy, so adding a carrier need not change how it displays a quote.",
+        "Specify units, rounding and error conditions in the contract. A fast estimate that sometimes omits fees cannot silently replace a final price. For two short calculations a pair of functions may be all the abstraction needed."
+      ],
+      "question": "Who should choose the strategy?",
+      "answer": "The owner of the selection rule, such as checkout configuration or a customer’s shipping choice, should select it.",
+      "terms": [
+        "Strategy",
+        "Interface contract"
+      ]
+    },
+    "scenario": "Quote a three-kilogram parcel",
+    "steps": [
+      {
+        "label": "Use standard",
+        "detail": "Standard charges two units per kilogram. Three kilograms cost six units."
+      },
+      {
+        "label": "Select express",
+        "detail": "The caller replaces the pricing function. The checkout and parcel stay the same."
+      },
+      {
+        "label": "Delegate again",
+        "detail": "Express adds a fixed five-unit fee to the weight charge. The same checkout displays eleven."
+      }
+    ],
+    "tradeoff": "A large collection of flags passed to every strategy often signals that the algorithms no longer share a useful contract.",
+    "source": "https://refactoring.guru/design-patterns/strategy",
+    "sourceTitle": "Refactoring.Guru · Strategy",
+    "sections": [
+      {
+        "title": "Test substitutability",
+        "note": "Run the same contract tests on all carriers, including zero weight, invalid inputs and rounding boundaries.",
+        "url": "https://refactoring.guru/design-patterns/strategy"
+      },
+      {
+        "title": "Compare with a lifecycle",
+        "note": "A shipment advancing from packed to dispatched is a state change. Choosing a pricing formula is an algorithm selection.",
+        "url": "https://refactoring.guru/design-patterns/state"
+      }
+    ],
+    "related": [
+      "pattern-state",
+      "pattern-template-method"
+    ],
+    "execution": {
+      "principle": "Substitution works because both pricing functions take the same unit of weight and return the same unit of money. The caller chooses a policy and checkout calls it through one contract.",
+      "lines": [
+        "checkout.quote(3) → 2 × 3 = 6",
+        "checkout.pricing ← Express",
+        "checkout.quote(3) → 5 + 2 × 3 = 11"
+      ]
+    }
+  },
+  {
+    "slug": "pattern-command",
+    "title": "Command",
+    "track": "design-patterns",
+    "order": 7,
+    "illustration": "log",
+    "summary": "Turn a request into a value that can be queued, recorded or executed later.",
+    "idea": "A command describes a requested action and its arguments. An invoker decides when to run it. A receiver knows how to perform it. Keeping the intent explicit lets different interfaces trigger the same work.",
+    "guide": {
+      "heading": "Separate submission from execution",
+      "paragraphs": [
+        "An editor button creates Insert with document ID, offset and text. A keyboard shortcut creates the same command. The history manager invokes it against the document and records what actually changed.",
+        "Queued work needs a stable target and a policy for changes since submission. Undo can use an inverse operation or a snapshot. Neither mechanism automatically reverses an external notification already received."
+      ],
+      "question": "Why record the actual effect?",
+      "answer": "An operation can be normalized, rejected or applied at a different offset. Undo needs the change that occurred.",
+      "terms": [
+        "Command",
+        "Receiver"
+      ]
+    },
+    "scenario": "Insert one letter",
+    "steps": [
+      {
+        "label": "Capture intent",
+        "detail": "The command stores X and offset 1 for the document AB. Capturing it leaves the document unchanged."
+      },
+      {
+        "label": "Execute",
+        "detail": "The receiver inserts X before B. The history manager records the successful edit and its location."
+      },
+      {
+        "label": "Undo",
+        "detail": "With no intervening edits the inverse removes the inserted character. The document returns to AB."
+      }
+    ],
+    "tradeoff": "A serializable command needs versioned arguments and authorization at execution time. An old request may no longer be permitted.",
+    "source": "https://refactoring.guru/design-patterns/command",
+    "sourceTitle": "Refactoring.Guru · Command",
+    "sections": [
+      {
+        "title": "Compare commands and events",
+        "note": "A command asks for work and may fail. An event describes something that has already happened.",
+        "url": "https://refactoring.guru/design-patterns/command"
+      },
+      {
+        "title": "Design replay",
+        "note": "Assign a stable operation identity when a queue can redeliver commands. Decide how the receiver recognizes completed requests.",
+        "url": "https://refactoring.guru/design-patterns/memento"
+      }
+    ],
+    "related": [
+      "pattern-memento",
+      "idempotent-receiver"
+    ],
+    "execution": {
+      "principle": "A command captures enough information to perform an operation later. Undo also needs the inverse and a valid starting version. Applying this inverse to an unrelated document could remove the wrong letter.",
+      "lines": [
+        "edit ← Insert(document, offset=1, text=\"X\")",
+        "history.execute(edit) → \"AXB\"",
+        "history.undoLast() → \"AB\""
+      ]
+    }
+  },
+  {
+    "slug": "pattern-observer",
+    "title": "Observer",
+    "track": "design-patterns",
+    "order": 8,
+    "illustration": "signal",
+    "summary": "Notify several interested objects when a publisher changes.",
+    "idea": "A publisher keeps subscriptions and notifies observers through a shared protocol. Each observer owns its reaction. The publisher can add or remove listeners without embedding their display or reporting logic.",
+    "guide": {
+      "heading": "Define the delivery contract",
+      "paragraphs": [
+        "An editor publishes document changes to a word counter and a preview. A pushed event can contain a small immutable change. A pulled notification can instead tell listeners to reread state, which might already have advanced.",
+        "Specify whether notification is synchronous, how a failing observer affects the others and what happens when subscriptions change during delivery. A snapshot of subscribers gives one consistent recipient set per event."
+      ],
+      "question": "Does this pattern guarantee durable delivery?",
+      "answer": "No. An in-memory notification can disappear on a crash. Durable delivery requires a separate persistence and recovery design.",
+      "terms": [
+        "Observer",
+        "Subscription"
+      ]
+    },
+    "scenario": "Notify two views",
+    "steps": [
+      {
+        "label": "Subscribe",
+        "detail": "Counter and Preview register with the editor before the next edit."
+      },
+      {
+        "label": "Publish",
+        "detail": "The editor commits revision 2 and sends both listeners an update. Each refreshes independently."
+      },
+      {
+        "label": "Unsubscribe",
+        "detail": "Preview closes and removes its subscription. Only Counter receives revision 3."
+      }
+    ],
+    "tradeoff": "Strong references to abandoned observers can retain entire screens. Tie unsubscription to ownership and lifetime.",
+    "source": "https://refactoring.guru/design-patterns/observer",
+    "sourceTitle": "Refactoring.Guru · Observer",
+    "sections": [
+      {
+        "title": "Avoid reentrant surprises",
+        "note": "A listener that edits the publisher may trigger a nested notification. Queue follow-up changes or define a reentrancy policy.",
+        "url": "https://refactoring.guru/design-patterns/observer"
+      },
+      {
+        "title": "Separate coordination",
+        "note": "Observer distributes facts. A mediator can instead own a rule that combines several components’ states before acting.",
+        "url": "https://refactoring.guru/design-patterns/mediator"
+      }
+    ],
+    "related": [
+      "pattern-mediator",
+      "state-watch"
+    ],
+    "execution": {
+      "principle": "The recipient set is determined at notification time. This example snapshots subscriptions once per revision, so removing a listener affects the next notification.",
+      "lines": [
+        "editor.subscribe(Counter, Preview)",
+        "emit(v2) → [Counter, Preview]",
+        "unsubscribe(Preview) then emit(v3) → [Counter]"
+      ]
+    }
+  },
+  {
+    "slug": "pattern-mediator",
+    "title": "Mediator",
+    "track": "design-patterns",
+    "order": 9,
+    "illustration": "cluster",
+    "summary": "Put a collaboration rule in one coordinator instead of wiring every participant to its peers.",
+    "idea": "A mediator receives changes from participants and decides how the others should respond. Participants depend on the coordination protocol. The mediator understands the relationship that spans them.",
+    "guide": {
+      "heading": "Give the interaction an owner",
+      "paragraphs": [
+        "A form has an email field, a consent box and a Submit button. Each control reports its change. A dialog mediator enables Submit only when the email is valid and consent is present.",
+        "The email field still owns its local validation. The mediator owns the combined rule. Keep unrelated business decisions outside the mediator so one coordination object does not become responsible for the whole application."
+      ],
+      "question": "How can Observer and Mediator work together?",
+      "answer": "Controls can publish changes through subscriptions while the mediator consumes them and applies the shared rule.",
+      "terms": [
+        "Mediator",
+        "Observer"
+      ]
+    },
+    "scenario": "Enable a submit button",
+    "steps": [
+      {
+        "label": "Open the form",
+        "detail": "The mediator receives initial control states. Neither requirement is satisfied."
+      },
+      {
+        "label": "Enter an email",
+        "detail": "The field reports a valid address. The mediator still sees missing consent and keeps Submit disabled."
+      },
+      {
+        "label": "Check consent",
+        "detail": "The mediator recomputes the rule and tells the button to enable. The checkbox never calls the button directly."
+      }
+    ],
+    "tradeoff": "Central coordination simplifies participant dependencies but can concentrate too many unrelated policies in one class.",
+    "source": "https://refactoring.guru/design-patterns/mediator",
+    "sourceTitle": "Refactoring.Guru · Mediator",
+    "sections": [
+      {
+        "title": "Avoid feedback cycles",
+        "note": "When the mediator updates a control, decide whether the update should generate another change notification.",
+        "url": "https://refactoring.guru/design-patterns/mediator"
+      },
+      {
+        "title": "Compare with a facade",
+        "note": "A facade gives clients a simpler entry to a subsystem. A mediator governs interactions among the participants themselves.",
+        "url": "https://refactoring.guru/design-patterns/observer"
+      }
+    ],
+    "related": [
+      "pattern-observer",
+      "pattern-facade"
+    ],
+    "execution": {
+      "principle": "The mediator combines facts that no individual control owns. With two Boolean inputs, exactly one of four combinations enables submission. That gives a small, exhaustive test plan.",
+      "lines": [
+        "enabled ← false AND false → false",
+        "enabled ← true AND false → false",
+        "enabled ← true AND true → true"
+      ]
+    }
+  },
+  {
+    "slug": "pattern-chain",
+    "title": "Chain of Responsibility",
+    "track": "design-patterns",
+    "order": 10,
+    "illustration": "flow",
+    "summary": "Pass a request through ordered handlers until the handling policy says to stop.",
+    "idea": "Each handler decides whether to act, forward or stop. The sender knows the first handler. The chain configuration describes priority and delegates the choice of receiver to the handlers.",
+    "guide": {
+      "heading": "Make stopping explicit",
+      "paragraphs": [
+        "A support dispatcher tries a local rule, a specialist and then general intake. A first-match chain stops at the first handler that accepts responsibility. A processing pipeline can instead let multiple handlers transform a request before forwarding it.",
+        "Give an unhandled request a visible outcome. Test order because moving a broad rule ahead of a narrow one can make the narrow rule unreachable. Preserve a trace of which handler decided and why."
+      ],
+      "question": "Why define a fallback?",
+      "answer": "Without a final disposition a request that matches no handler could disappear without a response or an owner.",
+      "terms": [
+        "Chain of responsibility",
+        "Command"
+      ]
+    },
+    "scenario": "Route a billing question",
+    "steps": [
+      {
+        "label": "Try a local rule",
+        "detail": "The local handler accepts only password questions. It passes this billing request onward."
+      },
+      {
+        "label": "Find the owner",
+        "detail": "The billing specialist recognizes the invoice category and accepts the request."
+      },
+      {
+        "label": "Skip the fallback",
+        "detail": "No general intake ticket is created because this chain stops after the first match."
+      }
+    ],
+    "tradeoff": "A chain can hide control flow. An explicit decision table may be easier to inspect when rules are few and stable.",
+    "source": "https://refactoring.guru/design-patterns/chain-of-responsibility",
+    "sourceTitle": "Refactoring.Guru · Chain Of Responsibility",
+    "sections": [
+      {
+        "title": "Define continuation",
+        "note": "A handler that both accepts and forwards may duplicate work. State whether the chain permits multiple recipients.",
+        "url": "https://refactoring.guru/design-patterns/chain-of-responsibility"
+      },
+      {
+        "title": "Check short circuits",
+        "note": "Test that later handlers receive no request after an early rejection or successful first match.",
+        "url": "https://refactoring.guru/design-patterns/command"
+      }
+    ],
+    "related": [
+      "pattern-command",
+      "pattern-decorator"
+    ],
+    "execution": {
+      "principle": "This chain short-circuits at the first handler that takes ownership. Moving a general handler ahead of a specialist would change the result for every request both can accept.",
+      "lines": [
+        "Local.handle(invoice) → pass",
+        "Billing.handle(invoice) → accepted",
+        "if accepted then return before Intake"
+      ]
+    }
+  },
+  {
+    "slug": "pattern-iterator",
+    "title": "Iterator",
+    "track": "design-patterns",
+    "order": 11,
+    "illustration": "tape",
+    "summary": "Traverse a collection using a cursor while hiding its internal representation.",
+    "idea": "An iterator owns traversal progress and exposes the next element or an end signal. It lets callers consume a collection without knowing how an array, tree or paged response stores the elements.",
+    "guide": {
+      "heading": "Keep progress local",
+      "paragraphs": [
+        "Two consumers can hold independent iterators over the same collection. Each tracks its own position. A tree iterator might use an internal stack while a list iterator needs only an index.",
+        "Decide whether iteration sees a stable snapshot, tolerates mutation or fails when the collection changes. A remote iterator also needs distinct outcomes for end of data and a failed fetch."
+      ],
+      "question": "Why keep the cursor off the collection?",
+      "answer": "One shared cursor makes one consumer’s progress alter another’s. Separate iterators support nested and concurrent traversals.",
+      "terms": [
+        "Iterator",
+        "Cursor"
+      ]
+    },
+    "scenario": "Walk the same list twice",
+    "steps": [
+      {
+        "label": "Read once",
+        "detail": "A reads red. Its next position is green. B has not started."
+      },
+      {
+        "label": "Advance again",
+        "detail": "A consumes green and advances to blue. B still points at red."
+      },
+      {
+        "label": "Start the second reader",
+        "detail": "B reads red and advances to green. A remains ready to read blue."
+      }
+    ],
+    "tradeoff": "A lazy iterator may retain a file, cursor or database transaction. Release it when the caller stops early.",
+    "source": "https://refactoring.guru/design-patterns/iterator",
+    "sourceTitle": "Refactoring.Guru · Iterator",
+    "sections": [
+      {
+        "title": "Choose a traversal",
+        "note": "Breadth-first and depth-first order can expose the same next operation while retaining different internal state.",
+        "url": "https://refactoring.guru/design-patterns/iterator"
+      },
+      {
+        "title": "Bound resource lifetime",
+        "note": "Close a remote cursor explicitly when a consumer breaks out of a loop before exhaustion.",
+        "url": "https://refactoring.guru/design-patterns/composite"
+      }
+    ],
+    "related": [
+      "pattern-composite",
+      "pattern-visitor"
+    ],
+    "execution": {
+      "principle": "Each cursor stores its own next position. Sharing the collection is safe for these reads because neither reader changes it. Sharing the cursor would couple the two traversals.",
+      "lines": [
+        "A.next() → \"red\"   · A at 1, B at 0",
+        "A.next() → \"green\" · A at 2, B at 0",
+        "B.next() → \"red\"   · A at 2, B at 1"
+      ]
+    }
+  },
+  {
+    "slug": "pattern-visitor",
+    "title": "Visitor",
+    "track": "design-patterns",
+    "order": 12,
+    "illustration": "partition",
+    "summary": "Add operations across a stable family of element types without embedding every operation in every element.",
+    "idea": "A visitor groups the behavior for one operation across several element types. An element accepts the visitor and selects the method for its own concrete type. This is a common implementation of double dispatch.",
+    "guide": {
+      "heading": "Choose the axis that changes",
+      "paragraphs": [
+        "A document contains text and images. A word-count visitor counts words in text and returns zero for an image. An export visitor instead emits markup for both. Traversal can be owned by the document or by the visitor.",
+        "Adding a new visitor leaves existing elements alone when their accept protocol is stable. Adding a new element kind usually requires updating the visitor interface and every operation that needs to understand that kind."
+      ],
+      "question": "When is Visitor a poor fit?",
+      "answer": "If new element kinds arrive constantly, updating every visitor can cost more than placing a few stable operations on each element.",
+      "terms": [
+        "Visitor",
+        "Double dispatch"
+      ]
+    },
+    "scenario": "Count a mixed document",
+    "steps": [
+      {
+        "label": "Visit a title",
+        "detail": "The text element “Field notes” calls the counter’s text method, which adds two words."
+      },
+      {
+        "label": "Visit an image",
+        "detail": "The image selects the image method. This counting policy ignores images and their metadata."
+      },
+      {
+        "label": "Visit the body",
+        "detail": "A final text element contains three words. The visitor now holds five."
+      }
+    ],
+    "tradeoff": "A visitor may pressure elements to expose internals. Offer the narrow observations the operations need and preserve element invariants.",
+    "source": "https://refactoring.guru/design-patterns/visitor",
+    "sourceTitle": "Refactoring.Guru · Visitor",
+    "sections": [
+      {
+        "title": "Define traversal ownership",
+        "note": "If both the tree and visitor recurse into children, elements can be processed twice. Assign recursion to one participant.",
+        "url": "https://refactoring.guru/design-patterns/visitor"
+      },
+      {
+        "title": "Compare with Iterator",
+        "note": "An iterator supplies elements in an order. A visitor selects what an operation does for each type of element.",
+        "url": "https://refactoring.guru/design-patterns/composite"
+      }
+    ],
+    "related": [
+      "pattern-composite",
+      "pattern-interpreter"
+    ],
+    "execution": {
+      "principle": "Double dispatch uses two choices. The element type selects the visit method, then the visitor implementation supplies that operation. Adding an element type creates work for each visitor.",
+      "lines": [
+        "title.accept(counter) → visitText(\"Field notes\") → 2",
+        "image.accept(counter) → visitImage(image) → 0",
+        "body.accept(counter) → visitText(body.text) → 3"
+      ]
+    }
+  },
+  {
+    "slug": "pattern-template-method",
+    "title": "Template Method",
+    "track": "design-patterns",
+    "order": 13,
+    "illustration": "flow",
+    "summary": "Fix the order of an algorithm and let subclasses specialize selected steps.",
+    "idea": "A base class implements the overall operation. It calls required methods and optional hooks at defined points. Subclasses customize those points while callers invoke the same template method.",
+    "guide": {
+      "heading": "Protect the skeleton",
+      "paragraphs": [
+        "A file importer opens a source, parses records, validates them and commits accepted data. CSV and JSON subclasses implement parsing. The base class owns validation order, cleanup and the rule that invalid records never reach commit.",
+        "Document what each hook may assume and change. If a subclass can replace the entire template, its invariants may disappear. Use composition when callers need to combine several behaviors independently at runtime."
+      ],
+      "question": "What distinguishes this pattern from Strategy?",
+      "answer": "Template Method uses a base algorithm and overrides selected steps through inheritance. Strategy delegates a replaceable operation to a collaborator.",
+      "terms": [
+        "Template method",
+        "Hook"
+      ]
+    },
+    "scenario": "Import a CSV file",
+    "steps": [
+      {
+        "label": "Open once",
+        "detail": "The shared template opens the source and arranges cleanup even if parsing fails."
+      },
+      {
+        "label": "Delegate parsing",
+        "detail": "The CSV subclass interprets two rows. Control returns to the base method with normalized records."
+      },
+      {
+        "label": "Validate centrally",
+        "detail": "Both rows pass the common checks. Only then does the shared template commit them."
+      }
+    ],
+    "tradeoff": "Subclass hooks create a dependency on calling order. Changing the template can break a subclass even if method signatures stay stable.",
+    "source": "https://refactoring.guru/design-patterns/template-method",
+    "sourceTitle": "Refactoring.Guru · Template Method",
+    "sections": [
+      {
+        "title": "Define optional behavior",
+        "note": "A reporting hook can default to doing nothing. A required parsing method must supply a representation the template understands.",
+        "url": "https://refactoring.guru/design-patterns/template-method"
+      },
+      {
+        "title": "Test order",
+        "note": "Verify that failure skips commit and still performs cleanup for every supported subclass.",
+        "url": "https://refactoring.guru/design-patterns/strategy"
+      }
+    ],
+    "related": [
+      "pattern-strategy",
+      "pattern-builder"
+    ],
+    "execution": {
+      "principle": "The superclass owns the ordering constraint. A subclass supplies parsing behavior but cannot bypass the common validation step when using the fixed import method.",
+      "lines": [
+        "source ← openWithCleanup(file)",
+        "rows ← parse(source) → two CSV records",
+        "if valid(rows) then commit(rows)"
+      ]
+    }
+  },
+  {
+    "slug": "pattern-memento",
+    "title": "Memento",
+    "track": "design-patterns",
+    "order": 14,
+    "illustration": "memory",
+    "summary": "Restore an earlier state while keeping an object’s internal representation private.",
+    "idea": "The originator creates a snapshot of its own state. A caretaker keeps the snapshot and later returns it. The originator understands how to restore it. The caretaker needs no direct access to the saved internals.",
+    "guide": {
+      "heading": "Capture the right boundary",
+      "paragraphs": [
+        "An editor snapshot may include text, cursor and selection. If a snapshot holds mutable references into the live document, later edits can silently change the saved past. Use immutable data, structural sharing or a suitable copy.",
+        "A caretaker can keep a bounded undo stack. Restoring local state does not reverse external work such as sending a message. Store independent compensation rules for those effects."
+      ],
+      "question": "Who understands the snapshot format?",
+      "answer": "The originator that owns the invariants. The caretaker can store and return the snapshot without knowing its internal fields.",
+      "terms": [
+        "Memento",
+        "Snapshot"
+      ]
+    },
+    "scenario": "Undo an edit",
+    "steps": [
+      {
+        "label": "Save the original",
+        "detail": "The editor stores text AB and cursor position 2 in an opaque memento."
+      },
+      {
+        "label": "Modify the live document",
+        "detail": "Typing C produces ABC. The independent snapshot still represents AB."
+      },
+      {
+        "label": "Restore the snapshot",
+        "detail": "The caretaker returns the memento. The editor restores both the original text and the cursor."
+      }
+    ],
+    "tradeoff": "Full copies can be expensive. Persistent data structures can share unchanged parts, but history still needs a retention budget.",
+    "source": "https://refactoring.guru/design-patterns/memento",
+    "sourceTitle": "Refactoring.Guru · Memento",
+    "sections": [
+      {
+        "title": "Preserve consistency",
+        "note": "Save related fields from the same logical instant. Restoring text with a cursor from a different revision can be invalid.",
+        "url": "https://refactoring.guru/design-patterns/memento"
+      },
+      {
+        "title": "Compare with Command",
+        "note": "An inverse command records how to undo an effect. A memento retains the prior state needed to restore it.",
+        "url": "https://refactoring.guru/design-patterns/command"
+      }
+    ],
+    "related": [
+      "pattern-command",
+      "pattern-prototype"
+    ],
+    "execution": {
+      "principle": "A snapshot must contain all the state needed to restore the promised behavior. Restoring the characters alone would leave the cursor beyond the end of the original text.",
+      "lines": [
+        "saved ← editor.snapshot()    // AB, cursor 2",
+        "editor.type(\"C\")             // ABC, cursor 3",
+        "editor.restore(saved)        // AB, cursor 2"
+      ]
+    }
+  },
+  {
+    "slug": "pattern-interpreter",
+    "title": "Interpreter",
+    "track": "design-patterns",
+    "order": 15,
+    "illustration": "layers",
+    "summary": "Represent a small language as expression nodes and evaluate them against a context.",
+    "idea": "An interpreter gives each grammar rule a representation and a meaning. Terminal nodes supply values. Compound nodes combine subexpressions. A context supplies bindings such as the values of named variables.",
+    "guide": {
+      "heading": "Read an expression tree",
+      "paragraphs": [
+        "A parser turns input into a tree with precedence already resolved. To evaluate a sum, evaluate its left and right children and add their results. A variable node consults the current environment. The same tree can produce different answers under different bindings.",
+        "Define the language’s type rules, unknown-name behavior and evaluation order. Keep untrusted rules within a bounded, deliberately small language. General-purpose execution would give a simple expression much broader effects than intended."
+      ],
+      "question": "Where is multiplication precedence represented?",
+      "answer": "The parser places the product below the addition in the tree. Evaluation follows that structure without re-parsing operator order.",
+      "terms": [
+        "Expression tree",
+        "Interpreter"
+      ]
+    },
+    "scenario": "Evaluate x + 2 × 3",
+    "steps": [
+      {
+        "label": "Bind a variable",
+        "detail": "The environment maps x to 4. The left leaf of the addition returns 4."
+      },
+      {
+        "label": "Evaluate the product",
+        "detail": "Multiplication is grouped beneath addition. Its two literal children yield 2 and 3, so the product is 6."
+      },
+      {
+        "label": "Combine the children",
+        "detail": "The root addition receives 4 and 6 and produces 10."
+      }
+    ],
+    "tradeoff": "As a grammar grows, one node class per rule can become cumbersome. A parser generator or another execution representation may be preferable.",
+    "source": "https://craftinginterpreters.com/evaluating-expressions.html",
+    "sourceTitle": "Crafting Interpreters · Evaluating expressions",
+    "sections": [
+      {
+        "title": "Separate syntax and meaning",
+        "note": "Parsing establishes whether the input belongs to the language. Evaluation gives a valid representation a result or a defined runtime error.",
+        "url": "https://craftinginterpreters.com/evaluating-expressions.html"
+      },
+      {
+        "title": "Bound complexity",
+        "note": "Limit nesting and work per evaluation. Test an unknown variable and a type mismatch as well as valid arithmetic.",
+        "url": "https://refactoring.guru/design-patterns/composite"
+      }
+    ],
+    "related": [
+      "pattern-composite",
+      "pattern-visitor"
+    ],
+    "execution": {
+      "principle": "The tree encodes precedence. Putting multiplication below addition gives 10. Making addition the left child of multiplication would instead compute (4 + 2) × 3 = 18.",
+      "lines": [
+        "left ← Variable(\"x\").eval({x: 4}) → 4",
+        "right ← Multiply(2, 3).eval() → 6",
+        "Add(left, right).eval() → 10"
+      ]
+    }
+  },
+  {
+    "slug": "pattern-factory-method",
+    "title": "Factory Method",
+    "track": "design-patterns",
+    "order": 16,
+    "illustration": "flow",
+    "summary": "Let a subclass choose the concrete product used by a shared operation.",
+    "idea": "A creator defines a method that returns a product through a common interface. Its main operation calls that method. A subclass overrides the creation step while reusing the surrounding algorithm.",
+    "guide": {
+      "heading": "Separate use from construction",
+      "paragraphs": [
+        "A report exporter knows how to walk rows and finish a file. Its createWriter method supplies a writer. A CSV exporter returns a CSV writer and an HTML exporter returns an HTML writer. The common export loop never switches on the output type.",
+        "A function that selects an object from a parameter is often called a simple factory. The classic Factory Method variation moves that decision into an overridable creation method. Prefer a plain function when subclassing adds no value."
+      ],
+      "question": "Why does the base exporter depend on a writer interface?",
+      "answer": "A common set of operations lets it use each product without knowing which concrete writer the subclass created.",
+      "terms": [
+        "Factory method",
+        "Interface contract"
+      ]
+    },
+    "scenario": "Export one report",
+    "steps": [
+      {
+        "label": "Start the template",
+        "detail": "The client selects an HTML exporter and invokes its inherited export operation."
+      },
+      {
+        "label": "Create the writer",
+        "detail": "The shared code calls createWriter. Dynamic dispatch supplies an HTML writer."
+      },
+      {
+        "label": "Use the product",
+        "detail": "The base operation sends two rows through the writer interface and finalizes the document."
+      }
+    ],
+    "tradeoff": "A subclass per configuration can become excessive. Inject a constructor or function when creation is the only thing that varies.",
+    "source": "https://refactoring.guru/design-patterns/factory-method",
+    "sourceTitle": "Refactoring.Guru · Factory Method",
+    "sections": [
+      {
+        "title": "Define ownership",
+        "note": "Specify who closes a returned product and how construction failure reaches the caller.",
+        "url": "https://refactoring.guru/design-patterns/factory-method"
+      },
+      {
+        "title": "Compare with Abstract Factory",
+        "note": "Factory Method varies a creation operation. Abstract Factory groups several operations that create compatible products.",
+        "url": "https://refactoring.guru/design-patterns/abstract-factory"
+      }
+    ],
+    "related": [
+      "pattern-abstract-factory",
+      "pattern-template-method"
+    ],
+    "execution": {
+      "principle": "The inherited operation depends on the writer interface. A subclass overrides the creation step, which lets the same export algorithm run with a different concrete product.",
+      "lines": [
+        "HTMLExporter.export(rows)",
+        "writer ← self.createWriter() → HTMLWriter",
+        "writer.write(rows) then writer.finish()"
+      ]
+    }
+  },
+  {
+    "slug": "pattern-abstract-factory",
+    "title": "Abstract Factory",
+    "track": "design-patterns",
+    "order": 17,
+    "illustration": "layers",
+    "summary": "Create a compatible family of products through one selected factory.",
+    "idea": "An abstract factory groups creation operations for related product types. Selecting a concrete factory selects a family. The client uses product interfaces so it can switch families without changing its assembly logic.",
+    "guide": {
+      "heading": "Think in a product matrix",
+      "paragraphs": [
+        "Imagine columns for a button and a menu and rows for light and dark themes. A light factory supplies the entire light row. A dark factory supplies the dark row. The client requests both products from the same selected factory.",
+        "Adding another theme adds a row with implementations for every product. Adding a slider adds a column, which changes the common factory contract and usually every existing family. Choose this pattern when families change more often than product types."
+      ],
+      "question": "What is the cost of introducing another product type?",
+      "answer": "Each concrete factory must implement the new creation operation or inherit a meaningful default, and consumers must understand the new product.",
+      "terms": [
+        "Abstract factory",
+        "Factory method"
+      ]
+    },
+    "scenario": "Assemble a themed dialog",
+    "steps": [
+      {
+        "label": "Choose a family",
+        "detail": "The application selects Dark once and hands that factory to the dialog."
+      },
+      {
+        "label": "Create a button",
+        "detail": "The dialog requests a button through the shared contract. The selected family supplies a dark button."
+      },
+      {
+        "label": "Pair a menu",
+        "detail": "The same factory creates a matching dark menu. The dialog does not construct theme-specific classes."
+      }
+    ],
+    "tradeoff": "A factory makes compatible creation convenient. Clients can still mix products if they bypass the chosen family or retain items from an older selection.",
+    "source": "https://refactoring.guru/design-patterns/abstract-factory",
+    "sourceTitle": "Refactoring.Guru · Abstract Factory",
+    "sections": [
+      {
+        "title": "Identify family rules",
+        "note": "Write down which products must work together and why. Without a compatibility rule, independent constructors may be enough.",
+        "url": "https://refactoring.guru/design-patterns/abstract-factory"
+      },
+      {
+        "title": "Test the matrix",
+        "note": "Create each product through each family and run shared behavior and compatibility checks.",
+        "url": "https://refactoring.guru/design-patterns/factory-method"
+      }
+    ],
+    "related": [
+      "pattern-factory-method",
+      "pattern-builder"
+    ],
+    "execution": {
+      "principle": "The unit of substitution is an entire family. Passing a single factory to the dialog keeps the button and menu consistent even when the selection happens at runtime.",
+      "lines": [
+        "factory ← DarkThemeFactory()",
+        "button ← factory.createButton() → DarkButton",
+        "menu ← factory.createMenu() → DarkMenu"
+      ]
+    }
+  },
+  {
+    "slug": "pattern-builder",
+    "title": "Builder",
+    "track": "design-patterns",
+    "order": 18,
+    "illustration": "layers",
+    "summary": "Construct a complex result in deliberate steps and validate it before publication.",
+    "idea": "A builder holds intermediate construction state. A client or optional director supplies steps. A final operation validates the combination and returns the finished product. This keeps incomplete objects away from normal users of the product.",
+    "guide": {
+      "heading": "Distinguish optional settings from invariants",
+      "paragraphs": [
+        "A report builder accepts a title, sections and an optional chart. The final report must contain a title and at least one section. During construction those fields can be incomplete. Build checks the whole combination before exposing it.",
+        "A fluent chain of method calls is one possible interface. The main benefit is control over assembly, validation and the boundary between temporary and finished state. Freeze or copy mutable parts when publishing the product."
+      ],
+      "question": "Why copy a mutable section list during build?",
+      "answer": "Future changes to the builder must not silently alter a report that was already validated and handed to another caller.",
+      "terms": [
+        "Builder",
+        "Invariant"
+      ]
+    },
+    "scenario": "Assemble a report",
+    "steps": [
+      {
+        "label": "Set the title",
+        "detail": "The builder receives “May”. A report with no sections cannot yet be published."
+      },
+      {
+        "label": "Add content",
+        "detail": "The client adds Sales and Returns. Both required conditions now hold."
+      },
+      {
+        "label": "Build once",
+        "detail": "Build validates the fields and returns an immutable report with two sections."
+      }
+    ],
+    "tradeoff": "A builder for a few independent fields can add ceremony. Named parameters or a small validated constructor may be clearer.",
+    "source": "https://refactoring.guru/design-patterns/builder",
+    "sourceTitle": "Refactoring.Guru · Builder",
+    "sections": [
+      {
+        "title": "Control reuse",
+        "note": "Decide whether build clears accumulated fields or leaves a reusable template. Make one choice explicit to avoid carrying data across requests.",
+        "url": "https://refactoring.guru/design-patterns/builder"
+      },
+      {
+        "title": "Try a director",
+        "note": "When the same ordered recipe appears in several clients, move the sequence into a director and let builders vary the representation.",
+        "url": "https://refactoring.guru/design-patterns/abstract-factory"
+      }
+    ],
+    "related": [
+      "pattern-abstract-factory",
+      "pattern-prototype"
+    ],
+    "execution": {
+      "principle": "The builder permits incomplete intermediate values. The build operation is the boundary where a title and at least one section become mandatory, and the result gets its own immutable data.",
+      "lines": [
+        "draft ← ReportBuilder().title(\"May\")",
+        "draft.add(\"Sales\").add(\"Returns\")",
+        "report ← draft.build() → frozen report"
+      ]
+    }
+  },
+  {
+    "slug": "pattern-prototype",
+    "title": "Prototype",
+    "track": "design-patterns",
+    "order": 19,
+    "illustration": "replication",
+    "summary": "Create a new object from an existing example with explicit rules for what is shared.",
+    "idea": "A prototype is a configured object used as a starting point for another. A copying operation can preserve expensive configuration while giving the new object an independent identity.",
+    "guide": {
+      "heading": "Choose a copy boundary",
+      "paragraphs": [
+        "A drawing editor duplicates a shape with geometry, color and a font. Copy the editable geometry so changes remain local. Sharing an immutable font description avoids duplicating data that cannot change.",
+        "A shallow copy reuses referenced objects. A recursive copy must handle cycles, shared subgraphs and resources that cannot simply be duplicated. Name which fields are reset, cloned, shared or re-created rather than promising an unspecified deep copy."
+      ],
+      "question": "How does Prototype differ from Memento?",
+      "answer": "Prototype produces a new object based on another. Memento captures state so an owner can restore an earlier version.",
+      "terms": [
+        "Prototype",
+        "Shallow copy"
+      ]
+    },
+    "scenario": "Duplicate a shape",
+    "steps": [
+      {
+        "label": "Choose the prototype",
+        "detail": "Shape A is ten units wide and uses immutable font F. Its width can be edited."
+      },
+      {
+        "label": "Copy its geometry",
+        "detail": "Create shape B with new editable geometry and a reference to the same immutable font."
+      },
+      {
+        "label": "Resize the copy",
+        "detail": "B becomes sixteen units wide. A remains ten because the editable geometry was copied."
+      }
+    ],
+    "tradeoff": "Copying identifiers, open handles or subscriptions can make two objects compete for the same external resource. Rebind them deliberately.",
+    "source": "https://refactoring.guru/design-patterns/prototype",
+    "sourceTitle": "Refactoring.Guru · Prototype",
+    "sections": [
+      {
+        "title": "Check aliases",
+        "note": "Where two fields pointed at the same child, decide whether the copy should preserve that relationship.",
+        "url": "https://refactoring.guru/design-patterns/prototype"
+      },
+      {
+        "title": "Test independence",
+        "note": "Mutate each editable field on the duplicate and assert that the prototype remains unchanged.",
+        "url": "https://refactoring.guru/design-patterns/memento"
+      }
+    ],
+    "related": [
+      "pattern-builder",
+      "pattern-memento"
+    ],
+    "execution": {
+      "principle": "Copy policy follows ownership. Editable geometry needs a separate identity. An immutable font can have the same identity in both shapes without coupling their edits.",
+      "lines": [
+        "A ← Shape(width=10, font=F)",
+        "B ← A.clone(copyGeometry=true, shareFont=true)",
+        "B.width ← 16  // A.width is still 10"
+      ]
+    }
+  },
+  {
+    "slug": "pattern-singleton",
+    "title": "Singleton and lifetime scope",
+    "track": "design-patterns",
+    "order": 20,
+    "illustration": "scope",
+    "summary": "Understand what one shared instance means across callers, processes and tests.",
+    "idea": "The classic Singleton controls construction and exposes a shared instance through a known access point. Its guarantee is bounded by the runtime that owns the instance. A second process usually has a separate copy.",
+    "guide": {
+      "heading": "Name the lifetime and owner",
+      "paragraphs": [
+        "Two handlers in one application can reuse a configuration registry. A thread-safe initialization mechanism prevents competing constructors from publishing different instances. It does not make subsequent mutations of that registry safe.",
+        "A dependency container can also create one instance per application and pass it explicitly to consumers. This separates the lifetime decision from global access and makes isolated tests easier. A cluster-wide leader needs a distributed coordination mechanism."
+      ],
+      "question": "Why is safe construction insufficient for concurrent use?",
+      "answer": "After construction, callers can still race on mutable fields. The object needs synchronization or a design based on immutable state.",
+      "terms": [
+        "Singleton",
+        "Isolation"
+      ]
+    },
+    "scenario": "Count registries across processes",
+    "steps": [
+      {
+        "label": "Initialize lazily",
+        "detail": "The first handler in process A requests the registry and constructs instance R1."
+      },
+      {
+        "label": "Reuse the reference",
+        "detail": "A second handler in the same scope receives R1. Both handlers see the same object."
+      },
+      {
+        "label": "Start a second process",
+        "detail": "Process B has independent memory and initializes R2. Each process has one registry and there are two overall."
+      }
+    ],
+    "tradeoff": "Shared mutable state can make test order observable and hide dependencies. Prefer explicit injection when clients do not need global lookup.",
+    "source": "https://refactoring.guru/design-patterns/singleton",
+    "sourceTitle": "Refactoring.Guru · Singleton",
+    "sections": [
+      {
+        "title": "Define shutdown",
+        "note": "Assign one owner to close shared resources after the last dependent has stopped using them.",
+        "url": "https://refactoring.guru/design-patterns/singleton"
+      },
+      {
+        "title": "Avoid accidental coordination",
+        "note": "A process-local counter cannot allocate globally unique sequence numbers without an additional scheme that separates or coordinates processes.",
+        "url": "https://refactoring.guru/design-patterns/catalog"
+      }
+    ],
+    "related": [
+      "pattern-factory-method",
+      "design-boundaries"
+    ],
+    "execution": {
+      "principle": "A singleton limits the number of instances within a defined scope. Local identity equality between references proves nothing about instances in another address space.",
+      "lines": [
+        "A.registry() → R1",
+        "A.registry() → R1 again",
+        "B.registry() → R2"
+      ]
+    }
+  },
+  {
+    "slug": "pattern-adapter",
+    "title": "Adapter",
+    "track": "design-patterns",
+    "order": 21,
+    "illustration": "flow",
+    "summary": "Translate an existing component into the contract a client expects.",
+    "idea": "An adapter implements the target interface and delegates to an incompatible service. The value is in translating meaning as well as names. Units, defaults, errors and timing can differ even when the same fields appear on both sides.",
+    "guide": {
+      "heading": "Preserve the client’s assumptions",
+      "paragraphs": [
+        "A weather panel expects degrees Celsius. A legacy sensor reports Fahrenheit. An object adapter holds the sensor, requests a reading and converts it with (F − 32) × 5/9. The panel continues to depend on its original Celsius interface.",
+        "The sensor may return a sentinel when offline. Check that condition before converting, then use the target interface’s missing-value behavior. An adapter that blindly converts every number can turn an unavailable reading into a believable observation."
+      ],
+      "question": "How does Adapter differ from Facade?",
+      "answer": "Adapter satisfies a pre-existing target contract. Facade defines a simpler entry point for a subsystem that may already be compatible.",
+      "terms": [
+        "Adapter",
+        "Interface contract"
+      ]
+    },
+    "scenario": "Translate a sensor reading",
+    "steps": [
+      {
+        "label": "Read the source",
+        "detail": "The old device returns 68 degrees Fahrenheit. The panel accepts only Celsius."
+      },
+      {
+        "label": "Convert units",
+        "detail": "Subtract 32 to get 36. Multiply by five ninths to obtain twenty."
+      },
+      {
+        "label": "Return the target shape",
+        "detail": "The adapter supplies a Celsius reading through the panel’s interface. No device-specific rule enters the panel."
+      }
+    ],
+    "tradeoff": "When the source cannot meet the target’s behavioral guarantees, expose the limitation. Renaming a method cannot create missing consistency or timing guarantees.",
+    "source": "https://refactoring.guru/design-patterns/adapter",
+    "sourceTitle": "Refactoring.Guru · Adapter",
+    "sections": [
+      {
+        "title": "Test the edges",
+        "note": "Cover missing values, negative readings, rounding and overflow. Use known conversion pairs to verify both directions.",
+        "url": "https://refactoring.guru/design-patterns/adapter"
+      },
+      {
+        "title": "Prefer a narrow boundary",
+        "note": "Keep device-specific data mapping in one place so replacing the sensor does not change every display.",
+        "url": "https://refactoring.guru/design-patterns/facade"
+      }
+    ],
+    "related": [
+      "pattern-facade",
+      "pattern-bridge"
+    ],
+    "execution": {
+      "principle": "The adapter preserves the physical quantity while changing its representation. The client can rely on the Celsius contract without knowing the sensor’s units.",
+      "lines": [
+        "fahrenheit ← device.read() → 68",
+        "celsius ← (fahrenheit − 32) × 5 / 9 → 20",
+        "panel.display(Celsius(celsius))"
+      ]
+    }
+  },
+  {
+    "slug": "pattern-facade",
+    "title": "Facade",
+    "track": "design-patterns",
+    "order": 22,
+    "illustration": "layers",
+    "summary": "Expose a straightforward operation over several cooperating components.",
+    "idea": "A facade gives clients a higher-level entry point into a subsystem. It knows the common sequence of lower-level calls and can provide useful defaults. The subsystem can remain available for more specialized clients.",
+    "guide": {
+      "heading": "Hide coordination that belongs together",
+      "paragraphs": [
+        "A thumbnail facade accepts a source and requested size. It selects a decoder, resizes the image and encodes the result. Client code can request a thumbnail without coordinating three separate libraries.",
+        "The facade owns the sequence and cleanup policy, while each library owns its own algorithm. Preserve meaningful failure distinctions. A corrupt source, unsupported format and temporary storage failure may require different caller responses."
+      ],
+      "question": "Must subsystem classes know about the facade?",
+      "answer": "No. A facade can depend on existing subsystem interfaces while those components remain unaware of the simpler entry point.",
+      "terms": [
+        "Facade",
+        "Interface contract"
+      ]
+    },
+    "scenario": "Create a thumbnail",
+    "steps": [
+      {
+        "label": "Decode the file",
+        "detail": "The client makes one thumbnail request. The facade opens the source and decodes an image 800 pixels wide."
+      },
+      {
+        "label": "Resize the pixels",
+        "detail": "The facade asks a resizer for width 200 and preserves the aspect ratio."
+      },
+      {
+        "label": "Encode the result",
+        "detail": "An encoder produces the final image. The facade releases its temporary buffers and returns the bytes."
+      }
+    ],
+    "tradeoff": "Combining unrelated use cases behind one class creates a new dependency bottleneck. Keep each facade focused on a coherent task.",
+    "source": "https://refactoring.guru/design-patterns/facade",
+    "sourceTitle": "Refactoring.Guru · Facade",
+    "sections": [
+      {
+        "title": "Preserve advanced access",
+        "note": "Offer a lower-level route for specialized clients when appropriate. A convenient facade does not imply that every other interface must disappear.",
+        "url": "https://refactoring.guru/design-patterns/facade"
+      },
+      {
+        "title": "Compare with Mediator",
+        "note": "A mediator coordinates how peers interact. A facade primarily simplifies what an external caller must know.",
+        "url": "https://refactoring.guru/design-patterns/adapter"
+      }
+    ],
+    "related": [
+      "pattern-adapter",
+      "pattern-mediator"
+    ],
+    "execution": {
+      "principle": "A facade sets the boundary of a common use case. The caller specifies the desired result and the facade owns the sequence, temporary resources and cleanup.",
+      "lines": [
+        "pixels ← decode(source) → width 800",
+        "small ← resizeKeepingRatio(pixels, width=200)",
+        "return encode(small) with buffer cleanup"
+      ]
+    }
+  },
+  {
+    "slug": "pattern-decorator",
+    "title": "Decorator",
+    "track": "design-patterns",
+    "order": 23,
+    "illustration": "layers",
+    "summary": "Compose behavior by wrapping an object in others that implement the same interface.",
+    "idea": "A decorator accepts a component, presents its contract and delegates the operation with additional behavior before or after the call. Nested wrappers compose at runtime. Their order becomes part of the result.",
+    "guide": {
+      "heading": "Trace the call and the return",
+      "paragraphs": [
+        "A byte writer can be wrapped by a compressor and a counter. If the counter sits outside the compressor it sees the input bytes. If it sits inside it measures the compressed bytes forwarded to the destination.",
+        "The caller still sees a writer. Each wrapper must preserve the contract for partial writes, errors, flushing and close. A wrapper that forgets to forward a final flush can silently lose buffered data."
+      ],
+      "question": "Why use the same interface on the wrapper?",
+      "answer": "It lets another decorator wrap the result and allows existing clients to use the composition without learning each layer.",
+      "terms": [
+        "Decorator",
+        "Interface contract"
+      ]
+    },
+    "scenario": "Count compressed bytes",
+    "steps": [
+      {
+        "label": "Receive the payload",
+        "detail": "A compressor receives a 100-byte message. The counting writer is inside the compressor."
+      },
+      {
+        "label": "Forward compressed data",
+        "detail": "Assume this payload compresses to 40 bytes. The inner counter receives those 40 bytes."
+      },
+      {
+        "label": "Write to storage",
+        "detail": "The counter forwards the same 40 bytes to the destination. The recorded total describes stored output."
+      }
+    ],
+    "tradeoff": "Many wrappers make behavior depend on construction order. Name the full stack and test the order on failure as well as success.",
+    "source": "https://refactoring.guru/design-patterns/decorator",
+    "sourceTitle": "Refactoring.Guru · Decorator",
+    "sections": [
+      {
+        "title": "Define resource ownership",
+        "note": "Decide whether closing a wrapper closes its child. Make repeated cleanup safe under the chosen contract.",
+        "url": "https://refactoring.guru/design-patterns/decorator"
+      },
+      {
+        "title": "Compare with Proxy",
+        "note": "A proxy governs access to another object. A decorator adds a responsibility that can be combined with other wrappers.",
+        "url": "https://refactoring.guru/design-patterns/proxy"
+      }
+    ],
+    "related": [
+      "pattern-proxy",
+      "pattern-chain"
+    ],
+    "execution": {
+      "principle": "Wrapper composition is order-sensitive. Counting after compression measures bytes sent to storage. Counting before compression measures the original payload. Both orders preserve the writer interface.",
+      "lines": [
+        "writer ← Compress(Count(Store))",
+        "writer.write(payload) → Count receives 40 bytes",
+        "count ← count + 40 then Store.write(compressed)"
+      ]
+    }
+  },
+  {
+    "slug": "pattern-proxy",
+    "title": "Proxy",
+    "track": "design-patterns",
+    "order": 24,
+    "illustration": "shield",
+    "summary": "Put a stand-in in front of a resource to control access, loading or communication.",
+    "idea": "A proxy presents a service interface while mediating access to a real subject. It can postpone an expensive load, enforce access checks or contact a remote process. The client sees the same operations under a stated contract.",
+    "guide": {
+      "heading": "Control when the real work happens",
+      "paragraphs": [
+        "A document viewer creates lightweight image proxies when opening a large report. Metadata allows layout without loading every image. The first draw requests the real pixels and retains them for subsequent draws under a memory policy.",
+        "Check access on each protected operation. A warm cache does not imply the current viewer can read the content. Remote proxies also expose latency and failure modes that local callers need to understand."
+      ],
+      "question": "How is a proxy different from an adapter?",
+      "answer": "The proxy generally preserves the subject’s interface and controls access. An adapter changes the interface to satisfy another contract.",
+      "terms": [
+        "Proxy",
+        "Cache hit ratio"
+      ]
+    },
+    "scenario": "Load an image on demand",
+    "steps": [
+      {
+        "label": "Create a stand-in",
+        "detail": "Opening a page creates a proxy with image dimensions. The original pixels are still on disk."
+      },
+      {
+        "label": "Draw on demand",
+        "detail": "The first authorized draw loads and decodes the image. The proxy retains a reference to the result."
+      },
+      {
+        "label": "Draw again",
+        "detail": "A second authorized draw reuses the same valid image. No additional load occurs."
+      }
+    ],
+    "tradeoff": "Deferring work makes the first access more expensive. Duplicate loads can occur if concurrent callers race to initialize the same resource.",
+    "source": "https://refactoring.guru/design-patterns/proxy",
+    "sourceTitle": "Refactoring.Guru · Proxy",
+    "sections": [
+      {
+        "title": "Measure first access",
+        "note": "Report the initial load separately from later hits. Otherwise a high hit rate can conceal a slow first interaction.",
+        "url": "https://refactoring.guru/design-patterns/proxy"
+      },
+      {
+        "title": "Control stale data",
+        "note": "Bind cached values to source versions and define expiration. Reusing a proxy should not imply that its data stays current forever.",
+        "url": "https://refactoring.guru/design-patterns/decorator"
+      }
+    ],
+    "related": [
+      "pattern-decorator",
+      "design-caching"
+    ],
+    "execution": {
+      "principle": "Both objects support draw. The proxy controls acquisition of the expensive object. In this example it authorizes each call, including cache hits, before handing off to the image.",
+      "lines": [
+        "view ← ImageProxy(path, dimensions)",
+        "view.draw() → authorize → load → draw",
+        "view.draw() → authorize → reuse → draw"
+      ]
+    }
+  },
+  {
+    "slug": "pattern-composite",
+    "title": "Composite",
+    "track": "design-patterns",
+    "order": 25,
+    "illustration": "cluster",
+    "summary": "Treat a leaf and a group uniformly when an operation has a meaningful recursive definition.",
+    "idea": "A component interface describes an operation shared by leaves and composites. A leaf answers directly. A composite combines results from children, which may themselves be groups. Clients can apply the operation at any subtree.",
+    "guide": {
+      "heading": "Define the aggregation rule",
+      "paragraphs": [
+        "A file reports its byte size. A directory returns the sum of its children’s reported sizes. The same size operation works at both levels because bytes have a clear combination rule. An empty directory contributes zero in this simplified model.",
+        "Decide whether one child can belong to several parents. A shared node can be counted once per reference or once per identity. A cycle needs prevention or explicit detection. The simple recursive algorithm assumes a finite tree."
+      ],
+      "question": "What changes if symbolic links can form cycles?",
+      "answer": "The traversal needs a policy for following links and detecting previously visited identities to avoid unbounded recursion.",
+      "terms": [
+        "Composite",
+        "Leaf"
+      ]
+    },
+    "scenario": "Sum a folder tree",
+    "steps": [
+      {
+        "label": "Read a leaf",
+        "detail": "A reports 4 MB. Folder B has two children whose sizes remain to be aggregated."
+      },
+      {
+        "label": "Combine the subtree",
+        "detail": "B contains files of 2 and 3 MB. Its size operation returns their sum, 5 MB."
+      },
+      {
+        "label": "Combine the root",
+        "detail": "The root adds A and B exactly once. Its total is 9 MB, excluding directory metadata."
+      }
+    ],
+    "tradeoff": "A uniform interface can tempt designers to give leaves meaningless child-management operations. Keep mutation methods on groups when possible.",
+    "source": "https://refactoring.guru/design-patterns/composite",
+    "sourceTitle": "Refactoring.Guru · Composite",
+    "sections": [
+      {
+        "title": "Control depth",
+        "note": "For very deep structures, an explicit stack can avoid exhausting the call stack during recursive traversal.",
+        "url": "https://refactoring.guru/design-patterns/composite"
+      },
+      {
+        "title": "Cache aggregates carefully",
+        "note": "An edit to one leaf can invalidate every ancestor’s cached size. Keep a propagation or recomputation rule.",
+        "url": "https://refactoring.guru/design-patterns/visitor"
+      }
+    ],
+    "related": [
+      "pattern-visitor",
+      "pattern-iterator"
+    ],
+    "execution": {
+      "principle": "A leaf supplies the base case and a folder combines child results recursively. This sum assumes a tree. If the same file can appear under two paths, decide whether to count paths or unique files.",
+      "lines": [
+        "size(A) → 4 MB",
+        "size(B) → 2 MB + 3 MB = 5 MB",
+        "size(root) → size(A) + size(B) = 9 MB"
+      ]
+    }
+  },
+  {
+    "slug": "pattern-bridge",
+    "title": "Bridge",
+    "track": "design-patterns",
+    "order": 26,
+    "illustration": "partition",
+    "summary": "Let two dimensions of a design evolve independently by connecting them through composition.",
+    "idea": "A bridge separates a high-level abstraction from a lower-level implementation interface. Each side can have its own variations. A high-level object delegates primitive operations to the implementation it holds.",
+    "guide": {
+      "heading": "Replace a cross-product of classes",
+      "paragraphs": [
+        "Suppose circles and squares can be rendered as pixels or vector paths. A class per combination gives four shape-renderer classes. A shape hierarchy holding a renderer reference lets each shape express geometry through the same primitive drawing operations.",
+        "A new renderer implements those primitives once. A new shape uses the existing rendering operations. If a shape needs a capability missing from the bridge, the contract may need to grow. Independence depends on choosing the right primitive operations."
+      ],
+      "question": "How does Bridge differ from Adapter?",
+      "answer": "Bridge is designed to let two families evolve separately. Adapter reconciles an existing mismatch between contracts.",
+      "terms": [
+        "Bridge",
+        "Interface contract"
+      ]
+    },
+    "scenario": "Add a rendering backend",
+    "steps": [
+      {
+        "label": "Start with one backend",
+        "detail": "Circle and Square each delegate to the Raster renderer. Both use the same drawing contract."
+      },
+      {
+        "label": "Add a vector backend",
+        "detail": "A new Vector implementation supports the same primitives. Either shape can now use either renderer."
+      },
+      {
+        "label": "Add another shape",
+        "detail": "Triangle is implemented once against the renderer interface. Three shapes and two backends provide six combinations."
+      }
+    ],
+    "tradeoff": "A bridge adds an extra layer. It earns its cost when both dimensions vary independently and the common primitives remain stable.",
+    "source": "https://refactoring.guru/design-patterns/bridge",
+    "sourceTitle": "Refactoring.Guru · Bridge",
+    "sections": [
+      {
+        "title": "Test each side",
+        "note": "Use a recording renderer to check geometry. Test each backend against a shared suite of primitive operations.",
+        "url": "https://refactoring.guru/design-patterns/bridge"
+      },
+      {
+        "title": "Identify a leaky abstraction",
+        "note": "If every shape checks which backend is installed, the bridge may be missing a capability or combining incompatible implementations.",
+        "url": "https://refactoring.guru/design-patterns/adapter"
+      }
+    ],
+    "related": [
+      "pattern-adapter",
+      "pattern-strategy"
+    ],
+    "execution": {
+      "principle": "A shape describes what to draw. A renderer supplies how to draw it. If every renderer supports the required primitives, n shapes and m renderers produce n × m pairings with n + m implementations.",
+      "lines": [
+        "shapes ← [Circle, Square] with Raster",
+        "renderers ← [Raster, Vector] → 4 pairings",
+        "shapes.add(Triangle) → 3 × 2 = 6 pairings"
+      ]
+    }
+  },
+  {
+    "slug": "pattern-flyweight",
+    "title": "Flyweight",
+    "track": "design-patterns",
+    "order": 27,
+    "illustration": "memory",
+    "summary": "Share repeated immutable state while keeping occurrence-specific data separate.",
+    "idea": "A flyweight holds intrinsic state shared across many uses. The caller supplies extrinsic state for a particular occurrence. A factory or cache can return the same shared object for equal intrinsic keys.",
+    "guide": {
+      "heading": "Separate identity from placement",
+      "paragraphs": [
+        "A text layout can share the outline of a glyph across repeated letters in the same font configuration. Each occurrence carries its own coordinates. A different font, size or rendering option may require a different key depending on what the cached object contains.",
+        "The savings depend on how often the intrinsic data repeats and how expensive lookup and references are. Shared state should be immutable to callers. Otherwise moving or restyling one occurrence can accidentally change others."
+      ],
+      "question": "Why keep the horizontal coordinate outside the glyph?",
+      "answer": "The same glyph appears at multiple positions. A coordinate stored in the shared object could represent only one placement at a time.",
+      "terms": [
+        "Flyweight",
+        "Cache invalidation"
+      ]
+    },
+    "scenario": "Lay out the word LEVEL",
+    "steps": [
+      {
+        "label": "Create the first outlines",
+        "detail": "L and E require two shared glyph objects in one font configuration. Store a position for each occurrence."
+      },
+      {
+        "label": "Add the middle letter",
+        "detail": "V has no existing outline. The factory creates a third object and a third placement."
+      },
+      {
+        "label": "Reuse E and L",
+        "detail": "The last two letters reuse existing outlines. Five positions reference three glyph objects."
+      }
+    ],
+    "tradeoff": "When almost every key is unique, the cache and additional indirection can cost more than independent objects. Measure retained memory.",
+    "source": "https://refactoring.guru/design-patterns/flyweight",
+    "sourceTitle": "Refactoring.Guru · Flyweight",
+    "sections": [
+      {
+        "title": "Choose a stable key",
+        "note": "Include every setting that changes shared rendering data. Omitting a required dimension causes incorrect reuse.",
+        "url": "https://refactoring.guru/design-patterns/flyweight"
+      },
+      {
+        "title": "Measure the saving",
+        "note": "Compare storage for repeated outlines with shared outlines plus per-occurrence references, placement data and cache overhead.",
+        "url": "https://refactoring.guru/design-patterns/prototype"
+      }
+    ],
+    "related": [
+      "pattern-prototype",
+      "design-caching"
+    ],
+    "execution": {
+      "principle": "Shared outlines have no placement information. Each position is separate data passed in by the caller. For a fixed font here, memory holds three outlines plus five references and positions.",
+      "lines": [
+        "place(pool.get(\"L\"), 0) then place(pool.get(\"E\"), 1)",
+        "place(pool.get(\"V\"), 2)",
+        "place(pool.get(\"E\"), 3) then place(pool.get(\"L\"), 4)"
+      ]
+    }
+  }
+]

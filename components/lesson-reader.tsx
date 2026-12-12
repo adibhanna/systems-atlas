@@ -68,11 +68,15 @@ export function LessonReader({
 }) {
   const { slug, track, sections, guide, designBrief } = lesson;
   const design = track === "system-design";
+  const technical =
+    design || track === "ai-engineering" || track === "design-patterns";
+  const part = collections[track].parts.find(
+    (p) => p.anchor && p.orders.includes(lesson.order),
+  );
   const course = design ? designPosition(slug, example) : undefined;
   const foundation = !example && design ? getFoundation(slug) : undefined;
   const title = example ? lesson.scenario : lesson.title;
-  const architecture =
-    design && !foundation ? designTopologies[slug] : undefined;
+  const architecture = !foundation ? designTopologies[slug] : undefined;
   const source = sources[track];
   const reference = furtherReading[slug as keyof typeof furtherReading];
   const experiment = isExperiment(slug);
@@ -107,10 +111,7 @@ export function LessonReader({
     ["tradeoffs", "What to watch for"],
     ["checkpoint", "Check your understanding"],
     ...(sections.length && !foundation ? [["outline", outlineTitle]] : []),
-    [
-      "original",
-      track === "system-design" ? "Technical reference" : "Original reading",
-    ],
+    ["original", technical ? "Technical reference" : "Original reading"],
   ];
   const outlineLinks = pageLinks.map(([id, label]) => (
     <a key={id} href={"#" + id}>
@@ -124,6 +125,14 @@ export function LessonReader({
           <div className="reader-label">
             <Link href={"/collections/" + track}>{tracks[track].name}</Link>
             <span>/</span>
+            {part && (
+              <>
+                <Link href={"/collections/" + track + "#" + part.anchor}>
+                  {part.title}
+                </Link>
+                <span>/</span>
+              </>
+            )}
             {course ? (
               <>
                 <Link
@@ -278,6 +287,7 @@ export function LessonReader({
                 key={slug}
                 trace={traces[slug as keyof typeof traces]}
                 steps={lesson.steps}
+                execution={lesson.execution}
                 scenario={lesson.scenario}
                 track={track}
                 frames={lessonFrames(lesson)}
@@ -321,13 +331,11 @@ export function LessonReader({
           <section id="original" className="original-source">
             <div className="eyebrow">
               <BookOpen size={14} />{" "}
-              {track === "system-design"
-                ? "Technical reference"
-                : "Original reading"}
+              {technical ? "Technical reference" : "Original reading"}
             </div>
             <h3>{lesson.sourceTitle}</h3>
             <p>
-              {track === "system-design"
+              {technical
                 ? new URL(lesson.source).hostname
                 : source.author + " · " + source.name}
             </p>
@@ -337,9 +345,7 @@ export function LessonReader({
               rel="noreferrer"
               className="quiet-link"
             >
-              {track === "system-design"
-                ? "Read the reference"
-                : "Read the original"}{" "}
+              {technical ? "Read the reference" : "Read the original"}{" "}
               <ExternalLink size={14} />
             </a>
             {reference && reference.url !== foundation?.detail?.source && (

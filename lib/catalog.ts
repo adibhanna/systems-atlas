@@ -2,11 +2,14 @@ import patterns from "@/data/patterns.json";
 import reliability from "@/data/reliability.json";
 import fundamentals from "@/data/fundamentals.json";
 import systemDesign from "@/data/system-design.json";
+import aiEngineering from "@/data/ai-engineering.json";
+import designPatterns from "@/data/design-patterns.json";
 import archive from "@/data/archive.json";
 import blogs from "@/data/blogs.json";
 import vocabularyData from "@/data/vocabulary.json";
 import variations from "@/data/variations.json";
 import { collectionIds, collections } from "./collections";
+import { experimentTitles, isExperiment } from "./experiments";
 import { designTopologies } from "./design-topologies";
 import {
   designCollection,
@@ -28,12 +31,17 @@ export const lessons = [
   ...reliability,
   ...fundamentals,
   ...systemDesign,
+  ...aiEngineering,
+  ...designPatterns,
 ] as Lesson[];
 const highlighted = [
   "leader-and-followers",
   "design-for-resilience",
   "load-balancing",
   "design-requirements",
+  "ai-attention",
+  "pattern-state-machines",
+  "ai-orchestration",
   "majority-quorum",
   "least-privilege",
   "bloom-filters",
@@ -54,6 +62,8 @@ export const topicCards: TopicCard[] = orderedLessons.map(
     illustration,
     summary,
     order,
+    ...(track === "ai-engineering" &&
+      designBrief && { format: "Case study" as const }),
     ...(track === "system-design" && {
       format: designBrief ? ("Case study" as const) : ("Fundamental" as const),
     }),
@@ -82,10 +92,22 @@ export const collectionCounts = {
   reliability: reliability.length,
   fundamentals: fundamentals.length,
   "system-design": systemDesign.length,
+  "ai-engineering": aiEngineering.length,
+  "design-patterns": designPatterns.length,
   blogs: blogs.length,
   archive: archive.length,
 };
 export const sources = {
+  "ai-engineering": {
+    name: "AI Engineering reading list",
+    author: "Systems Atlas",
+    url: "/sources#ai-references",
+  },
+  "design-patterns": {
+    name: "Design Patterns reading list",
+    author: "Systems Atlas",
+    url: "/sources#pattern-references",
+  },
   "system-design": {
     name: "System Design reading list",
     author: "Systems Atlas",
@@ -114,6 +136,24 @@ export const sources = {
 };
 
 const aliases: Record<string, string[]> = {
+  "ai-grounding": ["RAG", "grounded generation"],
+  "ai-attention": ["self attention", "QKV", "scaled dot product"],
+  "ai-orchestration": ["agentic system design", "agent loop", "tool use"],
+  "ai-multi-agent": [
+    "multi agent systems",
+    "multiagent",
+    "orchestrator workers",
+  ],
+  "ai-tuning": ["LoRA", "DPO", "PEFT", "SFT"],
+  "ai-hybrid": ["RRF", "vector search"],
+  "pattern-state-machines": [
+    "state machine",
+    "FSM",
+    "automata",
+    "finite automaton",
+    "state diagram",
+  ],
+  "pattern-hierarchy": ["statecharts", "hierarchical state machine"],
   "design-capacity": [
     "back of the envelope",
     "qps",
@@ -183,6 +223,16 @@ const aliases: Record<string, string[]> = {
 
 export function searchIndex(): SearchEntry[] {
   const entries: SearchEntry[] = [
+    ...collectionIds.flatMap((id) =>
+      collections[id].parts
+        .filter((part) => part.anchor)
+        .map((part) => ({
+          title: part.title,
+          detail: collections[id].title + " · " + part.introduction,
+          href: "/collections/" + id + "#" + part.anchor,
+          type: "Collection" as const,
+        })),
+    ),
     ...collectionIds.map((id) => ({
       title: collections[id].title,
       detail: collections[id].description,
@@ -220,6 +270,15 @@ export function searchIndex(): SearchEntry[] {
     const url = "/learn/" + lesson.slug;
     const foundation = getFoundation(lesson.slug);
     const appliedUrl = foundation ? exampleHref(lesson.slug) : url;
+    if (isExperiment(lesson.slug)) {
+      entries.push({
+        title: experimentTitles[lesson.slug],
+        detail: lesson.title + " · Interactive experiment",
+        href: appliedUrl + "#experiment",
+        terms: "hands-on lab simulation " + lesson.title,
+        type: "Example",
+      });
+    }
     const variation = variations[lesson.slug as keyof typeof variations];
     entries.push({
       title: variation.question,
@@ -235,6 +294,9 @@ export function searchIndex(): SearchEntry[] {
       lesson.guide.question,
       lesson.guide.answer,
       ...lesson.guide.terms,
+      ...(lesson.execution
+        ? [lesson.execution.principle, ...lesson.execution.lines]
+        : []),
       lesson.tradeoff,
       ...Object.values(lesson.designBrief ?? {}),
       ...lesson.steps.map((s) => s.detail),
@@ -276,7 +338,7 @@ export function searchIndex(): SearchEntry[] {
         href: appliedUrl,
         type: "Example",
       });
-    if (lesson.track === "system-design") {
+    if (designTopologies[lesson.slug]) {
       const graph = designTopologies[lesson.slug];
       entries.push({
         title: graph.heading,

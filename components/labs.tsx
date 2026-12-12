@@ -2,21 +2,12 @@
 
 import { useState } from "react";
 import { experimentTitles, type ExperimentId } from "@/lib/experiments";
-import {
-  ArrowRight,
-  Check,
-  RotateCcw,
-  SlidersHorizontal,
-  X,
-} from "lucide-react";
+import { ArrowRight, Check, SlidersHorizontal, X } from "lucide-react";
 
-function Reset({ onClick }: { onClick: () => void }) {
-  return (
-    <button className="lab-reset" onClick={onClick}>
-      <RotateCcw size={13} /> Reset
-    </button>
-  );
-}
+import { Reset } from "./lab-controls";
+import { agentLabs } from "./agent-labs";
+import { aiLabs } from "./ai-labs";
+import { patternLabs } from "./pattern-labs";
 
 function QuorumLab() {
   const [online, setOnline] = useState([true, true, true, true, true]);
@@ -623,6 +614,9 @@ function CacheLoadLab() {
 }
 
 const experiments: Record<ExperimentId, React.ComponentType> = {
+  ...agentLabs,
+  ...aiLabs,
+  ...patternLabs,
   "leader-and-followers": ReplicationLab,
   "majority-quorum": QuorumLab,
   "bloom-filters": BloomLab,

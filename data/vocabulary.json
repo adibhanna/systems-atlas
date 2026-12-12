@@ -526,5 +526,397 @@
   "Key-value cache": {
     "definition": "In transformer inference, stored attention keys and values for tokens already processed. A compatible prefix can reuse this intermediate state while a new suffix still requires computation.",
     "lesson": "prompt-caching"
+  },
+  "Baseline": {
+    "definition": "A reference policy or predictor evaluated on the same workload as a candidate. It establishes what extra complexity buys.",
+    "lesson": "ai-framing"
+  },
+  "Label": {
+    "definition": "An observed or assigned target for one training or evaluation example. Its definition determines which behavior receives credit.",
+    "lesson": "ai-framing"
+  },
+  "Data leakage": {
+    "definition": "Information unavailable at prediction time or reserved for evaluation influences fitting, model selection or features.",
+    "lesson": "ai-splits"
+  },
+  "Holdout": {
+    "definition": "Examples set aside from fitting. A final test holdout stays separate from repeated development decisions.",
+    "lesson": "ai-splits"
+  },
+  "Loss function": {
+    "definition": "A numerical penalty applied to predictions and targets. The training objective usually aggregates it across examples.",
+    "lesson": "ai-loss"
+  },
+  "Gradient": {
+    "definition": "The vector of partial derivatives of an objective with respect to its parameters. It describes the local direction of steepest increase in Euclidean coordinates.",
+    "lesson": "ai-loss"
+  },
+  "Learning rate": {
+    "definition": "A factor that controls the size of an optimizer update. Its effect depends on gradient magnitude and the update rule.",
+    "lesson": "ai-loss"
+  },
+  "Overfitting": {
+    "definition": "A learned fit captures peculiarities of the training examples that do not generalize to the intended distribution.",
+    "lesson": "ai-generalization"
+  },
+  "Epoch": {
+    "definition": "One pass through a training dataset, subject to the sampling scheme used to form batches.",
+    "lesson": "ai-generalization"
+  },
+  "Regularization": {
+    "definition": "A training choice that constrains the solutions a model prefers, such as a penalty on large weights.",
+    "lesson": "ai-generalization"
+  },
+  "Precision": {
+    "definition": "The fraction of predicted positives that are actually positive. Its denominator is the number flagged.",
+    "lesson": "ai-thresholds"
+  },
+  "Recall": {
+    "definition": "The fraction of actual positives flagged by the system. Its denominator includes the positives the system missed.",
+    "lesson": "ai-thresholds"
+  },
+  "Calibration": {
+    "definition": "Agreement between predicted probabilities and observed outcome frequencies over comparable predictions.",
+    "lesson": "ai-thresholds"
+  },
+  "Tokenizer": {
+    "definition": "A versioned mapping between text and token IDs, including any normalization, splitting, merging and special token conventions.",
+    "lesson": "ai-tokens"
+  },
+  "Vocabulary": {
+    "definition": "The inventory of token IDs a particular model can embed or score. The same integer can represent different text in another model.",
+    "lesson": "ai-tokens"
+  },
+  "Embedding": {
+    "definition": "A learned vector representation in which geometry reflects patterns the model was trained to capture.",
+    "lesson": "ai-embeddings"
+  },
+  "Cosine similarity": {
+    "definition": "The dot product of two nonzero vectors divided by the product of their lengths. It compares direction independently of magnitude.",
+    "lesson": "ai-embeddings"
+  },
+  "Attention head": {
+    "definition": "One set of query, key and value projections and a weighted aggregation over allowed positions.",
+    "lesson": "ai-attention"
+  },
+  "Causal mask": {
+    "definition": "A constraint in autoregressive self-attention that hides future token positions from the current prediction.",
+    "lesson": "ai-attention"
+  },
+  "Softmax": {
+    "definition": "A transformation that exponentiates scores and normalizes by their sum to create a probability distribution.",
+    "lesson": "ai-attention"
+  },
+  "Transformer": {
+    "definition": "A neural architecture combining attention with per-position transformations and residual connections to process sequences.",
+    "lesson": "ai-transformers"
+  },
+  "Logit": {
+    "definition": "An unnormalized output score. A language model commonly produces one logit per vocabulary entry at each prediction position.",
+    "lesson": "ai-transformers"
+  },
+  "Residual connection": {
+    "definition": "An additive path that combines a block’s input with its computed update, allowing information to bypass that transformation.",
+    "lesson": "ai-transformers"
+  },
+  "Temperature": {
+    "definition": "A positive divisor applied to logits before softmax. It changes relative probability mass while preserving score order.",
+    "lesson": "ai-decoding"
+  },
+  "Nucleus sampling": {
+    "definition": "A decoding rule that keeps the most probable tokens needed to reach a cumulative probability cutoff, then samples from that set.",
+    "lesson": "ai-decoding"
+  },
+  "Pareto frontier": {
+    "definition": "The set of candidates for which no alternative is at least as good on all chosen objectives and strictly better on one.",
+    "lesson": "ai-selection"
+  },
+  "Few-shot prompting": {
+    "definition": "Providing a small set of example inputs and desired outputs in the request to illustrate a task without updating model weights.",
+    "lesson": "ai-prompts"
+  },
+  "Schema": {
+    "definition": "A machine-readable specification of permitted data shapes and constraints, such as required fields, value types and enumerations.",
+    "lesson": "ai-schema"
+  },
+  "Constrained decoding": {
+    "definition": "Restricting generation choices so that completed output follows a supported grammar or schema.",
+    "lesson": "ai-schema"
+  },
+  "Context window": {
+    "definition": "The token span a model can use in a request, subject to its architecture and the serving interface’s input and output limits.",
+    "lesson": "ai-context"
+  },
+  "Dual encoder": {
+    "definition": "A pair of encoders that independently map two inputs into a comparable space, enabling one side to be indexed in advance.",
+    "lesson": "ai-vision"
+  },
+  "Contrastive learning": {
+    "definition": "Training that brings matching representations closer relative to competing examples under a chosen similarity measure.",
+    "lesson": "ai-vision"
+  },
+  "Fine-tuning": {
+    "definition": "Additional training of a pretrained model on selected examples to change its behavior for a target distribution.",
+    "lesson": "ai-tuning"
+  },
+  "Low-rank adapter": {
+    "definition": "A trainable parameterization of a weight update as the product of two narrow matrices, often used with frozen base weights.",
+    "lesson": "ai-tuning"
+  },
+  "Chunk": {
+    "definition": "An individually addressable span of source content used for indexing or retrieval, often annotated with source offsets and permissions.",
+    "lesson": "ai-chunking"
+  },
+  "Reciprocal rank fusion": {
+    "definition": "A method of combining ranked lists by summing contributions inversely related to each item’s rank plus a constant.",
+    "lesson": "ai-hybrid"
+  },
+  "Cross-encoder": {
+    "definition": "A model that jointly processes two inputs, such as a question and a passage, to assign a pair-specific score.",
+    "lesson": "ai-reranking"
+  },
+  "Reciprocal rank": {
+    "definition": "One divided by the position of the first relevant result in a ranked list, or zero when no relevant result is retrieved.",
+    "lesson": "ai-reranking"
+  },
+  "Grounding": {
+    "definition": "Tying an output to specific available evidence so that a reader can check whether each claim follows from its sources.",
+    "lesson": "ai-grounding"
+  },
+  "Retrieval-augmented generation": {
+    "definition": "A design that retrieves external records or passages at request time and supplies them as context for generation.",
+    "lesson": "ai-grounding"
+  },
+  "Tool call": {
+    "definition": "A structured request for the host application to run a named operation with proposed arguments.",
+    "lesson": "ai-tools"
+  },
+  "Agent": {
+    "definition": "A system that uses a model to select actions in response to observations while a host mediates execution and termination.",
+    "lesson": "ai-agents"
+  },
+  "Workflow": {
+    "definition": "An application-defined sequence or graph of operations with explicit transitions and completion conditions.",
+    "lesson": "ai-agents"
+  },
+  "Evaluation slice": {
+    "definition": "A defined subset of examples sharing a relevant property, used to expose differences obscured by a global score.",
+    "lesson": "ai-evaluations"
+  },
+  "Rubric": {
+    "definition": "Explicit criteria and examples for grading work that can have several acceptable outputs.",
+    "lesson": "ai-evaluations"
+  },
+  "Prompt injection": {
+    "definition": "Untrusted content influences a model to depart from the intended instructions. Limit the consequences with application-enforced permissions and validation.",
+    "lesson": "ai-safety"
+  },
+  "Continuous batching": {
+    "definition": "Scheduling that can add and retire requests during generation at iteration boundaries instead of waiting for an entire batch to finish.",
+    "lesson": "ai-serving"
+  },
+  "Cost per success": {
+    "definition": "Total attributable spend for a cohort divided by completed tasks meeting a declared quality bar, including spending on failed attempts.",
+    "lesson": "ai-cost"
+  },
+  "Distribution shift": {
+    "definition": "A difference between the distribution used for development or a reference period and the distribution encountered in operation.",
+    "lesson": "ai-monitoring"
+  },
+  "Training-serving skew": {
+    "definition": "A mismatch between features or transformations used when training and those supplied to a deployed model.",
+    "lesson": "ai-monitoring"
+  },
+  "Shadow evaluation": {
+    "definition": "Running a candidate alongside production without using its outputs to drive user-visible decisions or external effects.",
+    "lesson": "ai-rollouts"
+  },
+  "Stop condition": {
+    "definition": "An application-enforced rule that ends or pauses a run when a goal is met, a limit is reached or intervention is required.",
+    "lesson": "ai-orchestration"
+  },
+  "Run checkpoint": {
+    "definition": "A durable version of execution state that identifies completed work and the next permitted transitions for a run.",
+    "lesson": "ai-run-state"
+  },
+  "Working memory": {
+    "definition": "The task-specific information selected for the current step, often rebuilt from recent observations and durable run state.",
+    "lesson": "ai-agent-memory"
+  },
+  "Delegated authority": {
+    "definition": "The limited set of actions one identity permits another component to perform on its behalf, subject to scope and lifetime.",
+    "lesson": "ai-authority"
+  },
+  "Approval gate": {
+    "definition": "A durable pause that requires an authorized decision bound to a specific proposed action before execution may proceed.",
+    "lesson": "ai-approvals"
+  },
+  "Unknown outcome": {
+    "definition": "A state in which the caller lacks evidence of whether an external operation committed, often after a timeout or interrupted connection.",
+    "lesson": "ai-recovery"
+  },
+  "Fan-in": {
+    "definition": "The point where results from multiple branches are gathered, checked and combined according to a completion rule.",
+    "lesson": "ai-multi-agent"
+  },
+  "Trajectory": {
+    "definition": "The ordered observations, decisions and actions taken during a run, used to explain an outcome and evaluate policy compliance.",
+    "lesson": "ai-agent-evals"
+  },
+  "Finite state machine": {
+    "definition": "A model with a finite set of states, an initial state, events and rules for choosing the next state.",
+    "lesson": "pattern-state-machines"
+  },
+  "Transition": {
+    "definition": "A rule describing how an event moves a machine from a source state to a target, possibly subject to a guard.",
+    "lesson": "pattern-state-machines"
+  },
+  "Guard": {
+    "definition": "A side-effect-free predicate used to decide whether a candidate transition is eligible for an event.",
+    "lesson": "pattern-guards"
+  },
+  "Transition action": {
+    "definition": "Work associated with a selected transition. External actions often need durable recording and a retry policy of their own.",
+    "lesson": "pattern-guards"
+  },
+  "Compound state": {
+    "definition": "A state with nested substates that share behavior through an active parent.",
+    "lesson": "pattern-hierarchy"
+  },
+  "Initial state": {
+    "definition": "The default active state chosen when a machine or compound region is first entered without a more specific target.",
+    "lesson": "pattern-hierarchy"
+  },
+  "Parallel state": {
+    "definition": "A statechart construct with multiple simultaneously active regions, each holding its own active substate.",
+    "lesson": "pattern-parallel"
+  },
+  "State pattern": {
+    "definition": "An object delegates behavior to a replaceable representation of its current lifecycle state.",
+    "lesson": "pattern-state"
+  },
+  "Context object": {
+    "definition": "The stable object that owns shared data and delegates varying behavior to a state or strategy.",
+    "lesson": "pattern-state"
+  },
+  "Strategy": {
+    "definition": "An interchangeable implementation of a task selected independently of the object using it.",
+    "lesson": "pattern-strategy"
+  },
+  "Interface contract": {
+    "definition": "The operations, inputs, results and behavioral guarantees that implementations agree to provide.",
+    "lesson": "pattern-strategy"
+  },
+  "Command": {
+    "definition": "An object or value representing an operation and the information needed to request its execution.",
+    "lesson": "pattern-command"
+  },
+  "Receiver": {
+    "definition": "The component that performs the domain operation requested by a command.",
+    "lesson": "pattern-command"
+  },
+  "Observer": {
+    "definition": "A subscriber notified when a publisher produces an event or changes state.",
+    "lesson": "pattern-observer"
+  },
+  "Subscription": {
+    "definition": "A registration that defines which notifications a listener receives and how it can stop receiving them.",
+    "lesson": "pattern-observer"
+  },
+  "Mediator": {
+    "definition": "A coordinator that encapsulates interaction rules among participants that would otherwise depend directly on one another.",
+    "lesson": "pattern-mediator"
+  },
+  "Chain of responsibility": {
+    "definition": "A sequence of handlers that may process or pass on a request under an explicit continuation rule.",
+    "lesson": "pattern-chain"
+  },
+  "Iterator": {
+    "definition": "An object or protocol that maintains traversal progress and exposes successive elements without exposing storage details.",
+    "lesson": "pattern-iterator"
+  },
+  "Visitor": {
+    "definition": "An operation organized around methods for a known family of element types, often selected through an accept method.",
+    "lesson": "pattern-visitor"
+  },
+  "Double dispatch": {
+    "definition": "Selecting behavior using the runtime kinds of two participants, commonly an element and a visitor.",
+    "lesson": "pattern-visitor"
+  },
+  "Template method": {
+    "definition": "A base operation defining an algorithm’s order while delegating particular steps to subclass implementations.",
+    "lesson": "pattern-template-method"
+  },
+  "Hook": {
+    "definition": "An extension point called by an enclosing algorithm, often with default behavior that a subclass may override.",
+    "lesson": "pattern-template-method"
+  },
+  "Memento": {
+    "definition": "A snapshot produced and restored by its owner, with internal details hidden from the component retaining it.",
+    "lesson": "pattern-memento"
+  },
+  "Expression tree": {
+    "definition": "A tree whose leaves represent values or references and whose internal nodes describe operations on child expressions.",
+    "lesson": "pattern-interpreter"
+  },
+  "Interpreter": {
+    "definition": "A component that gives executable meaning to a representation of a language under a specified environment.",
+    "lesson": "pattern-interpreter"
+  },
+  "Factory method": {
+    "definition": "An overridable creation operation that lets a subclass select a product used by an enclosing algorithm.",
+    "lesson": "pattern-factory-method"
+  },
+  "Abstract factory": {
+    "definition": "An interface that groups operations for creating related products without specifying their concrete classes.",
+    "lesson": "pattern-abstract-factory"
+  },
+  "Builder": {
+    "definition": "A construction object that accumulates choices and produces a complete product once required constraints hold.",
+    "lesson": "pattern-builder"
+  },
+  "Prototype": {
+    "definition": "An existing configured object that can produce a new instance by copying selected state.",
+    "lesson": "pattern-prototype"
+  },
+  "Shallow copy": {
+    "definition": "A copy that creates a new outer object while retaining references to nested objects.",
+    "lesson": "pattern-prototype"
+  },
+  "Singleton": {
+    "definition": "A pattern that restricts construction to one instance within a specified runtime scope and provides an access point to it.",
+    "lesson": "pattern-singleton"
+  },
+  "Adapter": {
+    "definition": "A wrapper translating one component’s interface and behavior into the contract expected by another.",
+    "lesson": "pattern-adapter"
+  },
+  "Facade": {
+    "definition": "A unified higher-level interface that makes common operations on a subsystem easier to use.",
+    "lesson": "pattern-facade"
+  },
+  "Decorator": {
+    "definition": "A wrapper that preserves a component’s interface while adding behavior around delegated operations.",
+    "lesson": "pattern-decorator"
+  },
+  "Proxy": {
+    "definition": "A stand-in for another object that regulates how or when a client reaches that object.",
+    "lesson": "pattern-proxy"
+  },
+  "Composite": {
+    "definition": "A tree structure whose groups and leaves share a common operation so clients can treat a subtree as one component.",
+    "lesson": "pattern-composite"
+  },
+  "Leaf": {
+    "definition": "An element with no child components that supplies a direct result in a recursive structure.",
+    "lesson": "pattern-composite"
+  },
+  "Bridge": {
+    "definition": "A design that separates a high-level abstraction from an implementation family through a stable delegation interface.",
+    "lesson": "pattern-bridge"
+  },
+  "Flyweight": {
+    "definition": "A shared object containing recurring intrinsic data while per-use data is supplied externally.",
+    "lesson": "pattern-flyweight"
   }
 }

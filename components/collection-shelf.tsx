@@ -32,7 +32,7 @@ export function CollectionShelf() {
                   src={collectionPlate(id)}
                   alt=""
                   fill
-                  sizes="(max-width: 590px) 32vw, (max-width: 1450px) 45vw, 21vw"
+                  sizes="(max-width: 590px) 32vw, (max-width: 1450px) 45vw, 29vw"
                 />
               </div>
               <div className="collection-copy">

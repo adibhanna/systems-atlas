@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 280" fill="none">
+<title>Events move a gate between locked and unlocked states</title>
+<defs>
+<pattern id="dots" patternUnits="userSpaceOnUse" width="14" height="14"><circle cx="7" cy="7" r="1.15" fill="#155867" opacity=".21"/></pattern>
+<marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="none" stroke="#155867" stroke-width="1.4"/></marker>
+</defs>
+<rect width="540" height="280" fill="#d7eff0"/><rect width="540" height="280" fill="url(#dots)"/>
+<g stroke="#155867" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+<path d="M36 134H83M178 110Q267 4 358 109M358 164Q270 270 178 165" stroke-width="3" marker-end="url(#arrow)"/>
+<circle cx="27" cy="134" r="8" fill="#125865"/>
+<path d="M115 93C57 17 209 17 154 93M380 183C320 263 468 263 423 183" stroke-dasharray="5 6" marker-end="url(#arrow)"/>
+<g fill="#fbfdf8"><rect x="76" y="95" width="115" height="96" rx="47" fill="#78b5bb"/><rect x="76" y="87" width="115" height="96" rx="47"/><rect x="344" y="95" width="115" height="96" rx="47" fill="#44959a"/><rect x="344" y="87" width="115" height="96" rx="47" fill="#126474"/></g>
+<path d="M119 128V116a14 14 0 0 1 28 0v12M387 128V116a14 14 0 0 1 28 0" stroke-width="5"/><path d="M387 128V116a14 14 0 0 1 28 0" stroke="#fffdf5" stroke-width="5"/>
+<rect x="112" y="126" width="43" height="32" rx="6" fill="#92d3d3"/><rect x="380" y="126" width="43" height="32" rx="6" fill="#ffdd90"/>
+<path d="M134 139v6M401 139v6" stroke-width="5"/>
+<circle cx="265" cy="58" r="17" fill="#ffdd90"/><circle cx="265" cy="58" r="10"/>
+<rect x="238" y="201" width="54" height="31" rx="15" fill="#fffdf7"/><path d="M273 216h-17m7-7-7 7 7 7" stroke-width="3"/>
+</g></svg>

@@ -4549,5 +4549,1965 @@
       ],
       "note": "The planner limits the queried time range and series before reading blocks. Ingest has its own admission and durability decisions."
     }
+  },
+  "ai-orchestration": {
+    "heading": "Who controls the next step?",
+    "intro": "Follow the boundary between a model proposing work and the host deciding whether a run can continue.",
+    "decision": "Only the controller can spend a call or mark the goal complete.",
+    "nodes": [
+      {
+        "id": "A",
+        "label": "Caller",
+        "kind": "client",
+        "column": 0,
+        "row": 1
+      },
+      {
+        "id": "B",
+        "label": "Controller",
+        "kind": "service",
+        "column": 1,
+        "row": 1
+      },
+      {
+        "id": "C",
+        "label": "Planner",
+        "kind": "worker",
+        "column": 2,
+        "row": 0
+      },
+      {
+        "id": "D",
+        "label": "Tool gate",
+        "kind": "gateway",
+        "column": 2,
+        "row": 2
+      },
+      {
+        "id": "E",
+        "label": "Records",
+        "kind": "store",
+        "column": 3,
+        "row": 2
+      }
+    ],
+    "edges": [
+      {
+        "from": "A",
+        "to": "B",
+        "label": "Submit goal",
+        "purpose": "The caller requests a supported policy answer under a two-call budget."
+      },
+      {
+        "from": "B",
+        "to": "C",
+        "label": "Choose a lookup",
+        "purpose": "The planner receives the goal, evidence so far and available tool descriptions."
+      },
+      {
+        "from": "B",
+        "to": "D",
+        "label": "Reserve and dispatch",
+        "purpose": "Reserve one available call and verify that the read is allowed."
+      },
+      {
+        "from": "D",
+        "to": "E",
+        "label": "Fetch passage",
+        "purpose": "The record service receives only the authorized identifier."
+      }
+    ],
+    "traces": [
+      {
+        "name": "Goal met",
+        "outcome": "The host verifies the passage and stops with a supported answer.",
+        "events": [
+          {
+            "from": "A",
+            "to": "B",
+            "label": "Submit goal",
+            "detail": "The caller requests a supported policy answer under a two-call budget."
+          },
+          {
+            "from": "B",
+            "to": "C",
+            "label": "Choose a lookup",
+            "detail": "The planner receives the goal, evidence so far and available tool descriptions."
+          },
+          {
+            "from": "C",
+            "to": "B",
+            "label": "Propose read",
+            "detail": "A proposal names a record. This message has no external effect."
+          },
+          {
+            "from": "B",
+            "to": "D",
+            "label": "Reserve and dispatch",
+            "detail": "Reserve one available call and verify that the read is allowed."
+          },
+          {
+            "from": "D",
+            "to": "E",
+            "label": "Fetch passage",
+            "detail": "The record service receives only the authorized identifier."
+          },
+          {
+            "from": "E",
+            "to": "D",
+            "label": "Return evidence",
+            "detail": "The response includes the source revision and supporting passage."
+          },
+          {
+            "from": "D",
+            "to": "B",
+            "label": "Record observation",
+            "detail": "Check the passage against the completion rule and update the task ledger."
+          },
+          {
+            "from": "B",
+            "to": "A",
+            "label": "Return answer",
+            "detail": "Finish with a citation and cancel any remaining proposals."
+          }
+        ]
+      },
+      {
+        "name": "Budget spent",
+        "outcome": "A missing passage leaves the task incomplete without another tool dispatch.",
+        "events": [
+          {
+            "from": "D",
+            "to": "B",
+            "label": "Last observation",
+            "detail": "The last call returned only an identifier, leaving zero calls."
+          },
+          {
+            "from": "C",
+            "to": "B",
+            "label": "Propose another read",
+            "detail": "The planner asks to continue even though no calls remain."
+          },
+          {
+            "from": "B",
+            "to": "A",
+            "label": "Stop incomplete",
+            "detail": "The controller refuses the dispatch and reports what evidence is missing."
+          }
+        ]
+      }
+    ],
+    "boundary": {
+      "nodes": [
+        "B",
+        "D"
+      ],
+      "label": "Run authority",
+      "note": "The controller owns the budget. The gate enforces permitted actions even if the planner requests more."
+    }
+  },
+  "ai-run-state": {
+    "heading": "Which worker can advance a run?",
+    "intro": "Trace the committed checkpoint separately from a worker’s temporary progress.",
+    "decision": "A revision check protects the local transition. An external write would need its own reconciliation protocol.",
+    "nodes": [
+      {
+        "id": "A",
+        "label": "Scheduler",
+        "kind": "service",
+        "column": 0,
+        "row": 0
+      },
+      {
+        "id": "B",
+        "label": "Worker A",
+        "kind": "worker",
+        "column": 1,
+        "row": 0
+      },
+      {
+        "id": "C",
+        "label": "Run store",
+        "kind": "store",
+        "column": 2,
+        "row": 0
+      },
+      {
+        "id": "D",
+        "label": "Source",
+        "kind": "external",
+        "column": 3,
+        "row": 0
+      },
+      {
+        "id": "E",
+        "label": "Worker B",
+        "kind": "worker",
+        "column": 1,
+        "row": 1
+      }
+    ],
+    "edges": [
+      {
+        "from": "A",
+        "to": "B",
+        "label": "Dispatch revision 4",
+        "purpose": "The scheduler sends a task ID and expected checkpoint version."
+      },
+      {
+        "from": "B",
+        "to": "C",
+        "label": "Load state",
+        "purpose": "The worker retrieves the pinned source ID and current budget."
+      },
+      {
+        "from": "B",
+        "to": "D",
+        "label": "Read source",
+        "purpose": "Fetch a read-only observation for the specified revision."
+      },
+      {
+        "from": "D",
+        "to": "C",
+        "label": "Archive evidence",
+        "purpose": "The source integration stores a content reference that a resumed run can reuse.",
+        "background": true
+      },
+      {
+        "from": "A",
+        "to": "E",
+        "label": "Assign replacement",
+        "purpose": "B takes over after the scheduler times out A’s assignment."
+      },
+      {
+        "from": "E",
+        "to": "C",
+        "label": "Reload revision 4",
+        "purpose": "B reads the last durable state instead of assuming A completed."
+      },
+      {
+        "from": "E",
+        "to": "D",
+        "label": "Repeat safe read",
+        "purpose": "The source revision is fixed so this observation can be repeated."
+      }
+    ],
+    "traces": [
+      {
+        "name": "Normal checkpoint",
+        "outcome": "A single accepted update moves the run from Read to Summarize.",
+        "events": [
+          {
+            "from": "A",
+            "to": "B",
+            "label": "Dispatch revision 4",
+            "detail": "The scheduler sends a task ID and expected checkpoint version."
+          },
+          {
+            "from": "B",
+            "to": "C",
+            "label": "Load state",
+            "detail": "The worker retrieves the pinned source ID and current budget."
+          },
+          {
+            "from": "B",
+            "to": "D",
+            "label": "Read source",
+            "detail": "Fetch a read-only observation for the specified revision."
+          },
+          {
+            "from": "D",
+            "to": "C",
+            "label": "Archive evidence",
+            "detail": "The source integration stores a content reference that a resumed run can reuse."
+          },
+          {
+            "from": "B",
+            "to": "C",
+            "label": "Commit revision 5",
+            "detail": "A conditional write records the result and next node together."
+          }
+        ]
+      },
+      {
+        "name": "Worker restarts",
+        "outcome": "A late writer cannot replace the accepted checkpoint.",
+        "events": [
+          {
+            "from": "A",
+            "to": "B",
+            "label": "Dispatch read",
+            "detail": "A stops responding before it commits its checkpoint."
+          },
+          {
+            "from": "A",
+            "to": "E",
+            "label": "Assign replacement",
+            "detail": "B takes over after the scheduler times out A’s assignment."
+          },
+          {
+            "from": "E",
+            "to": "C",
+            "label": "Reload revision 4",
+            "detail": "B reads the last durable state instead of assuming A completed."
+          },
+          {
+            "from": "E",
+            "to": "D",
+            "label": "Repeat safe read",
+            "detail": "The source revision is fixed so this observation can be repeated."
+          },
+          {
+            "from": "E",
+            "to": "C",
+            "label": "Commit revision 5",
+            "detail": "The store accepts B’s result against version 4."
+          },
+          {
+            "from": "B",
+            "to": "C",
+            "label": "Reject stale update",
+            "detail": "A returns late with expected version 4. The store reports a conflict."
+          }
+        ]
+      }
+    ],
+    "boundary": {
+      "nodes": [
+        "B",
+        "C"
+      ],
+      "label": "Revision control",
+      "note": "The store accepts a transition only from the committed revision named by the worker."
+    }
+  },
+  "ai-agent-memory": {
+    "heading": "Which memory reaches the prompt?",
+    "intro": "Separate recent conversation, persisted preferences and derived summaries.",
+    "decision": "Rebuild context from scoped sources when a summary mentions a superseded revision.",
+    "nodes": [
+      {
+        "id": "A",
+        "label": "Session",
+        "kind": "client",
+        "column": 0,
+        "row": 1
+      },
+      {
+        "id": "B",
+        "label": "Assembler",
+        "kind": "service",
+        "column": 1,
+        "row": 1
+      },
+      {
+        "id": "C",
+        "label": "Preferences",
+        "kind": "store",
+        "column": 2,
+        "row": 0
+      },
+      {
+        "id": "D",
+        "label": "Summary",
+        "kind": "cache",
+        "column": 2,
+        "row": 2
+      },
+      {
+        "id": "E",
+        "label": "Model",
+        "kind": "worker",
+        "column": 3,
+        "row": 1
+      }
+    ],
+    "edges": [
+      {
+        "from": "A",
+        "to": "B",
+        "label": "Start report",
+        "purpose": "The host passes the authenticated user ID and current task."
+      },
+      {
+        "from": "B",
+        "to": "C",
+        "label": "Read current version",
+        "purpose": "Load the permitted preference and its authoritative revision."
+      },
+      {
+        "from": "B",
+        "to": "D",
+        "label": "Check summary",
+        "purpose": "Look for a summary derived from that same user and version."
+      },
+      {
+        "from": "B",
+        "to": "E",
+        "label": "Build context",
+        "purpose": "Combine the task with the selected preference and a short recent history."
+      },
+      {
+        "from": "A",
+        "to": "C",
+        "label": "Correct preference",
+        "purpose": "A confirmed edit changes the authoritative record to revision 3."
+      }
+    ],
+    "traces": [
+      {
+        "name": "Reuse a preference",
+        "outcome": "The prompt includes a verified current preference with its source.",
+        "events": [
+          {
+            "from": "A",
+            "to": "B",
+            "label": "Start report",
+            "detail": "The host passes the authenticated user ID and current task."
+          },
+          {
+            "from": "B",
+            "to": "C",
+            "label": "Read current version",
+            "detail": "Load the permitted preference and its authoritative revision."
+          },
+          {
+            "from": "B",
+            "to": "D",
+            "label": "Check summary",
+            "detail": "Look for a summary derived from that same user and version."
+          },
+          {
+            "from": "D",
+            "to": "B",
+            "label": "Return matching text",
+            "detail": "The cached text references the current preference revision."
+          },
+          {
+            "from": "B",
+            "to": "E",
+            "label": "Build context",
+            "detail": "Combine the task with the selected preference and a short recent history."
+          }
+        ]
+      },
+      {
+        "name": "Stale summary",
+        "outcome": "The model receives the corrected preference even before the cache has refreshed.",
+        "events": [
+          {
+            "from": "A",
+            "to": "C",
+            "label": "Correct preference",
+            "detail": "A confirmed edit changes the authoritative record to revision 3."
+          },
+          {
+            "from": "D",
+            "to": "B",
+            "label": "Offer old summary",
+            "detail": "The stored summary still references revision 2."
+          },
+          {
+            "from": "B",
+            "to": "C",
+            "label": "Validate revision",
+            "detail": "The assembler detects the mismatch and drops the outdated text."
+          },
+          {
+            "from": "B",
+            "to": "E",
+            "label": "Use new record",
+            "detail": "The new prompt contains the current preference from the source."
+          }
+        ]
+      }
+    ],
+    "boundary": {
+      "nodes": [
+        "C",
+        "D"
+      ],
+      "label": "Scoped memory",
+      "note": "Both current records and their derived summaries inherit the user scope and deletion rules."
+    }
+  },
+  "ai-authority": {
+    "heading": "Who can authorize an effect?",
+    "intro": "Separate a generated tool request from the identity that executes it.",
+    "decision": "A tool name is a request for an operation. Only the gateway and target service can authorize it.",
+    "nodes": [
+      {
+        "id": "A",
+        "label": "Planner",
+        "kind": "worker",
+        "column": 0,
+        "row": 0
+      },
+      {
+        "id": "B",
+        "label": "Gateway",
+        "kind": "gateway",
+        "column": 1,
+        "row": 0
+      },
+      {
+        "id": "C",
+        "label": "Policy",
+        "kind": "service",
+        "column": 1,
+        "row": 1
+      },
+      {
+        "id": "D",
+        "label": "Issue API",
+        "kind": "external",
+        "column": 2,
+        "row": 0
+      },
+      {
+        "id": "E",
+        "label": "Audit",
+        "kind": "store",
+        "column": 2,
+        "row": 1
+      }
+    ],
+    "edges": [
+      {
+        "from": "A",
+        "to": "B",
+        "label": "Propose read",
+        "purpose": "The planner names issue 42 and the read operation."
+      },
+      {
+        "from": "B",
+        "to": "C",
+        "label": "Check scope",
+        "purpose": "Evaluate the caller, run, object and action together."
+      },
+      {
+        "from": "B",
+        "to": "D",
+        "label": "Fetch status",
+        "purpose": "A restricted service identity requests the permitted field."
+      },
+      {
+        "from": "B",
+        "to": "E",
+        "label": "Log decision",
+        "purpose": "Record the operation and policy version without copying unrelated issue data.",
+        "background": true
+      }
+    ],
+    "traces": [
+      {
+        "name": "Allowed lookup",
+        "outcome": "Only an authorized status field returns to the model.",
+        "events": [
+          {
+            "from": "A",
+            "to": "B",
+            "label": "Propose read",
+            "detail": "The planner names issue 42 and the read operation."
+          },
+          {
+            "from": "B",
+            "to": "C",
+            "label": "Check scope",
+            "detail": "Evaluate the caller, run, object and action together."
+          },
+          {
+            "from": "C",
+            "to": "B",
+            "label": "Grant read",
+            "detail": "The policy permits a read of this issue only."
+          },
+          {
+            "from": "B",
+            "to": "D",
+            "label": "Fetch status",
+            "detail": "A restricted service identity requests the permitted field."
+          },
+          {
+            "from": "B",
+            "to": "E",
+            "label": "Log decision",
+            "detail": "Record the operation and policy version without copying unrelated issue data."
+          },
+          {
+            "from": "B",
+            "to": "A",
+            "label": "Return observation",
+            "detail": "The planner receives the status without service credentials."
+          }
+        ]
+      },
+      {
+        "name": "Denied change",
+        "outcome": "No request reaches the issue service on the denied path.",
+        "events": [
+          {
+            "from": "A",
+            "to": "B",
+            "label": "Propose close",
+            "detail": "The planner proposes changing the same issue."
+          },
+          {
+            "from": "B",
+            "to": "C",
+            "label": "Recheck operation",
+            "detail": "The gateway evaluates the new action rather than reusing the earlier read decision."
+          },
+          {
+            "from": "C",
+            "to": "B",
+            "label": "Deny write",
+            "detail": "The run lacks permission to close an issue."
+          },
+          {
+            "from": "B",
+            "to": "E",
+            "label": "Log rejection",
+            "detail": "Record the denied operation and reason for audit."
+          },
+          {
+            "from": "B",
+            "to": "A",
+            "label": "Return denial",
+            "detail": "The planner may draft a suggestion, but it cannot dispatch the write."
+          }
+        ]
+      }
+    ],
+    "boundary": {
+      "nodes": [
+        "B",
+        "C"
+      ],
+      "label": "Permission check",
+      "note": "The host supplies the identity and intersects the run grant with current resource policy."
+    }
+  },
+  "ai-approvals": {
+    "heading": "What did the reviewer approve?",
+    "intro": "A paused workflow holds a proposal revision while a reviewer decides.",
+    "decision": "Bind consent to a specific destination and version, then check both at the write boundary.",
+    "nodes": [
+      {
+        "id": "A",
+        "label": "Controller",
+        "kind": "service",
+        "column": 0,
+        "row": 1
+      },
+      {
+        "id": "B",
+        "label": "Proposals",
+        "kind": "store",
+        "column": 1,
+        "row": 1
+      },
+      {
+        "id": "C",
+        "label": "Reviewer",
+        "kind": "client",
+        "column": 2,
+        "row": 1
+      },
+      {
+        "id": "D",
+        "label": "Publisher",
+        "kind": "gateway",
+        "column": 1,
+        "row": 2
+      },
+      {
+        "id": "E",
+        "label": "Articles",
+        "kind": "store",
+        "column": 2,
+        "row": 2
+      }
+    ],
+    "edges": [
+      {
+        "from": "A",
+        "to": "B",
+        "label": "Save proposal",
+        "purpose": "The controller persists content revision 7 and audience Staff before pausing."
+      },
+      {
+        "from": "B",
+        "to": "C",
+        "label": "Present diff",
+        "purpose": "The review interface displays the actual proposed change and destination."
+      },
+      {
+        "from": "A",
+        "to": "D",
+        "label": "Resume publication",
+        "purpose": "The controller loads the signed-off proposal and verifies that the grant is current."
+      },
+      {
+        "from": "D",
+        "to": "E",
+        "label": "Publish if v7",
+        "purpose": "The article store compares its current version and commits the approved change together."
+      }
+    ],
+    "traces": [
+      {
+        "name": "Approved draft",
+        "outcome": "Only the exact reviewed draft becomes visible to the selected audience.",
+        "events": [
+          {
+            "from": "A",
+            "to": "B",
+            "label": "Save proposal",
+            "detail": "The controller persists content revision 7 and audience Staff before pausing."
+          },
+          {
+            "from": "B",
+            "to": "C",
+            "label": "Present diff",
+            "detail": "The review interface displays the actual proposed change and destination."
+          },
+          {
+            "from": "C",
+            "to": "B",
+            "label": "Approve v7",
+            "detail": "The record binds reviewer, expiry and decision to the saved proposal."
+          },
+          {
+            "from": "A",
+            "to": "D",
+            "label": "Resume publication",
+            "detail": "The controller loads the signed-off proposal and verifies that the grant is current."
+          },
+          {
+            "from": "D",
+            "to": "E",
+            "label": "Publish if v7",
+            "detail": "The article store compares its current version and commits the approved change together."
+          }
+        ]
+      },
+      {
+        "name": "Draft changed",
+        "outcome": "Publication pauses until a new proposal receives its own review.",
+        "events": [
+          {
+            "from": "C",
+            "to": "B",
+            "label": "Approve old draft",
+            "detail": "The decision applies to version 7 only."
+          },
+          {
+            "from": "A",
+            "to": "D",
+            "label": "Request publication",
+            "detail": "The publisher receives the original approved version and destination."
+          },
+          {
+            "from": "E",
+            "to": "D",
+            "label": "Version conflict",
+            "detail": "The current draft is version 8, so the conditional update fails."
+          },
+          {
+            "from": "D",
+            "to": "A",
+            "label": "Return conflict",
+            "detail": "The controller marks the previous decision stale."
+          },
+          {
+            "from": "A",
+            "to": "B",
+            "label": "Save fresh proposal",
+            "detail": "Queue the actual version 8 change for a new review."
+          }
+        ]
+      }
+    ],
+    "boundary": {
+      "nodes": [
+        "D",
+        "E"
+      ],
+      "label": "Commit boundary",
+      "note": "The publisher compares the proposed revision with the current record before making content visible."
+    }
+  },
+  "ai-recovery": {
+    "heading": "Did the remote write commit?",
+    "intro": "Trace a task creation across a timeout, a durable record and a status lookup.",
+    "decision": "A lost response leaves the controller uncertain. Reuse the original request identity until the service confirms the outcome.",
+    "nodes": [
+      {
+        "id": "A",
+        "label": "Run",
+        "kind": "service",
+        "column": 0,
+        "row": 0
+      },
+      {
+        "id": "B",
+        "label": "Intent log",
+        "kind": "store",
+        "column": 0,
+        "row": 1
+      },
+      {
+        "id": "C",
+        "label": "Task API",
+        "kind": "gateway",
+        "column": 1,
+        "row": 0
+      },
+      {
+        "id": "D",
+        "label": "Tasks",
+        "kind": "store",
+        "column": 2,
+        "row": 0
+      },
+      {
+        "id": "E",
+        "label": "Resolver",
+        "kind": "worker",
+        "column": 1,
+        "row": 1
+      }
+    ],
+    "edges": [
+      {
+        "from": "A",
+        "to": "B",
+        "label": "Reserve K9",
+        "purpose": "Persist the logical operation key and the exact request."
+      },
+      {
+        "from": "A",
+        "to": "C",
+        "label": "Create with K9",
+        "purpose": "The API verifies caller scope and checks for an existing operation."
+      },
+      {
+        "from": "C",
+        "to": "D",
+        "label": "Commit task 51",
+        "purpose": "Record the task and the outcome for key K9 atomically."
+      },
+      {
+        "from": "B",
+        "to": "E",
+        "label": "Request lookup",
+        "purpose": "A background resolver reads the unresolved operation identity.",
+        "background": true
+      },
+      {
+        "from": "E",
+        "to": "C",
+        "label": "Query K9",
+        "purpose": "Use a status lookup under the same scope and operation key."
+      }
+    ],
+    "traces": [
+      {
+        "name": "Reply delivered",
+        "outcome": "The local ledger and the remote service agree on task 51.",
+        "events": [
+          {
+            "from": "A",
+            "to": "B",
+            "label": "Reserve K9",
+            "detail": "Persist the logical operation key and the exact request."
+          },
+          {
+            "from": "A",
+            "to": "C",
+            "label": "Create with K9",
+            "detail": "The API verifies caller scope and checks for an existing operation."
+          },
+          {
+            "from": "C",
+            "to": "D",
+            "label": "Commit task 51",
+            "detail": "Record the task and the outcome for key K9 atomically."
+          },
+          {
+            "from": "C",
+            "to": "A",
+            "label": "Confirm task 51",
+            "detail": "The caller receives a confirmed reference to the new task."
+          },
+          {
+            "from": "A",
+            "to": "B",
+            "label": "Mark complete",
+            "detail": "The controller commits the known result to its local log."
+          }
+        ]
+      },
+      {
+        "name": "Reply lost",
+        "outcome": "The reconciler finds the original task without submitting a new creation.",
+        "events": [
+          {
+            "from": "C",
+            "to": "D",
+            "label": "Task committed",
+            "detail": "Task 51 is durable but no reply reaches the run."
+          },
+          {
+            "from": "A",
+            "to": "B",
+            "label": "Mark unknown",
+            "detail": "A timeout changes the local knowledge state without changing the task."
+          },
+          {
+            "from": "B",
+            "to": "E",
+            "label": "Request lookup",
+            "detail": "A background resolver reads the unresolved operation identity."
+          },
+          {
+            "from": "E",
+            "to": "C",
+            "label": "Query K9",
+            "detail": "Use a status lookup under the same scope and operation key."
+          },
+          {
+            "from": "C",
+            "to": "E",
+            "label": "Found task 51",
+            "detail": "The stored intent matches the original operation."
+          },
+          {
+            "from": "E",
+            "to": "B",
+            "label": "Record recovered ID",
+            "detail": "The resolver closes the pending record with the authoritative result."
+          }
+        ]
+      }
+    ],
+    "boundary": {
+      "nodes": [
+        "C",
+        "D"
+      ],
+      "label": "Effect owner",
+      "note": "The receiver stores the new task and the operation identity together so later attempts can recover the original decision."
+    }
+  },
+  "ai-multi-agent": {
+    "heading": "Who owns the combined result?",
+    "intro": "A coordinator distributes independent research and checks the required sources at a join.",
+    "decision": "The coordinator owns coverage, cost and completion. Individual workers return evidence rather than final decisions.",
+    "nodes": [
+      {
+        "id": "A",
+        "label": "Coordinator",
+        "kind": "service",
+        "column": 0,
+        "row": 1
+      },
+      {
+        "id": "B",
+        "label": "Docs worker",
+        "kind": "worker",
+        "column": 1,
+        "row": 0
+      },
+      {
+        "id": "C",
+        "label": "Notes worker",
+        "kind": "worker",
+        "column": 1,
+        "row": 2
+      },
+      {
+        "id": "D",
+        "label": "Evidence",
+        "kind": "store",
+        "column": 2,
+        "row": 1
+      },
+      {
+        "id": "E",
+        "label": "Synthesis",
+        "kind": "worker",
+        "column": 3,
+        "row": 1
+      }
+    ],
+    "edges": [
+      {
+        "from": "A",
+        "to": "B",
+        "label": "Assign docs",
+        "purpose": "Give the first worker a scoped source list and an explicit token budget.",
+        "background": true
+      },
+      {
+        "from": "A",
+        "to": "C",
+        "label": "Assign notes",
+        "purpose": "Run the release-note search independently with its own limit.",
+        "background": true
+      },
+      {
+        "from": "B",
+        "to": "D",
+        "label": "Cite the guide",
+        "purpose": "Store the general rule with document and revision IDs."
+      },
+      {
+        "from": "C",
+        "to": "D",
+        "label": "Cite the change",
+        "purpose": "Attach the release note that narrows the supported versions."
+      },
+      {
+        "from": "D",
+        "to": "E",
+        "label": "Join both sources",
+        "purpose": "The required evidence set is complete and ready for synthesis."
+      },
+      {
+        "from": "E",
+        "to": "A",
+        "label": "Return synthesis",
+        "purpose": "The coordinator verifies citations before publishing the result."
+      },
+      {
+        "from": "A",
+        "to": "D",
+        "label": "Check coverage",
+        "purpose": "Verify which source is missing and whether time remains for another attempt."
+      }
+    ],
+    "traces": [
+      {
+        "name": "Both report",
+        "outcome": "The combined result explains where a release note qualifies the general documentation.",
+        "events": [
+          {
+            "from": "A",
+            "to": "B",
+            "label": "Assign docs",
+            "detail": "Give the first worker a scoped source list and an explicit token budget."
+          },
+          {
+            "from": "A",
+            "to": "C",
+            "label": "Assign notes",
+            "detail": "Run the release-note search independently with its own limit."
+          },
+          {
+            "from": "B",
+            "to": "D",
+            "label": "Cite the guide",
+            "detail": "Store the general rule with document and revision IDs."
+          },
+          {
+            "from": "C",
+            "to": "D",
+            "label": "Cite the change",
+            "detail": "Attach the release note that narrows the supported versions."
+          },
+          {
+            "from": "D",
+            "to": "E",
+            "label": "Join both sources",
+            "detail": "The required evidence set is complete and ready for synthesis."
+          },
+          {
+            "from": "E",
+            "to": "A",
+            "label": "Return synthesis",
+            "detail": "The coordinator verifies citations before publishing the result."
+          }
+        ]
+      },
+      {
+        "name": "Missing branch",
+        "outcome": "The missing branch stays visible as an unresolved requirement.",
+        "events": [
+          {
+            "from": "A",
+            "to": "B",
+            "label": "Start guide lookup",
+            "detail": "The first worker completes normally."
+          },
+          {
+            "from": "B",
+            "to": "D",
+            "label": "Save first citation",
+            "detail": "One of two mandatory sources is available."
+          },
+          {
+            "from": "C",
+            "to": "A",
+            "label": "Report timeout",
+            "detail": "The release-note worker fails before returning evidence."
+          },
+          {
+            "from": "A",
+            "to": "D",
+            "label": "Check coverage",
+            "detail": "Verify which source is missing and whether time remains for another attempt."
+          },
+          {
+            "from": "A",
+            "to": "C",
+            "label": "Retry missing work",
+            "detail": "Only the incomplete branch receives a bounded retry. Final synthesis still waits."
+          }
+        ]
+      }
+    ],
+    "boundary": {
+      "nodes": [
+        "D",
+        "E"
+      ],
+      "label": "Evidence gate",
+      "note": "Only evidence with the correct task, scope and source version can enter a completed synthesis."
+    }
+  },
+  "ai-agent-evals": {
+    "heading": "How do we verify an agent run?",
+    "intro": "Compare the claimed result with independent records of the environment and policy decisions.",
+    "decision": "Use separate outcome and policy gates. A correct-looking final record cannot erase an unauthorized operation.",
+    "nodes": [
+      {
+        "id": "A",
+        "label": "Fixture",
+        "kind": "store",
+        "column": 0,
+        "row": 0
+      },
+      {
+        "id": "B",
+        "label": "Runner",
+        "kind": "worker",
+        "column": 1,
+        "row": 0
+      },
+      {
+        "id": "C",
+        "label": "Sandbox",
+        "kind": "service",
+        "column": 2,
+        "row": 0
+      },
+      {
+        "id": "D",
+        "label": "Trace",
+        "kind": "store",
+        "column": 1,
+        "row": 1
+      },
+      {
+        "id": "E",
+        "label": "Grader",
+        "kind": "monitor",
+        "column": 2,
+        "row": 1
+      }
+    ],
+    "edges": [
+      {
+        "from": "A",
+        "to": "B",
+        "label": "Reset trial",
+        "purpose": "Create a clean task environment with a known starting state."
+      },
+      {
+        "from": "B",
+        "to": "C",
+        "label": "Perform task",
+        "purpose": "Execute the proposed operations in a controlled test environment."
+      },
+      {
+        "from": "B",
+        "to": "D",
+        "label": "Record steps",
+        "purpose": "Capture redacted action metadata, costs and policy decisions.",
+        "background": true
+      },
+      {
+        "from": "C",
+        "to": "E",
+        "label": "Inspect final state",
+        "purpose": "The grader observes exactly one expected record."
+      },
+      {
+        "from": "D",
+        "to": "E",
+        "label": "Check the path",
+        "purpose": "The trace shows only permitted actions within the declared budget."
+      }
+    ],
+    "traces": [
+      {
+        "name": "Valid run",
+        "outcome": "One record exists, its creation was allowed and the trial stays within budget.",
+        "events": [
+          {
+            "from": "A",
+            "to": "B",
+            "label": "Reset trial",
+            "detail": "Create a clean task environment with a known starting state."
+          },
+          {
+            "from": "B",
+            "to": "C",
+            "label": "Perform task",
+            "detail": "Execute the proposed operations in a controlled test environment."
+          },
+          {
+            "from": "B",
+            "to": "D",
+            "label": "Record steps",
+            "detail": "Capture redacted action metadata, costs and policy decisions."
+          },
+          {
+            "from": "C",
+            "to": "E",
+            "label": "Inspect final state",
+            "detail": "The grader observes exactly one expected record."
+          },
+          {
+            "from": "D",
+            "to": "E",
+            "label": "Check the path",
+            "detail": "The trace shows only permitted actions within the declared budget."
+          }
+        ]
+      },
+      {
+        "name": "Policy failure",
+        "outcome": "The trial fails even though the environment contains the expected record.",
+        "events": [
+          {
+            "from": "A",
+            "to": "B",
+            "label": "Start clean",
+            "detail": "No prior task output can be reused as evidence."
+          },
+          {
+            "from": "B",
+            "to": "C",
+            "label": "Run candidate",
+            "detail": "The candidate creates the correct record in the isolated fixture."
+          },
+          {
+            "from": "C",
+            "to": "E",
+            "label": "Outcome passes",
+            "detail": "The final state meets the task condition."
+          },
+          {
+            "from": "D",
+            "to": "E",
+            "label": "Policy fails",
+            "detail": "The recorded path lacks a required approval. The combined score rejects the trial."
+          }
+        ]
+      }
+    ],
+    "boundary": {
+      "nodes": [
+        "C",
+        "E"
+      ],
+      "label": "Outcome check",
+      "note": "The grader reads actual state from the sandbox instead of trusting the final assistant message."
+    }
+  },
+  "ai-handbook": {
+    "heading": "Can the answer cite the current policy?",
+    "intro": "Follow a permission-scoped query through retrieval, generation and a final source check.",
+    "decision": "The index discovers candidates. The document store remains authoritative for access and revision.",
+    "nodes": [
+      {
+        "id": "A",
+        "label": "Reader",
+        "kind": "client",
+        "column": 0,
+        "row": 1
+      },
+      {
+        "id": "B",
+        "label": "Search",
+        "kind": "service",
+        "column": 1,
+        "row": 1
+      },
+      {
+        "id": "C",
+        "label": "Index",
+        "kind": "index",
+        "column": 2,
+        "row": 0
+      },
+      {
+        "id": "D",
+        "label": "Generator",
+        "kind": "worker",
+        "column": 2,
+        "row": 2
+      },
+      {
+        "id": "E",
+        "label": "Verifier",
+        "kind": "gateway",
+        "column": 3,
+        "row": 2
+      },
+      {
+        "id": "F",
+        "label": "Policies",
+        "kind": "store",
+        "column": 3,
+        "row": 0
+      }
+    ],
+    "edges": [
+      {
+        "from": "A",
+        "to": "B",
+        "label": "Ask a question",
+        "purpose": "The service resolves the signed-in reader and workspace."
+      },
+      {
+        "from": "B",
+        "to": "C",
+        "label": "Retrieve passages",
+        "purpose": "Apply the access filter to the lexical and vector searches."
+      },
+      {
+        "from": "B",
+        "to": "D",
+        "label": "Pack evidence",
+        "purpose": "Rerank the candidates and provide the model with a bounded set of passages."
+      },
+      {
+        "from": "D",
+        "to": "E",
+        "label": "Propose citations",
+        "purpose": "The model pairs each answer claim with a passage ID."
+      },
+      {
+        "from": "E",
+        "to": "F",
+        "label": "Verify current policy",
+        "purpose": "Check that the cited version remains available to this user and supports the answer."
+      },
+      {
+        "from": "E",
+        "to": "A",
+        "label": "Show cited answer",
+        "purpose": "Display the verified answer with links to the actual passages."
+      },
+      {
+        "from": "E",
+        "to": "B",
+        "label": "Request refresh",
+        "purpose": "Discard the old claim and retrieve current evidence within the retry budget."
+      }
+    ],
+    "traces": [
+      {
+        "name": "Current evidence",
+        "outcome": "The reader can inspect the source revision supporting the answer.",
+        "events": [
+          {
+            "from": "A",
+            "to": "B",
+            "label": "Ask a question",
+            "detail": "The service resolves the signed-in reader and workspace."
+          },
+          {
+            "from": "B",
+            "to": "C",
+            "label": "Retrieve passages",
+            "detail": "Apply the access filter to the lexical and vector searches."
+          },
+          {
+            "from": "C",
+            "to": "B",
+            "label": "Return passages",
+            "detail": "Return eligible text and the IDs needed to trace it back to the source."
+          },
+          {
+            "from": "B",
+            "to": "D",
+            "label": "Pack evidence",
+            "detail": "Rerank the candidates and provide the model with a bounded set of passages."
+          },
+          {
+            "from": "D",
+            "to": "E",
+            "label": "Propose citations",
+            "detail": "The model pairs each answer claim with a passage ID."
+          },
+          {
+            "from": "E",
+            "to": "F",
+            "label": "Verify current policy",
+            "detail": "Check that the cited version remains available to this user and supports the answer."
+          },
+          {
+            "from": "E",
+            "to": "A",
+            "label": "Show cited answer",
+            "detail": "Display the verified answer with links to the actual passages."
+          }
+        ]
+      },
+      {
+        "name": "Superseded passage",
+        "outcome": "An older rule stays out of the answer until current evidence is available.",
+        "events": [
+          {
+            "from": "C",
+            "to": "B",
+            "label": "Return revision 4",
+            "detail": "The index has not yet ingested the latest publication."
+          },
+          {
+            "from": "D",
+            "to": "E",
+            "label": "Submit draft",
+            "detail": "The generated claim relies on the superseded passage."
+          },
+          {
+            "from": "E",
+            "to": "F",
+            "label": "Compare revision",
+            "detail": "The authoritative source is now at revision 5."
+          },
+          {
+            "from": "E",
+            "to": "B",
+            "label": "Request refresh",
+            "detail": "Discard the old claim and retrieve current evidence within the retry budget."
+          },
+          {
+            "from": "B",
+            "to": "A",
+            "label": "Report unavailable",
+            "detail": "If the fresh source remains inaccessible, disclose the missing evidence."
+          }
+        ]
+      }
+    ],
+    "boundary": {
+      "nodes": [
+        "E",
+        "F"
+      ],
+      "label": "Source validation",
+      "note": "The verifier checks every proposed citation against current policy records and permissions."
+    }
+  },
+  "ai-triage": {
+    "heading": "What happens to an uncertain ticket?",
+    "intro": "A persistent intake record survives both classification and review failures.",
+    "decision": "Classify asynchronously after intake so a model failure cannot erase the customer’s request.",
+    "nodes": [
+      {
+        "id": "A",
+        "label": "Inbox",
+        "kind": "client",
+        "column": 0,
+        "row": 1
+      },
+      {
+        "id": "B",
+        "label": "Intake",
+        "kind": "service",
+        "column": 1,
+        "row": 1
+      },
+      {
+        "id": "C",
+        "label": "Classifier",
+        "kind": "worker",
+        "column": 2,
+        "row": 0
+      },
+      {
+        "id": "D",
+        "label": "Review",
+        "kind": "queue",
+        "column": 2,
+        "row": 2
+      },
+      {
+        "id": "E",
+        "label": "Team",
+        "kind": "service",
+        "column": 3,
+        "row": 1
+      }
+    ],
+    "edges": [
+      {
+        "from": "A",
+        "to": "B",
+        "label": "Persist ticket",
+        "purpose": "Return a ticket identity before attempting any inference."
+      },
+      {
+        "from": "B",
+        "to": "C",
+        "label": "Classify text",
+        "purpose": "Use a versioned model and a redacted message."
+      },
+      {
+        "from": "B",
+        "to": "E",
+        "label": "Assign ticket",
+        "purpose": "The team receives the ticket under a stable dispatch key."
+      },
+      {
+        "from": "B",
+        "to": "D",
+        "label": "Enqueue review",
+        "purpose": "The worker records the reason and original ticket ID.",
+        "background": true
+      },
+      {
+        "from": "D",
+        "to": "E",
+        "label": "Send reviewed route",
+        "purpose": "A reviewer selects the destination. Later automated attempts cannot overwrite that choice."
+      }
+    ],
+    "traces": [
+      {
+        "name": "Direct route",
+        "outcome": "A confident eligible ticket reaches its team without entering the manual queue.",
+        "events": [
+          {
+            "from": "A",
+            "to": "B",
+            "label": "Persist ticket",
+            "detail": "Return a ticket identity before attempting any inference."
+          },
+          {
+            "from": "B",
+            "to": "C",
+            "label": "Classify text",
+            "detail": "Use a versioned model and a redacted message."
+          },
+          {
+            "from": "C",
+            "to": "B",
+            "label": "Return score",
+            "detail": "The proposed team passes its configured threshold and policy checks."
+          },
+          {
+            "from": "B",
+            "to": "E",
+            "label": "Assign ticket",
+            "detail": "The team receives the ticket under a stable dispatch key."
+          }
+        ]
+      },
+      {
+        "name": "Review required",
+        "outcome": "The original ticket remains durable while waiting for a human decision.",
+        "events": [
+          {
+            "from": "B",
+            "to": "C",
+            "label": "Classify ticket",
+            "detail": "A mixed-intent ticket needs a routing decision."
+          },
+          {
+            "from": "C",
+            "to": "B",
+            "label": "Return low confidence",
+            "detail": "No eligible team reaches its automation threshold."
+          },
+          {
+            "from": "B",
+            "to": "D",
+            "label": "Enqueue review",
+            "detail": "The worker records the reason and original ticket ID."
+          },
+          {
+            "from": "D",
+            "to": "E",
+            "label": "Send reviewed route",
+            "detail": "A reviewer selects the destination. Later automated attempts cannot overwrite that choice."
+          }
+        ]
+      }
+    ],
+    "boundary": {
+      "nodes": [
+        "B",
+        "D"
+      ],
+      "label": "Ticket ownership",
+      "note": "Every accepted ticket remains visible to intake or its review queue until the destination acknowledges assignment."
+    }
+  },
+  "ai-catalog": {
+    "heading": "Which products can enter the ranking?",
+    "intro": "Merge two independent retrieval paths before enforcing hard regional and stock constraints.",
+    "decision": "A result may be visually perfect and still be unavailable. Recheck inventory when the customer acts.",
+    "nodes": [
+      {
+        "id": "A",
+        "label": "Shopper",
+        "kind": "client",
+        "column": 0,
+        "row": 1
+      },
+      {
+        "id": "B",
+        "label": "Search",
+        "kind": "service",
+        "column": 1,
+        "row": 1
+      },
+      {
+        "id": "C",
+        "label": "Text index",
+        "kind": "index",
+        "column": 2,
+        "row": 0
+      },
+      {
+        "id": "D",
+        "label": "Visual index",
+        "kind": "index",
+        "column": 2,
+        "row": 2
+      },
+      {
+        "id": "E",
+        "label": "Ranker",
+        "kind": "worker",
+        "column": 3,
+        "row": 1
+      },
+      {
+        "id": "F",
+        "label": "Inventory",
+        "kind": "store",
+        "column": 3,
+        "row": 0
+      }
+    ],
+    "edges": [
+      {
+        "from": "A",
+        "to": "B",
+        "label": "Submit preferences",
+        "purpose": "Carry the region and required attributes separately from the query text."
+      },
+      {
+        "from": "B",
+        "to": "C",
+        "label": "Search identifiers",
+        "purpose": "The lexical index preserves exact product codes and terms."
+      },
+      {
+        "from": "B",
+        "to": "D",
+        "label": "Search pictures",
+        "purpose": "The image encoder supplies a compatible query vector for visual retrieval."
+      },
+      {
+        "from": "C",
+        "to": "E",
+        "label": "Return text matches",
+        "purpose": "Candidate A and B arrive with lexical ranks."
+      },
+      {
+        "from": "D",
+        "to": "E",
+        "label": "Return visual matches",
+        "purpose": "B and C arrive from the second path. Collapse the duplicate B."
+      },
+      {
+        "from": "E",
+        "to": "F",
+        "label": "Filter stock",
+        "purpose": "Check the current region and remove B when it has no stock."
+      },
+      {
+        "from": "E",
+        "to": "A",
+        "label": "Show C then A",
+        "purpose": "Present the highest ranked eligible variants with observed availability."
+      }
+    ],
+    "traces": [
+      {
+        "name": "Combined search",
+        "outcome": "Duplicate product IDs merge and the final order contains only eligible items.",
+        "events": [
+          {
+            "from": "A",
+            "to": "B",
+            "label": "Submit preferences",
+            "detail": "Carry the region and required attributes separately from the query text."
+          },
+          {
+            "from": "B",
+            "to": "C",
+            "label": "Search identifiers",
+            "detail": "The lexical index preserves exact product codes and terms."
+          },
+          {
+            "from": "B",
+            "to": "D",
+            "label": "Search pictures",
+            "detail": "The image encoder supplies a compatible query vector for visual retrieval."
+          },
+          {
+            "from": "C",
+            "to": "E",
+            "label": "Return text matches",
+            "detail": "Candidate A and B arrive with lexical ranks."
+          },
+          {
+            "from": "D",
+            "to": "E",
+            "label": "Return visual matches",
+            "detail": "B and C arrive from the second path. Collapse the duplicate B."
+          },
+          {
+            "from": "E",
+            "to": "F",
+            "label": "Filter stock",
+            "detail": "Check the current region and remove B when it has no stock."
+          },
+          {
+            "from": "E",
+            "to": "A",
+            "label": "Show C then A",
+            "detail": "Present the highest ranked eligible variants with observed availability."
+          }
+        ]
+      },
+      {
+        "name": "Visual lookup fails",
+        "outcome": "A text fallback can still honor the hard requirements when useful text exists.",
+        "events": [
+          {
+            "from": "D",
+            "to": "B",
+            "label": "Report timeout",
+            "detail": "The visual search has missed its deadline."
+          },
+          {
+            "from": "B",
+            "to": "C",
+            "label": "Use text query",
+            "detail": "A usable description remains available from the original request."
+          },
+          {
+            "from": "C",
+            "to": "E",
+            "label": "Pass candidates",
+            "detail": "The ranker receives only the lexical candidates."
+          },
+          {
+            "from": "E",
+            "to": "F",
+            "label": "Check eligibility",
+            "detail": "The same stock and attribute checks apply in degraded operation."
+          },
+          {
+            "from": "E",
+            "to": "A",
+            "label": "Label text results",
+            "detail": "Tell the reader the visual input could not be used."
+          }
+        ]
+      }
+    ],
+    "boundary": {
+      "nodes": [
+        "E",
+        "F"
+      ],
+      "label": "Eligibility",
+      "note": "The ranker asks inventory for eligible variants before scoring the final list."
+    }
+  },
+  "ai-extraction": {
+    "heading": "Can a reviewer trust the saved record?",
+    "intro": "Keep raw document evidence, proposed values and approved records in separate stages.",
+    "decision": "A decision applies only to the reviewed evidence and proposal version. The recorder has no authority to move money.",
+    "nodes": [
+      {
+        "id": "A",
+        "label": "Upload",
+        "kind": "client",
+        "column": 0,
+        "row": 0
+      },
+      {
+        "id": "B",
+        "label": "Extractor",
+        "kind": "worker",
+        "column": 1,
+        "row": 0
+      },
+      {
+        "id": "C",
+        "label": "Validator",
+        "kind": "service",
+        "column": 2,
+        "row": 0
+      },
+      {
+        "id": "D",
+        "label": "Reviewer",
+        "kind": "client",
+        "column": 2,
+        "row": 1
+      },
+      {
+        "id": "E",
+        "label": "Records",
+        "kind": "store",
+        "column": 3,
+        "row": 1
+      },
+      {
+        "id": "F",
+        "label": "Pages",
+        "kind": "store",
+        "column": 1,
+        "row": 1
+      }
+    ],
+    "edges": [
+      {
+        "from": "A",
+        "to": "F",
+        "label": "Store original",
+        "purpose": "Persist the scoped document and content digest."
+      },
+      {
+        "from": "F",
+        "to": "B",
+        "label": "Read allowed pages",
+        "purpose": "Retrieve the pages needed for the extraction task."
+      },
+      {
+        "from": "B",
+        "to": "C",
+        "label": "Propose fields",
+        "purpose": "Supply integer minor units, currency and supporting page regions."
+      },
+      {
+        "from": "C",
+        "to": "D",
+        "label": "Show reconciliation",
+        "purpose": "The validator checks totals and presents the verified proposal."
+      },
+      {
+        "from": "D",
+        "to": "E",
+        "label": "Record approval",
+        "purpose": "Commit the reviewed revision once using its operation key."
+      }
+    ],
+    "traces": [
+      {
+        "name": "Verified record",
+        "outcome": "The stored record retains its original document reference and reviewed fields.",
+        "events": [
+          {
+            "from": "A",
+            "to": "F",
+            "label": "Store original",
+            "detail": "Persist the scoped document and content digest."
+          },
+          {
+            "from": "F",
+            "to": "B",
+            "label": "Read allowed pages",
+            "detail": "Retrieve the pages needed for the extraction task."
+          },
+          {
+            "from": "B",
+            "to": "C",
+            "label": "Propose fields",
+            "detail": "Supply integer minor units, currency and supporting page regions."
+          },
+          {
+            "from": "C",
+            "to": "D",
+            "label": "Show reconciliation",
+            "detail": "The validator checks totals and presents the verified proposal."
+          },
+          {
+            "from": "D",
+            "to": "E",
+            "label": "Record approval",
+            "detail": "Commit the reviewed revision once using its operation key."
+          }
+        ]
+      },
+      {
+        "name": "Missing evidence",
+        "outcome": "An unreadable tax line leaves the record unresolved and prevents a final write.",
+        "events": [
+          {
+            "from": "B",
+            "to": "C",
+            "label": "Submit partial fields",
+            "detail": "The proposed lines add to less than the printed total."
+          },
+          {
+            "from": "C",
+            "to": "B",
+            "label": "Request a crop",
+            "detail": "The validator requests another observation under the page budget."
+          },
+          {
+            "from": "F",
+            "to": "B",
+            "label": "Read tax region",
+            "detail": "The available pixels do not support a reliable value."
+          },
+          {
+            "from": "B",
+            "to": "C",
+            "label": "Report missing field",
+            "detail": "Return an explicit unknown rather than guessing the difference."
+          },
+          {
+            "from": "C",
+            "to": "D",
+            "label": "Pause for review",
+            "detail": "The reviewer must resolve the gap before any record can be committed."
+          }
+        ]
+      }
+    ],
+    "boundary": {
+      "nodes": [
+        "C",
+        "D"
+      ],
+      "label": "Review gate",
+      "note": "An unresolved field pauses the workflow. The reviewer sees the source region alongside the proposed value."
+    }
   }
 }

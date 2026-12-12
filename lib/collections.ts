@@ -5,9 +5,16 @@ export const collectionIds: Track[] = [
   "reliability",
   "fundamentals",
   "system-design",
+  "ai-engineering",
+  "design-patterns",
 ];
 
-type Part = { title: string; introduction: string; orders: number[] };
+type Part = {
+  title: string;
+  introduction: string;
+  orders: number[];
+  anchor?: string;
+};
 type Collection = {
   title: string;
   description: string;
@@ -17,6 +24,103 @@ type Collection = {
 };
 
 export const collections: Record<Track, Collection> = {
+  "ai-engineering": {
+    title: "AI Engineering",
+    description:
+      "Learn how models work, ground answers in evidence and design agents that can recover from failure.",
+    introduction:
+      "Start with a prediction you can calculate by hand. Follow it through training, retrieval and deployment. Then design an agent that can use tools, ask for approval and recover after a crash.",
+    firstLesson: "ai-framing",
+    parts: [
+      {
+        title: "Learning from data",
+        anchor: "learning",
+        introduction:
+          "Choose a baseline, separate training and test examples, follow a gradient and tune a decision threshold.",
+        orders: [1, 2, 3, 4, 5],
+      },
+      {
+        title: "Inside a language model",
+        anchor: "models",
+        introduction:
+          "Turn text into token IDs and vectors, mix information with attention and sample a continuation.",
+        orders: [6, 7, 8, 9, 10],
+      },
+      {
+        title: "Building with models",
+        anchor: "applications",
+        introduction:
+          "Select a model, design the input and output contract, budget context and decide when to adapt weights.",
+        orders: [11, 12, 13, 14, 15, 16],
+      },
+      {
+        title: "Retrieval and tools",
+        anchor: "retrieval",
+        introduction:
+          "Turn a document into searchable evidence, verify a generated answer and give the model carefully scoped tools.",
+        orders: [17, 18, 19, 20, 21, 22],
+      },
+      {
+        title: "Production AI",
+        anchor: "production",
+        introduction:
+          "Measure regressions, protect private data, schedule inference, estimate cost and roll back a failing release.",
+        orders: [23, 24, 25, 26, 27, 28],
+      },
+      {
+        title: "Agentic System Design",
+        anchor: "agentic-system-design",
+        introduction:
+          "Explore eight architectures. Follow the normal path and a failure through the controller, memory, tool gateway, approval queue and cooperating workers.",
+        orders: [29, 30, 31, 32, 33, 34, 35, 36],
+      },
+      {
+        title: "End-to-end case studies",
+        anchor: "cases",
+        introduction:
+          "Bring the pieces together. Inspect system maps, request sequences, data contracts and recovery plans for four production scenarios.",
+        orders: [37, 38, 39, 40],
+      },
+    ],
+  },
+  "design-patterns": {
+    title: "Design Patterns",
+    description:
+      "Trace event-driven behavior, compare object relationships and choose patterns by what needs to change.",
+    introduction:
+      "Start with a turnstile and a sequence of events. Learn to read statecharts, then study the 23 classic object-oriented patterns through the decisions, collaborations and tradeoffs behind them.",
+    firstLesson: "pattern-state-machines",
+    parts: [
+      {
+        title: "State machines and statecharts",
+        anchor: "state-machines",
+        introduction:
+          "Draw states and transitions. Add guards, nested states and independent regions. Try events yourself and inspect the transition table.",
+        orders: [1, 2, 3, 4],
+      },
+      {
+        title: "Behavioral patterns",
+        anchor: "behavioral",
+        introduction:
+          "Decide who handles a request, who owns state and how collaborators learn about change. Compare State with Strategy and Observer with Mediator.",
+        orders: [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+      },
+      {
+        title: "Creational patterns",
+        anchor: "creational",
+        introduction:
+          "Choose where construction decisions live, how incomplete objects stay private and which data a copy can safely share.",
+        orders: [16, 17, 18, 19, 20],
+      },
+      {
+        title: "Structural patterns",
+        anchor: "structural",
+        introduction:
+          "Connect incompatible interfaces, compose behavior, model a tree and separate shared data from individual placements.",
+        orders: [21, 22, 23, 24, 25, 26, 27],
+      },
+    ],
+  },
   "system-design": {
     title: "System Design",
     description:
@@ -184,6 +288,8 @@ export function collectionParts(id: Track, cards: TopicCard[]) {
 }
 
 export function collectionPlate(id: Track) {
+  if (id === "ai-engineering" || id === "design-patterns")
+    return "/plates/" + id + ".svg";
   return id === "system-design"
     ? "/plates/request-path.svg"
     : "/plates/" + id + ".webp";

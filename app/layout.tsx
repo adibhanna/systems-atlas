@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     template: "%s · Systems Atlas",
   },
   description:
-    "An illustrated field guide to system design, distributed systems, security, reliability, and computing fundamentals.",
+    "An illustrated field guide to system design, AI engineering, agents, design patterns, distributed systems, security, reliability and computing fundamentals.",
 };
 
 export default function RootLayout({

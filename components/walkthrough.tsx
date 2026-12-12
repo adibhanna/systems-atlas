@@ -16,7 +16,7 @@ import {
   Workflow,
   X,
 } from "lucide-react";
-import type { ExampleStep, Section, Track } from "@/lib/types";
+import type { ExampleStep, Lesson, Section, Track } from "@/lib/types";
 
 type Trace = { labels: string[]; states: string[][] };
 type Variation = {
@@ -76,12 +76,14 @@ function StateComparison({
 export function Walkthrough({
   scenario,
   steps,
+  execution,
   frames,
   track,
   trace,
 }: {
   scenario: string;
   steps: ExampleStep[];
+  execution?: Lesson["execution"];
   frames: ReactNode[];
   track: Track;
   trace: Trace;
@@ -237,6 +239,28 @@ export function Walkthrough({
         {detail}
         {controls}
       </div>
+      {execution && (
+        <div className="walk-code">
+          <h4>Follow the pseudocode</h4>
+          <div
+            role="group"
+            aria-label="Select a line to show the corresponding step"
+          >
+            {execution.lines.map((line, i) => (
+              <button
+                key={i}
+                type="button"
+                onClick={() => stepTo(i)}
+                aria-pressed={i === index}
+              >
+                <span>{String(i + 1).padStart(2, "0")}</span>
+                <code>{line}</code>
+              </button>
+            ))}
+          </div>
+          <p>{execution.principle}</p>
+        </div>
+      )}
       <details className="walk-transcript">
         <summary>
           Read all three steps <ChevronDown size={14} />

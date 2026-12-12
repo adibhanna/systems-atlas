@@ -42,6 +42,22 @@ const copper: Metals = {
   inset: "#fff0dc",
 };
 const trackMetal = {
+  "ai-engineering": {
+    rim: "#8d3556",
+    top: "#f9d3df",
+    left: "#dd8ba7",
+    right: "#bd6182",
+    light: "#872c4f",
+    inset: "#faebf0",
+  },
+  "design-patterns": {
+    rim: "#176575",
+    top: "#c5ebef",
+    left: "#87bfc7",
+    right: "#4c98a5",
+    light: "#115663",
+    inset: "#ddf1f4",
+  },
   patterns: cobalt,
   reliability: jade,
   fundamentals: copper,

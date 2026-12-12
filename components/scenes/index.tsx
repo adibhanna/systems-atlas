@@ -16,9 +16,17 @@ import { responseScenes } from "./response";
 import { securityDesignScenes } from "./security-design";
 import { storageScenes } from "./storage";
 import type { Phase, SceneProps } from "./drawing";
+import { learningScenes } from "./ai-learning";
+import { systemScenes } from "./ai-systems";
+import { behaviorScenes } from "./pattern-behavior";
+import { structuralScenes } from "./pattern-structure";
 
 // The trace catalog and the illustrated catalog must cover exactly the same lessons.
 export const scenes = {
+  ...learningScenes,
+  ...systemScenes,
+  ...behaviorScenes,
+  ...structuralScenes,
   ...algorithmScenes,
   ...computingScenes,
   ...designFoundations,

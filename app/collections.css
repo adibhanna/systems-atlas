@@ -1,6 +1,39 @@
 .collection-page {
   padding-top: 28px;
 }
+.syllabus-jumps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.syllabus-jumps a {
+  color: var(--track-color);
+  font-size: 14px;
+  font-weight: 600;
+  padding-block: 5px;
+}
+.syllabus-jumps span {
+  font: 12px var(--mono);
+  margin-right: 7px;
+  color: var(--muted);
+}
+.syllabus-jumps a:hover {
+  text-decoration: underline;
+}
+.syllabus-part:target .syllabus-heading h2 {
+  color: var(--track-color);
+}
+.syllabus-part {
+  scroll-margin-top: 24px;
+}
+.side-link.agent-path {
+  font-size: 12px;
+  line-height: 1.35;
+  padding-left: 32px;
+  color: var(--track-color);
+}
 .glossary-list dl {
   margin: 0;
 }

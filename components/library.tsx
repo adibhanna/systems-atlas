@@ -9,6 +9,8 @@ import {
   ArrowUpRight,
   Blocks,
   DraftingCompass,
+  BrainCircuit,
+  Shapes,
   BookOpen,
   Bookmark,
   Grid2X2,
@@ -29,6 +31,8 @@ const filters: { id: Track | "all"; label: string; icon: typeof Grid2X2 }[] = [
   { id: "reliability", label: "Security & reliability", icon: ShieldCheck },
   { id: "fundamentals", label: "Fundamentals", icon: Blocks },
   { id: "system-design", label: "System Design", icon: DraftingCompass },
+  { id: "ai-engineering", label: "AI Engineering", icon: BrainCircuit },
+  { id: "design-patterns", label: "Design Patterns", icon: Shapes },
 ];
 
 export function LessonCard({
@@ -143,6 +147,11 @@ export function Library({
           </button>
         ))}
       </div>
+      {(filter === "ai-engineering" || filter === "design-patterns") && (
+        <Link href={"/collections/" + filter} className="library-course-link">
+          Explore the {tracks[filter].name} syllabus <ArrowRight size={14} />
+        </Link>
+      )}
       {filter === "system-design" && (
         <Link href="/collections/system-design" className="library-course-link">
           Open the fundamentals-first syllabus <ArrowRight size={14} />

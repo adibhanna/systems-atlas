@@ -1,5 +1,10 @@
 export type Track =
-  "patterns" | "reliability" | "fundamentals" | "system-design";
+  | "patterns"
+  | "reliability"
+  | "fundamentals"
+  | "system-design"
+  | "ai-engineering"
+  | "design-patterns";
 
 export type Illustration =
   | "cluster"
@@ -43,6 +48,7 @@ export type Lesson = {
   };
   scenario: string;
   steps: ExampleStep[];
+  execution?: { principle: string; lines: string[] };
   tradeoff: string;
   source: string;
   sourceTitle: string;
@@ -102,5 +108,15 @@ export const tracks: Record<
     short: "System Design",
     name: "System Design",
     color: "#584383",
+  },
+  "ai-engineering": {
+    short: "AI Engineering",
+    name: "AI Engineering",
+    color: "#923553",
+  },
+  "design-patterns": {
+    short: "Design Patterns",
+    name: "Design Patterns",
+    color: "#096270",
   },
 };

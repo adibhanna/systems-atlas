@@ -110,5 +110,273 @@
   "design-search": {
     "title": "Elasticsearch on choosing which shards to search",
     "url": "https://www.elastic.co/docs/reference/elasticsearch/rest-apis/search-shard-routing"
+  },
+  "ai-framing": {
+    "title": "NIST · AI Risk Management Framework",
+    "url": "https://www.nist.gov/itl/ai-risk-management-framework"
+  },
+  "ai-splits": {
+    "title": "Google · Production ML monitoring",
+    "url": "https://developers.google.com/machine-learning/crash-course/production-ml-systems/monitoring"
+  },
+  "ai-loss": {
+    "title": "Google ML · Overfitting",
+    "url": "https://developers.google.com/machine-learning/crash-course/overfitting/overfitting"
+  },
+  "ai-generalization": {
+    "title": "scikit-learn · Data leakage",
+    "url": "https://scikit-learn.org/stable/common_pitfalls.html#data-leakage"
+  },
+  "ai-thresholds": {
+    "title": "scikit-learn · Probability calibration",
+    "url": "https://scikit-learn.org/stable/modules/calibration.html"
+  },
+  "ai-tokens": {
+    "title": "Hugging Face · How causal language models work",
+    "url": "https://huggingface.co/learn/llm-course/en/chapter1/6"
+  },
+  "ai-embeddings": {
+    "title": "Sentence Transformers · Retrieve and re-rank",
+    "url": "https://sbert.net/examples/sentence_transformer/applications/retrieve_rerank/README.html"
+  },
+  "ai-attention": {
+    "title": "Hugging Face · How causal language models work",
+    "url": "https://huggingface.co/learn/llm-course/en/chapter1/6"
+  },
+  "ai-transformers": {
+    "title": "Vaswani et al. · Attention Is All You Need",
+    "url": "https://arxiv.org/abs/1706.03762"
+  },
+  "ai-decoding": {
+    "title": "Hugging Face · How causal language models work",
+    "url": "https://huggingface.co/learn/llm-course/en/chapter1/6"
+  },
+  "ai-selection": {
+    "title": "Liang et al. · Holistic Evaluation of Language Models",
+    "url": "https://arxiv.org/abs/2211.09110"
+  },
+  "ai-prompts": {
+    "title": "OpenAI · Evaluation best practices",
+    "url": "https://platform.openai.com/docs/guides/evaluation-best-practices"
+  },
+  "ai-schema": {
+    "title": "OpenAI · Structured model outputs",
+    "url": "https://platform.openai.com/docs/guides/structured-outputs"
+  },
+  "ai-context": {
+    "title": "Hugging Face · Cache strategies",
+    "url": "https://huggingface.co/docs/transformers/en/kv_cache"
+  },
+  "ai-vision": {
+    "title": "OpenAI · CLIP",
+    "url": "https://openai.com/index/clip/"
+  },
+  "ai-tuning": {
+    "title": "Rafailov et al. · Direct Preference Optimization",
+    "url": "https://arxiv.org/abs/2305.18290"
+  },
+  "ai-chunking": {
+    "title": "Liu et al. · Lost in the Middle",
+    "url": "https://arxiv.org/abs/2307.03172"
+  },
+  "ai-hybrid": {
+    "title": "Sentence Transformers · Semantic similarity",
+    "url": "https://sbert.net/docs/sentence_transformer/usage/semantic_textual_similarity.html"
+  },
+  "ai-reranking": {
+    "title": "Elastic · Reciprocal rank fusion",
+    "url": "https://www.elastic.co/docs/reference/elasticsearch/rest-apis/reciprocal-rank-fusion"
+  },
+  "ai-grounding": {
+    "title": "Liu et al. · Lost in the Middle",
+    "url": "https://arxiv.org/abs/2307.03172"
+  },
+  "ai-tools": {
+    "title": "JSON Schema · Object validation",
+    "url": "https://json-schema.org/understanding-json-schema/reference/object"
+  },
+  "ai-agents": {
+    "title": "Yao et al. · ReAct",
+    "url": "https://arxiv.org/abs/2210.03629"
+  },
+  "ai-evaluations": {
+    "title": "Zheng et al. · Judging LLM-as-a-Judge",
+    "url": "https://arxiv.org/abs/2306.05685"
+  },
+  "ai-safety": {
+    "title": "NIST · AI Risk Management Framework",
+    "url": "https://www.nist.gov/itl/ai-risk-management-framework"
+  },
+  "ai-serving": {
+    "title": "Hugging Face · Cache strategies",
+    "url": "https://huggingface.co/docs/transformers/en/kv_cache"
+  },
+  "ai-cost": {
+    "title": "Liang et al. · Holistic Evaluation of Language Models",
+    "url": "https://arxiv.org/abs/2211.09110"
+  },
+  "ai-monitoring": {
+    "title": "Mitchell et al. · Model Cards for Model Reporting",
+    "url": "https://arxiv.org/abs/1810.03993"
+  },
+  "ai-rollouts": {
+    "title": "OpenAI · Evaluation best practices",
+    "url": "https://platform.openai.com/docs/guides/evaluation-best-practices"
+  },
+  "ai-orchestration": {
+    "title": "Yao et al. · ReAct",
+    "url": "https://arxiv.org/abs/2210.03629"
+  },
+  "ai-run-state": {
+    "title": "LangGraph · Persistence and checkpoints",
+    "url": "https://docs.langchain.com/oss/python/langgraph/persistence"
+  },
+  "ai-agent-memory": {
+    "title": "Liu et al. · Lost in the Middle",
+    "url": "https://arxiv.org/abs/2307.03172"
+  },
+  "ai-authority": {
+    "title": "Anthropic · Building effective agents",
+    "url": "https://www.anthropic.com/engineering/building-effective-agents"
+  },
+  "ai-approvals": {
+    "title": "NIST · AI Risk Management Framework",
+    "url": "https://www.nist.gov/itl/ai-risk-management-framework"
+  },
+  "ai-recovery": {
+    "title": "LangGraph · Durable execution",
+    "url": "https://docs.langchain.com/oss/python/langgraph/durable-execution"
+  },
+  "ai-multi-agent": {
+    "title": "Anthropic · Building effective agents",
+    "url": "https://www.anthropic.com/engineering/building-effective-agents"
+  },
+  "ai-agent-evals": {
+    "title": "Zheng et al. · Judging LLM-as-a-Judge",
+    "url": "https://arxiv.org/abs/2306.05685"
+  },
+  "ai-handbook": {
+    "title": "OWASP · LLM Prompt Injection Prevention",
+    "url": "https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html"
+  },
+  "ai-triage": {
+    "title": "scikit-learn · Probability calibration",
+    "url": "https://scikit-learn.org/stable/modules/calibration.html"
+  },
+  "ai-catalog": {
+    "title": "Radford et al. · Learning Transferable Visual Models From Natural Language Supervision",
+    "url": "https://arxiv.org/abs/2103.00020"
+  },
+  "ai-extraction": {
+    "title": "LangGraph · Interrupts and resumption",
+    "url": "https://docs.langchain.com/oss/python/langgraph/interrupts"
+  },
+  "pattern-state-machines": {
+    "title": "Stately · States and transitions",
+    "url": "https://stately.ai/docs/transitions"
+  },
+  "pattern-guards": {
+    "title": "W3C · State Chart XML",
+    "url": "https://www.w3.org/TR/scxml/"
+  },
+  "pattern-hierarchy": {
+    "title": "W3C · State Chart XML",
+    "url": "https://www.w3.org/TR/scxml/"
+  },
+  "pattern-parallel": {
+    "title": "W3C · State Chart XML",
+    "url": "https://www.w3.org/TR/scxml/"
+  },
+  "pattern-state": {
+    "title": "Refactoring.Guru · Strategy",
+    "url": "https://refactoring.guru/design-patterns/strategy"
+  },
+  "pattern-strategy": {
+    "title": "Refactoring.Guru · State",
+    "url": "https://refactoring.guru/design-patterns/state"
+  },
+  "pattern-command": {
+    "title": "Refactoring.Guru · Memento",
+    "url": "https://refactoring.guru/design-patterns/memento"
+  },
+  "pattern-observer": {
+    "title": "Refactoring.Guru · Mediator",
+    "url": "https://refactoring.guru/design-patterns/mediator"
+  },
+  "pattern-mediator": {
+    "title": "Refactoring.Guru · Observer",
+    "url": "https://refactoring.guru/design-patterns/observer"
+  },
+  "pattern-chain": {
+    "title": "Refactoring.Guru · Command",
+    "url": "https://refactoring.guru/design-patterns/command"
+  },
+  "pattern-iterator": {
+    "title": "Refactoring.Guru · Composite",
+    "url": "https://refactoring.guru/design-patterns/composite"
+  },
+  "pattern-visitor": {
+    "title": "Refactoring.Guru · Composite",
+    "url": "https://refactoring.guru/design-patterns/composite"
+  },
+  "pattern-template-method": {
+    "title": "Refactoring.Guru · Strategy",
+    "url": "https://refactoring.guru/design-patterns/strategy"
+  },
+  "pattern-memento": {
+    "title": "Refactoring.Guru · Command",
+    "url": "https://refactoring.guru/design-patterns/command"
+  },
+  "pattern-interpreter": {
+    "title": "Refactoring.Guru · Composite",
+    "url": "https://refactoring.guru/design-patterns/composite"
+  },
+  "pattern-factory-method": {
+    "title": "Refactoring.Guru · Abstract Factory",
+    "url": "https://refactoring.guru/design-patterns/abstract-factory"
+  },
+  "pattern-abstract-factory": {
+    "title": "Refactoring.Guru · Factory Method",
+    "url": "https://refactoring.guru/design-patterns/factory-method"
+  },
+  "pattern-builder": {
+    "title": "Refactoring.Guru · Abstract Factory",
+    "url": "https://refactoring.guru/design-patterns/abstract-factory"
+  },
+  "pattern-prototype": {
+    "title": "Refactoring.Guru · Memento",
+    "url": "https://refactoring.guru/design-patterns/memento"
+  },
+  "pattern-singleton": {
+    "title": "Refactoring.Guru · Design pattern catalog",
+    "url": "https://refactoring.guru/design-patterns/catalog"
+  },
+  "pattern-adapter": {
+    "title": "Refactoring.Guru · Facade",
+    "url": "https://refactoring.guru/design-patterns/facade"
+  },
+  "pattern-facade": {
+    "title": "Refactoring.Guru · Adapter",
+    "url": "https://refactoring.guru/design-patterns/adapter"
+  },
+  "pattern-decorator": {
+    "title": "Refactoring.Guru · Proxy",
+    "url": "https://refactoring.guru/design-patterns/proxy"
+  },
+  "pattern-proxy": {
+    "title": "Refactoring.Guru · Decorator",
+    "url": "https://refactoring.guru/design-patterns/decorator"
+  },
+  "pattern-composite": {
+    "title": "Refactoring.Guru · Visitor",
+    "url": "https://refactoring.guru/design-patterns/visitor"
+  },
+  "pattern-bridge": {
+    "title": "Refactoring.Guru · Adapter",
+    "url": "https://refactoring.guru/design-patterns/adapter"
+  },
+  "pattern-flyweight": {
+    "title": "Refactoring.Guru · Prototype",
+    "url": "https://refactoring.guru/design-patterns/prototype"
   }
 }

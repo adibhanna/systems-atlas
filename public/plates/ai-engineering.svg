@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 280" fill="none">
+<title>A path through a neural network</title>
+<defs>
+<pattern id="dots" patternUnits="userSpaceOnUse" width="14" height="14"><circle cx="7" cy="7" r="1.15" fill="#822c4d" opacity=".21"/></pattern>
+<marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="none" stroke="#822c4d" stroke-width="1.4"/></marker>
+</defs>
+<rect width="540" height="280" fill="#f8e4e9"/><rect width="540" height="280" fill="url(#dots)"/>
+<g stroke="#822c4d" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+<path d="M68 80L187 45" opacity=".38" stroke-width="1.5"/>
+<path d="M68 140L187 45" opacity=".38" stroke-width="1.5"/>
+<path d="M68 200L187 45" opacity=".38" stroke-width="1.5"/>
+<path d="M68 80L187 108" opacity=".38" stroke-width="1.5"/>
+<path d="M68 140L187 108" opacity=".38" stroke-width="1.5"/>
+<path d="M68 200L187 108" opacity=".38" stroke-width="1.5"/>
+<path d="M68 80L187 172" opacity=".38" stroke-width="1.5"/>
+<path d="M68 140L187 172" opacity=".38" stroke-width="1.5"/>
+<path d="M68 200L187 172" opacity=".38" stroke-width="1.5"/>
+<path d="M68 80L187 235" opacity=".38" stroke-width="1.5"/>
+<path d="M68 140L187 235" opacity=".38" stroke-width="1.5"/>
+<path d="M68 200L187 235" opacity=".38" stroke-width="1.5"/>
+<path d="M187 45L316 70" opacity=".38" stroke-width="1.5"/>
+<path d="M187 108L316 70" opacity=".38" stroke-width="1.5"/>
+<path d="M187 172L316 70" opacity=".38" stroke-width="1.5"/>
+<path d="M187 235L316 70" opacity=".38" stroke-width="1.5"/>
+<path d="M187 45L316 140" opacity=".38" stroke-width="1.5"/>
+<path d="M187 108L316 140" opacity=".38" stroke-width="1.5"/>
+<path d="M187 172L316 140" opacity=".38" stroke-width="1.5"/>
+<path d="M187 235L316 140" opacity=".38" stroke-width="1.5"/>
+<path d="M187 45L316 210" opacity=".38" stroke-width="1.5"/>
+<path d="M187 108L316 210" opacity=".38" stroke-width="1.5"/>
+<path d="M187 172L316 210" opacity=".38" stroke-width="1.5"/>
+<path d="M187 235L316 210" opacity=".38" stroke-width="1.5"/>
+<path d="M316 70L432 104" opacity=".38" stroke-width="1.5"/>
+<path d="M316 140L432 104" opacity=".38" stroke-width="1.5"/>
+<path d="M316 210L432 104" opacity=".38" stroke-width="1.5"/>
+<path d="M316 70L432 176" opacity=".38" stroke-width="1.5"/>
+<path d="M316 140L432 176" opacity=".38" stroke-width="1.5"/>
+<path d="M316 210L432 176" opacity=".38" stroke-width="1.5"/>
+<path d="M68 140L187 108L316 210L432 104H500" stroke="#993458" stroke-width="4.5" marker-end="url(#arrow)"/>
+<g transform="translate(68 80)"><circle cy="6" r="19" fill="#ca8299"/><circle r="19" fill="#fffdf6"/><circle r="5" fill="#da829e" stroke="none"/></g>
+<g transform="translate(68 140)"><circle cy="6" r="19" fill="#ca8299"/><circle r="19" fill="#993458"/><circle r="8" fill="#ffe19c" stroke="none"/></g>
+<g transform="translate(68 200)"><circle cy="6" r="19" fill="#ca8299"/><circle r="19" fill="#fffdf6"/><circle r="5" fill="#da829e" stroke="none"/></g>
+<g transform="translate(187 45)"><circle cy="6" r="19" fill="#ca8299"/><circle r="19" fill="#fffdf6"/><circle r="5" fill="#da829e" stroke="none"/></g>
+<g transform="translate(187 108)"><circle cy="6" r="19" fill="#ca8299"/><circle r="19" fill="#993458"/><circle r="8" fill="#ffe19c" stroke="none"/></g>
+<g transform="translate(187 172)"><circle cy="6" r="19" fill="#ca8299"/><circle r="19" fill="#fffdf6"/><circle r="5" fill="#da829e" stroke="none"/></g>
+<g transform="translate(187 235)"><circle cy="6" r="19" fill="#ca8299"/><circle r="19" fill="#fffdf6"/><circle r="5" fill="#da829e" stroke="none"/></g>
+<g transform="translate(316 70)"><circle cy="6" r="19" fill="#ca8299"/><circle r="19" fill="#fffdf6"/><circle r="5" fill="#da829e" stroke="none"/></g>
+<g transform="translate(316 140)"><circle cy="6" r="19" fill="#ca8299"/><circle r="19" fill="#fffdf6"/><circle r="5" fill="#da829e" stroke="none"/></g>
+<g transform="translate(316 210)"><circle cy="6" r="19" fill="#ca8299"/><circle r="19" fill="#993458"/><circle r="8" fill="#ffe19c" stroke="none"/></g>
+<g transform="translate(432 104)"><circle cy="6" r="19" fill="#ca8299"/><circle r="19" fill="#993458"/><circle r="8" fill="#ffe19c" stroke="none"/></g>
+<g transform="translate(432 176)"><circle cy="6" r="19" fill="#ca8299"/><circle r="19" fill="#fffdf6"/><circle r="5" fill="#da829e" stroke="none"/></g>
+</g></svg>

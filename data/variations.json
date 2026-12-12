@@ -871,5 +871,608 @@
     ],
     "answer": 0,
     "reason": "Each series produces 86,400 ÷ 20 = 4,320 samples. Multiply by 120 series. The sample rate halves while the number of active series stays fixed, so the index can still cost roughly as much."
+  },
+  "ai-framing": {
+    "question": "A fifth urgent ticket arrives. Can two slots now serve every urgent ticket in this batch?",
+    "choices": [
+      "No, capacity caps coverage at two of three",
+      "Yes, if ranking is perfect"
+    ],
+    "answer": 0,
+    "reason": "Even perfect ordering can serve only two tickets. A remaining miss can reflect insufficient capacity, which calls for a different intervention from retraining."
+  },
+  "ai-splits": {
+    "question": "A fourth file is an exact copy of A with a new ID. Is it safe to put it in the test set?",
+    "choices": [
+      "Yes, its ID is unique",
+      "No, group or remove duplicates first"
+    ],
+    "answer": 1,
+    "reason": "A new ID does not make the content independent. Compute duplicate groups before assigning splits and review borderline matches where templates dominate."
+  },
+  "ai-loss": {
+    "question": "Starting at zero, what happens with a learning rate of 1 on this loss?",
+    "choices": [
+      "The weight bounces between 0 and 6",
+      "It settles at 3 immediately"
+    ],
+    "answer": 0,
+    "reason": "The first update adds six. The slope at six is positive six, so the next update subtracts six. Both endpoints have loss nine."
+  },
+  "ai-generalization": {
+    "question": "You try 200 configurations on the same validation set. Is the best observed score an unbiased final estimate?",
+    "choices": [
+      "Yes, the weights never trained on those rows",
+      "No, selection can favor a lucky run"
+    ],
+    "answer": 1,
+    "reason": "Choosing the highest score selects for both quality and favorable noise. A fresh evaluation estimates how much of the improvement persists."
+  },
+  "ai-thresholds": {
+    "question": "With the same six scores, how many items are flagged at a cutoff of 0.8 inclusive?",
+    "choices": [
+      "Three",
+      "Two"
+    ],
+    "answer": 1,
+    "reason": "The 0.9 and 0.8 items qualify. Only the first is positive, so precision is one half and recall is one third."
+  },
+  "ai-tokens": {
+    "question": "Remove the second merge rule but keep the first. How many tokens encode banana?",
+    "choices": [
+      "Four",
+      "Six"
+    ],
+    "answer": 0,
+    "reason": "Both a and n pairs still merge. The trailing a stays separate because the rule for ana is gone."
+  },
+  "ai-embeddings": {
+    "question": "Double both coordinates of candidate A. What happens to its cosine score?",
+    "choices": [
+      "It doubles to 1.20",
+      "It stays at 0.60"
+    ],
+    "answer": 1,
+    "reason": "The dot product and vector length both double. Their ratio stays fixed, although a raw dot-product ranking could change."
+  },
+  "ai-attention": {
+    "question": "The two visible scores become equal. What is the new weighted value?",
+    "choices": [
+      "4",
+      "5"
+    ],
+    "answer": 0,
+    "reason": "Softmax assigns each visible position half the weight. The mean of 2 and 6 is 4. The causal mask still excludes the third value."
+  },
+  "ai-transformers": {
+    "question": "After appending “is”, which prefix conditions the next prediction?",
+    "choices": [
+      "All three tokens",
+      "Only the word “is”"
+    ],
+    "answer": 0,
+    "reason": "The last position can attend to earlier positions. Cached keys and values can preserve that access without recomputing the entire prefix."
+  },
+  "ai-decoding": {
+    "question": "Keep the original probabilities and use top-p 0.55. How many candidates survive the simple rule?",
+    "choices": [
+      "Two",
+      "One"
+    ],
+    "answer": 1,
+    "reason": "A alone exceeds the requested mass. After truncation it receives probability one under this rule, assuming no minimum candidate count."
+  },
+  "ai-selection": {
+    "question": "The p95 limit falls to half a second. Which measured candidate qualifies?",
+    "choices": [
+      "A and C",
+      "A alone"
+    ],
+    "answer": 1,
+    "reason": "A takes 0.4 seconds. C at 0.8 and B at 1.4 exceed the tighter bound. This gate leaves one choice regardless of the quality ranking."
+  },
+  "ai-prompts": {
+    "question": "The product adds a third queue for uncertain inputs. What else must change?",
+    "choices": [
+      "The examples, evaluator and consumer contract",
+      "Only the instruction text"
+    ],
+    "answer": 0,
+    "reason": "A new output can fail parsing, trigger an invalid route or be counted as wrong. Update the full contract and retest borderline inputs."
+  },
+  "ai-schema": {
+    "question": "The order now contains two units. Does the same integer 4 still pass both checks?",
+    "choices": [
+      "Yes, it passed previously",
+      "No, only the schema passes"
+    ],
+    "answer": 1,
+    "reason": "The data contract remains unchanged, but the authoritative limit changed. Revalidate changing business state at the time of action."
+  },
+  "ai-context": {
+    "question": "The reserve grows to 1,200 tokens. How many 700-token passages now fit after the fixed input?",
+    "choices": [
+      "One",
+      "Two"
+    ],
+    "answer": 0,
+    "reason": "4,000 minus 1,600 minus 1,200 leaves 1,200 tokens. Two complete passages would take 1,400, so at most one fits."
+  },
+  "ai-vision": {
+    "question": "The top match is 450 mL. What should a strict 300 mL filter do?",
+    "choices": [
+      "Exclude it even with the highest similarity",
+      "Accept it because the score is high"
+    ],
+    "answer": 0,
+    "reason": "The capacity field is a hard condition. Filter to verified eligible products and rank within that set, or return no match."
+  },
+  "ai-tuning": {
+    "question": "Raise the rank to four on the same tiny matrix. Does the adapter still use fewer trainable entries?",
+    "choices": [
+      "No, it now uses 56",
+      "Yes, it uses 24"
+    ],
+    "answer": 0,
+    "reason": "Four times the sum of eight and six is 56. Low-rank savings depend on the chosen rank relative to both dimensions."
+  },
+  "ai-chunking": {
+    "question": "Reduce the overlap to zero and keep width five. How many windows cover twelve tokens?",
+    "choices": [
+      "Two",
+      "Three"
+    ],
+    "answer": 1,
+    "reason": "The first two cover ten tokens. A final partial window holds tokens 11 and 12. Without overlap the index holds twelve token occurrences."
+  },
+  "ai-hybrid": {
+    "question": "A also appears second in the vector list. Who leads now?",
+    "choices": [
+      "A and B tie",
+      "B stays ahead"
+    ],
+    "answer": 0,
+    "reason": "Each document has one first place and one second place across the two lists. Both total five sixths. Choose a stable tie-breaker."
+  },
+  "ai-reranking": {
+    "question": "D never entered the shortlist. What is the best possible recall at two?",
+    "choices": [
+      "100%",
+      "50%"
+    ],
+    "answer": 1,
+    "reason": "Only B remains retrievable out of the two known relevant passages. No reordering can recreate D."
+  },
+  "ai-grounding": {
+    "question": "Only P1 is available and it explicitly excludes custom items. What should the assistant do?",
+    "choices": [
+      "Apply the 30-day rule",
+      "Say the custom window is unknown"
+    ],
+    "answer": 1,
+    "reason": "The only evidence is outside the requested scope. Ask for the relevant policy or route the question to a person who can supply it."
+  },
+  "ai-tools": {
+    "question": "The identifier is valid but belongs to another account. May the model request override access?",
+    "choices": [
+      "Yes, the schema already passed",
+      "No, the host must deny the request"
+    ],
+    "answer": 1,
+    "reason": "An argument can be structurally valid and still refer to an inaccessible resource. Authorization must evaluate the actual caller and object."
+  },
+  "ai-agents": {
+    "question": "Tracking returns the same unhelpful result twice and the budget reaches zero. What now?",
+    "choices": [
+      "Stop with an unresolved result",
+      "Reset the budget and keep asking"
+    ],
+    "answer": 0,
+    "reason": "The host enforces a finite run independently of model confidence. Preserve the observations and return a useful handoff instead of a guessed cause."
+  },
+  "ai-evaluations": {
+    "question": "All six losses occur in a ten-item language slice. Can the overall gain establish that this slice improved?",
+    "choices": [
+      "No, inspect that slice directly",
+      "Yes, the candidate gained eight points"
+    ],
+    "answer": 0,
+    "reason": "At most four items in this slice could have improved. Six losses necessarily leave that subset worse even though the overall score rose."
+  },
+  "ai-safety": {
+    "question": "The viewer loses access after the summary was cached. Can the host serve the cached text unconditionally?",
+    "choices": [
+      "No, check current access",
+      "Yes, the original request was allowed"
+    ],
+    "answer": 0,
+    "reason": "A cached summary inherits the sensitivity of its sources. Recheck authorization and invalidate derived data when permissions or retention rules change."
+  },
+  "ai-serving": {
+    "question": "C needs more cache memory than the released slot provides. What should the scheduler do?",
+    "choices": [
+      "Admit solely because a slot opened",
+      "Wait or apply an explicit memory policy"
+    ],
+    "answer": 1,
+    "reason": "Sequence counts hide memory demand. An admission decision must fit the available blocks or deliberately reclaim capacity under a supported policy."
+  },
+  "ai-cost": {
+    "question": "Successes rise to 100 at the same ten-dollar spend. What is the new unit cost?",
+    "choices": [
+      "12.5 cents",
+      "10 cents"
+    ],
+    "answer": 1,
+    "reason": "The numerator stays at ten dollars. More verified successes spread the same cost over a larger useful output."
+  },
+  "ai-monitoring": {
+    "question": "Raw presence also falls to 60% and every present field parses. Where should investigation start?",
+    "choices": [
+      "Upstream collection and traffic mix",
+      "The parser’s rejection rule"
+    ],
+    "answer": 0,
+    "reason": "The gap between raw and parsed presence is now zero. Inspect data collection and population changes before changing the transform."
+  },
+  "ai-rollouts": {
+    "question": "Only two outputs are invalid. Does the stated stop rule alone halt the rollout?",
+    "choices": [
+      "No, it specifies more than two",
+      "Yes, two reaches the threshold"
+    ],
+    "answer": 0,
+    "reason": "Equality does not satisfy this strict comparison. Other safety gates and sample requirements still apply before expansion."
+  },
+  "ai-orchestration": {
+    "question": "The second call returns another ID without text. What terminal status is justified?",
+    "choices": [
+      "Verified",
+      "Incomplete"
+    ],
+    "answer": 1,
+    "reason": "A reference alone cannot prove the claim. Report the missing evidence and stop at the configured limit."
+  },
+  "ai-run-state": {
+    "question": "Worker A returns after B commits. Should its update expecting revision 4 be accepted?",
+    "choices": [
+      "No, reload revision 5",
+      "Yes, it started first"
+    ],
+    "answer": 0,
+    "reason": "The conditional update compares against committed state, so the old worker cannot overwrite the newer decision."
+  },
+  "ai-agent-memory": {
+    "question": "Another user starts a report in the same organization. Can the system reuse U’s private setting by default?",
+    "choices": [
+      "Yes, the organization matches",
+      "No, enforce the preference scope"
+    ],
+    "answer": 1,
+    "reason": "The setting belongs to one user. A shared tenant is insufficient evidence of consent or applicability to another account."
+  },
+  "ai-authority": {
+    "question": "A previously permitted read targets issue 43. Does the old grant cover it?",
+    "choices": [
+      "Yes, the action is still read",
+      "No, the resource changed"
+    ],
+    "answer": 1,
+    "reason": "The grant specified both action and resource. A match on only one dimension is insufficient."
+  },
+  "ai-approvals": {
+    "question": "The text stays unchanged but the audience becomes public. Can the staff approval be reused?",
+    "choices": [
+      "Yes, the content matches",
+      "No, the destination is part of the effect"
+    ],
+    "answer": 1,
+    "reason": "A broader audience changes who receives the information. Bind every material effect field to the approved proposal."
+  },
+  "ai-recovery": {
+    "question": "The lookup times out too. Does that prove task 51 was never created?",
+    "choices": [
+      "No, the outcome is still unknown",
+      "Yes, two timeouts prove absence"
+    ],
+    "answer": 0,
+    "reason": "Both failures concern observation. Neither establishes the state of the remote transaction. Preserve uncertainty and use the reconciliation policy."
+  },
+  "ai-multi-agent": {
+    "question": "B times out and both sources are mandatory. Can the coordinator return a complete answer?",
+    "choices": [
+      "No, mark coverage incomplete",
+      "Yes, duplicate A’s citation"
+    ],
+    "answer": 0,
+    "reason": "A second copy of one source cannot satisfy a missing evidence requirement. Retry B within budget or disclose the gap."
+  },
+  "ai-agent-evals": {
+    "question": "A fourth run passes every gate. What fraction of individual trials now pass?",
+    "choices": [
+      "Three of four",
+      "Two of four"
+    ],
+    "answer": 1,
+    "reason": "A and the fourth run pass. B lacks the result and C violates policy. Correct final state alone would overcount."
+  },
+  "ai-handbook": {
+    "question": "Revision 5 is unavailable during refresh. Is a silent fallback to revision 4 justified for a current-policy question?",
+    "choices": [
+      "No, disclose the unavailable current source",
+      "Yes, any citation is enough"
+    ],
+    "answer": 0,
+    "reason": "The old passage is known to be superseded. Return an unavailable or review result until current evidence can be checked."
+  },
+  "ai-triage": {
+    "question": "During the peak the review fraction rises to 30%. How many tickets remain after one hour with no initial backlog?",
+    "choices": [
+      "15",
+      "35"
+    ],
+    "answer": 1,
+    "reason": "Sixty tickets enter review. Subtract the 25 completed reviews to get 35 waiting. Planning on the average escalation rate understated demand."
+  },
+  "ai-catalog": {
+    "question": "C sells out before checkout. Does the earlier ranking reserve a chair?",
+    "choices": [
+      "Yes, the top result implies a hold",
+      "No, inventory must confirm the purchase"
+    ],
+    "answer": 1,
+    "reason": "Search did not perform a reservation. A conditional inventory update is needed to sell a scarce item without overselling."
+  },
+  "ai-extraction": {
+    "question": "The tax crop is unreadable. Can the system infer tax solely from the two-unit gap?",
+    "choices": [
+      "No, preserve the discrepancy for review",
+      "Yes, the numbers balance"
+    ],
+    "answer": 0,
+    "reason": "The difference could be freight, a fee or a transcription error. Arithmetic suggests where to look but does not identify the missing field."
+  },
+  "pattern-state-machines": {
+    "question": "A second coin arrives while already unlocked. The policy returns excess coins. How many passages are now available?",
+    "choices": [
+      "One",
+      "Two"
+    ],
+    "answer": 0,
+    "reason": "The extra coin produces a return effect and leaves the gate unlocked. Supporting prepaid entries would require tracking credits."
+  },
+  "pattern-guards": {
+    "question": "The author edits the draft into revision 4 before publishing. Does approval of revision 3 suffice?",
+    "choices": [
+      "Yes, the title is unchanged",
+      "No, the reviewed revision differs"
+    ],
+    "answer": 1,
+    "reason": "The guard compares the approved and current revisions. It prevents an unreviewed edit from inheriting an older decision."
+  },
+  "pattern-hierarchy": {
+    "question": "Sending gains an enabled local cancel handler under child-first selection. Which handler wins while sending?",
+    "choices": [
+      "The child handler",
+      "Both handlers run automatically"
+    ],
+    "answer": 0,
+    "reason": "The deepest enabled handler handles that event in this single-region example. Parent handling is a fallback."
+  },
+  "pattern-parallel": {
+    "question": "The listener unmutes while paused. Does the track start playing?",
+    "choices": [
+      "Yes, both regions reset",
+      "No, only sound changes"
+    ],
+    "answer": 1,
+    "reason": "Unmute targets the sound region alone. Playback stays paused until its own transition is enabled and triggered."
+  },
+  "pattern-state": {
+    "question": "The editor returns D to Draft. Which handler receives the next edit?",
+    "choices": [
+      "Review",
+      "Draft"
+    ],
+    "answer": 1,
+    "reason": "The context consults its current state on each call. Clients keep their reference to D while the delegate changes."
+  },
+  "pattern-strategy": {
+    "question": "The parcel changes to four kilograms under Express. What is the quote?",
+    "choices": [
+      "13",
+      "8"
+    ],
+    "answer": 0,
+    "reason": "Express remains selected. Its fixed fee of five is added to eight units of weight charges."
+  },
+  "pattern-command": {
+    "question": "A second edit shifts the inserted letter. Can undo blindly remove offset 1?",
+    "choices": [
+      "Yes, offsets are permanent",
+      "No, track the change or restore a safe snapshot"
+    ],
+    "answer": 1,
+    "reason": "Offsets refer to a document version. Removing the old position in a changed document could delete unrelated text."
+  },
+  "pattern-observer": {
+    "question": "A listener subscribes after the snapshot for revision 3. Does it receive that notification?",
+    "choices": [
+      "No, it starts with the next snapshot",
+      "Yes, registration replays history"
+    ],
+    "answer": 0,
+    "reason": "The snapshot fixes the recipient set. A new subscriber needs an explicit initial read or replay mechanism to obtain past state."
+  },
+  "pattern-mediator": {
+    "question": "The user clears the email after giving consent. What happens?",
+    "choices": [
+      "Submit becomes disabled",
+      "Consent keeps it enabled"
+    ],
+    "answer": 0,
+    "reason": "The mediator recomputes the conjunction on every relevant change. One true input cannot satisfy both requirements."
+  },
+  "pattern-chain": {
+    "question": "General intake accepts everything and moves to the front. Who receives billing questions?",
+    "choices": [
+      "The specialist",
+      "General intake"
+    ],
+    "answer": 1,
+    "reason": "First-match selection honors order. An unconditional first handler shadows every later rule."
+  },
+  "pattern-iterator": {
+    "question": "B consumes green. What does A read next?",
+    "choices": [
+      "End of list",
+      "Blue"
+    ],
+    "answer": 1,
+    "reason": "A’s traversal state belongs to A. Advancing B does not consume items from A’s independent iterator."
+  },
+  "pattern-visitor": {
+    "question": "Add a new Audio element to a strict visitor interface. What must change?",
+    "choices": [
+      "The visitor family needs audio handling",
+      "Only the traversal order"
+    ],
+    "answer": 0,
+    "reason": "The new element needs a dispatch target. A strict interface forces each operation to decide how audio contributes."
+  },
+  "pattern-template-method": {
+    "question": "One parsed row violates the all-or-nothing validation rule. What commits?",
+    "choices": [
+      "The first valid row",
+      "No rows"
+    ],
+    "answer": 1,
+    "reason": "The base template owns the atomic import policy. Parsing can succeed without making the resulting records valid."
+  },
+  "pattern-memento": {
+    "question": "The saved state shares a mutable buffer with the editor. Is the old text protected?",
+    "choices": [
+      "No, later edits can change the snapshot",
+      "Yes, the snapshot has a new name"
+    ],
+    "answer": 0,
+    "reason": "A second reference to a mutable object still observes changes to that object. Isolate mutable state or use immutable versions."
+  },
+  "pattern-interpreter": {
+    "question": "Reuse the same expression tree with x equal to 1. What is the result?",
+    "choices": [
+      "7",
+      "9"
+    ],
+    "answer": 0,
+    "reason": "Only the variable lookup changes. The product remains six and the root adds the new value of x to produce seven."
+  },
+  "pattern-factory-method": {
+    "question": "A CSV subclass supplies a CSV writer. Which code still loops over the rows?",
+    "choices": [
+      "The inherited export operation",
+      "The client must rewrite the loop"
+    ],
+    "answer": 0,
+    "reason": "Only the product creation step changes. The template keeps the traversal and finalization rules."
+  },
+  "pattern-abstract-factory": {
+    "question": "The dialog switches to Light before creating its menu. Does the existing dark button change automatically?",
+    "choices": [
+      "Yes, factory selection changes existing objects",
+      "No, rebuild or update it explicitly"
+    ],
+    "answer": 1,
+    "reason": "The factory controls future construction. It has no inherent mechanism to update products already returned."
+  },
+  "pattern-builder": {
+    "question": "The next build omits every section. Can it publish under this contract?",
+    "choices": [
+      "No, at least one is required",
+      "Yes, a title is enough"
+    ],
+    "answer": 0,
+    "reason": "Intermediate construction state is allowed to be incomplete. The finalization operation enforces the product invariant."
+  },
+  "pattern-prototype": {
+    "question": "Both shapes share one mutable geometry object. What happens when B edits it?",
+    "choices": [
+      "Only B can see the edit",
+      "A observes the edit too"
+    ],
+    "answer": 1,
+    "reason": "Copying the outer object did not copy the referenced geometry. Both objects still read the same storage."
+  },
+  "pattern-singleton": {
+    "question": "A third independent process initializes its own registry. How many instances exist overall?",
+    "choices": [
+      "One",
+      "Three"
+    ],
+    "answer": 1,
+    "reason": "The uniqueness scope is one process in this example. Each of three independent address spaces owns a different registry."
+  },
+  "pattern-adapter": {
+    "question": "The sensor reports 32 °F. What does the adapter return?",
+    "choices": [
+      "32 °C",
+      "0 °C"
+    ],
+    "answer": 1,
+    "reason": "Subtracting 32 leaves zero. Multiplying zero by five ninths still gives zero degrees Celsius."
+  },
+  "pattern-facade": {
+    "question": "Decoding fails. Should the facade still invoke the resizer?",
+    "choices": [
+      "No, it lacks a valid image",
+      "Yes, every step always runs"
+    ],
+    "answer": 0,
+    "reason": "The facade owns the dependency order. It should release acquired resources and return a meaningful failure before downstream work."
+  },
+  "pattern-decorator": {
+    "question": "Move the counter outside the compressor. What does it count?",
+    "choices": [
+      "100 input bytes",
+      "40 output bytes"
+    ],
+    "answer": 0,
+    "reason": "The outermost layer sees the input before compression. The observation point changes even though the final bytes can remain identical."
+  },
+  "pattern-proxy": {
+    "question": "The image is evicted before the second draw. How many loads occur in total?",
+    "choices": [
+      "Two",
+      "One"
+    ],
+    "answer": 0,
+    "reason": "The proxy still exists, but its retained pixels are gone. The next authorized draw must reload the image."
+  },
+  "pattern-composite": {
+    "question": "Add an empty directory under B. What is the new total under this rule?",
+    "choices": [
+      "10 MB",
+      "9 MB"
+    ],
+    "answer": 1,
+    "reason": "The empty group sums an empty set and contributes zero. This model ignores directory metadata."
+  },
+  "pattern-bridge": {
+    "question": "A third backend supports all three shapes. How many combinations are available?",
+    "choices": [
+      "Six",
+      "Nine"
+    ],
+    "answer": 1,
+    "reason": "Each of three shapes can use each of three renderers. Their product is nine without nine combined subclasses."
+  },
+  "pattern-flyweight": {
+    "question": "The final L uses a different font and needs a distinct outline. How many glyph objects now exist?",
+    "choices": [
+      "Four",
+      "Three"
+    ],
+    "answer": 0,
+    "reason": "The intrinsic key includes the font configuration. The differently styled L cannot reuse the original L outline."
   }
 }

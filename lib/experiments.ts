@@ -8,6 +8,15 @@ export const experimentTitles = {
   "disaster-risk-assessment-matrix": "Score a recovery scenario",
   "design-capacity": "Size a fleet for peak traffic",
   "design-caching": "Measure the cost of a cache miss",
+  "ai-loss": "Take a gradient step",
+  "ai-thresholds": "Move the decision threshold",
+  "ai-decoding": "Reshape a token distribution",
+  "ai-context": "Pack a context window",
+  "ai-orchestration": "Control a two-call agent",
+  "ai-recovery": "Recover a lost reply",
+  "pattern-state-machines": "Operate the turnstile",
+  "pattern-parallel": "Combine two independent states",
+  "pattern-decorator": "Swap the order of two wrappers",
 };
 export type ExperimentId = keyof typeof experimentTitles;
 export function isExperiment(slug: string): slug is ExperimentId {
