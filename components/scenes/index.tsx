@@ -18,11 +18,13 @@ import { storageScenes } from "./storage";
 import type { Phase, SceneProps } from "./drawing";
 import { learningScenes } from "./ai-learning";
 import { systemScenes } from "./ai-systems";
+import { appliedAiScenes } from "./ai-advanced";
 import { behaviorScenes } from "./pattern-behavior";
 import { structuralScenes } from "./pattern-structure";
 
 // The trace catalog and the illustrated catalog must cover exactly the same lessons.
 export const scenes = {
+  ...appliedAiScenes,
   ...learningScenes,
   ...systemScenes,
   ...behaviorScenes,

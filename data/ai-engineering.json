@@ -56,10 +56,66 @@
     ]
   },
   {
+    "slug": "ai-labels",
+    "title": "Data engineering and labeling",
+    "track": "ai-engineering",
+    "order": 2,
+    "illustration": "flow",
+    "summary": "Reconstruct what the queue knew when a request arrived, then decide which later outcome should teach the model.",
+    "idea": "A training row combines two different moments. Features describe the world when a decision was possible. A label measures what happened after it. Mixing those clocks creates a predictor that can appear excellent until it serves a live request.",
+    "guide": {
+      "heading": "Give every feature an availability time",
+      "paragraphs": [
+        "Imagine a message sent at 09:57, processed at 10:03 and scored at 10:00. A database sorted by event time places the message before the score. A deployed service could not yet have read it. Retain both event and ingestion timestamps and restrict a historical join by the latter as well as the former.",
+        "Define the target separately. Here a positive example is an independently confirmed urgent request within the following day. A ticket only two hours old has an unfinished observation window. Treating it as negative would make a recent cohort look artificially easy. Admit examples only after the window and any reporting delay have elapsed."
+      ],
+      "question": "Does a chronologically sorted table guarantee a valid replay?",
+      "answer": "No. Backfills, delayed processing and edited records can expose values that were unavailable when the system had to act.",
+      "terms": [
+        "Point-in-time join",
+        "Label delay"
+      ]
+    },
+    "scenario": "Rebuild one training row",
+    "steps": [
+      {
+        "label": "Recreate the cutoff",
+        "detail": "At 10:00 the original subject was available. The new message had happened but its index entry was still in transit."
+      },
+      {
+        "label": "Exclude a late input",
+        "detail": "The extra text becomes readable at 10:03. Keep it for later predictions. The earlier feature vector stays frozen."
+      },
+      {
+        "label": "Attach the later outcome",
+        "detail": "A reviewer confirms urgency at 15:00. Once the label window closes, join the positive target to the original vector."
+      }
+    ],
+    "tradeoff": "Historical snapshots cost storage and require a retention policy. A mutable source with only its latest values cannot faithfully reproduce past decisions.",
+    "source": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+    "sourceTitle": "Google · Rules of ML",
+    "sections": [
+      {
+        "title": "Audit the annotation rule",
+        "note": "Have two reviewers label ambiguous cases independently. Record the disagreement category before adjudication so a policy change can be traced to the affected examples.",
+        "url": "https://developers.google.com/machine-learning/guides/rules-of-ml"
+      },
+      {
+        "title": "Keep a replay fixture",
+        "note": "Store a small, approved set of historical inputs, the expected feature values and the dataset version. Test late arrivals and corrections explicitly.",
+        "url": "https://developers.google.com/machine-learning/crash-course/production-ml-systems/monitoring"
+      }
+    ],
+    "related": [
+      "ai-framing",
+      "ai-splits"
+    ]
+  },
+  {
     "slug": "ai-splits",
     "title": "Datasets and leakage",
     "track": "ai-engineering",
-    "order": 2,
+    "order": 3,
     "illustration": "partition",
     "summary": "Build a test set that reflects the information available when a prediction is made.",
     "idea": "A training set teaches the model. A validation set guides choices during development. A test set estimates how the finished system handles fresh cases. Information can cross these boundaries even when every row has a different ID.",
@@ -112,10 +168,66 @@
     ]
   },
   {
+    "slug": "ai-baselines",
+    "title": "Classical machine learning and baselines",
+    "track": "ai-engineering",
+    "order": 4,
+    "illustration": "curve",
+    "summary": "Compare rules, logistic regression, tree models and unsupervised grouping on the same queue.",
+    "idea": "The form of the prediction determines the baseline. A wait time is numeric, an urgent label is binary and a queue position is relative to other requests. Each output supports a different action and needs a different evaluation.",
+    "guide": {
+      "heading": "Turn evidence into a score",
+      "paragraphs": [
+        "Logistic regression learns a weight for each input. Add the weighted inputs and an intercept to get a logit z. The sigmoid 1 / (1 + exp(−z)) maps that logit to a number between zero and one. A unit change in a feature moves log odds by its weight when other features stay fixed. Probabilities change most rapidly near the boundary.",
+        "A decision tree can test a combination directly, such as an unresolved case with two prior contacts. Averaging many randomized trees can smooth unstable splits. Boosting instead builds successive corrections. Compare each candidate on identical held-out groups and the same review budget. Complexity earns its place only when it improves that decision."
+      ],
+      "question": "Can clustering replace the urgent label?",
+      "answer": "Clusters can reveal repeated topics for review. They have no built-in mapping to urgency, so someone must still establish how groups relate to the decision.",
+      "terms": [
+        "Decision tree",
+        "Clustering"
+      ]
+    },
+    "scenario": "Score one returning customer",
+    "steps": [
+      {
+        "label": "Start from the intercept",
+        "detail": "The toy model uses z = −2 + 1.5 × prior contacts. With zero earlier contacts the sigmoid gives about 0.119."
+      },
+      {
+        "label": "Add a first contact",
+        "detail": "One contact increases the logit to −0.5. Its estimated probability rises to about 0.378, below a cutoff of 0.5."
+      },
+      {
+        "label": "Cross the decision boundary",
+        "detail": "With two contacts the logit reaches 1. The sigmoid gives about 0.731. That qualifies for review under the chosen threshold."
+      }
+    ],
+    "tradeoff": "The training data may reflect past routing decisions. A useful association with prior contacts does not establish that making someone contact support twice causes urgency.",
+    "source": "https://developers.google.com/machine-learning/decision-forests",
+    "sourceTitle": "Google · Decision forests",
+    "sections": [
+      {
+        "title": "Inspect the errors",
+        "note": "Group misses by language, account age and contact channel. A tiny but critical slice can justify a targeted rule even if its effect on the average is modest.",
+        "url": "https://developers.google.com/machine-learning/decision-forests"
+      },
+      {
+        "title": "Explore without labels",
+        "note": "Cluster messages using a suitable representation and distance. Inspect examples around the boundaries and rerun with different seeds before using clusters to organize annotation.",
+        "url": "https://scikit-learn.org/stable/modules/clustering.html"
+      }
+    ],
+    "related": [
+      "ai-splits",
+      "ai-loss"
+    ]
+  },
+  {
     "slug": "ai-loss",
     "title": "Loss and gradient descent",
     "track": "ai-engineering",
-    "order": 3,
+    "order": 5,
     "illustration": "curve",
     "summary": "Follow one prediction error backward to a weight update and see what the learning rate controls.",
     "idea": "A model makes predictions using adjustable numbers called parameters. A loss function measures how far a prediction is from its target. Training repeatedly changes the parameters to reduce average loss on examples.",
@@ -169,10 +281,66 @@
     ]
   },
   {
+    "slug": "ai-backprop",
+    "title": "Backpropagation and cross-entropy",
+    "track": "ai-engineering",
+    "order": 6,
+    "illustration": "flow",
+    "summary": "Compute a prediction, send its error backward and verify a parameter update by hand.",
+    "idea": "The network is a graph of ordinary functions. A forward pass stores intermediate values. A backward pass tells each parameter how a small change would affect the final loss. An optimizer then decides how far to move.",
+    "guide": {
+      "heading": "Follow the chain rule to one weight",
+      "paragraphs": [
+        "Use a single positive label y = 1. The model computes z = wx, then p = sigmoid(z). Binary cross-entropy is −y log(p) − (1 − y) log(1 − p). When y is one only the first term remains. Confident mistakes receive a large penalty because the logarithm grows sharply in magnitude near zero.",
+        "For a positive example the derivative of −log(p) is −1/p. The sigmoid derivative is p(1 − p). Their product simplifies to p − 1. Multiply by the derivative of wx with respect to w, which is x. For either binary target the result is (p − y)x. In deeper networks each layer contributes another local derivative and gradients from multiple paths add."
+      ],
+      "question": "Why can a parameter receive a zero gradient on a wrong prediction?",
+      "answer": "Here x = 0 would make the weight derivative zero. The loss is nonzero but changing this weight cannot change the logit on that example.",
+      "terms": [
+        "Backpropagation",
+        "Cross-entropy"
+      ]
+    },
+    "scenario": "Update one classifier weight",
+    "steps": [
+      {
+        "label": "Run forward",
+        "detail": "With input 2 and weight 0, z is zero. The sigmoid gives one half and the natural-log loss is about 0.693."
+      },
+      {
+        "label": "Propagate backward",
+        "detail": "The derivative at the logit is −0.5. Multiply by input 2 to get a weight gradient of −1. The weight has not changed yet."
+      },
+      {
+        "label": "Apply the update",
+        "detail": "With a learning rate of 0.1, subtract −0.1 from the weight. The resulting logit is 0.2. Probability rises and loss falls."
+      }
+    ],
+    "tradeoff": "A small training loss on one example says nothing about other customers. Keep a separate evaluation split and inspect whether gradients are disproportionately large for one group.",
+    "source": "https://pytorch.org/tutorials/beginner/blitz/autograd_tutorial.html",
+    "sourceTitle": "PyTorch · Automatic differentiation",
+    "sections": [
+      {
+        "title": "Check one derivative",
+        "note": "Compare the analytic gradient with the difference between losses at w + ε and w − ε divided by 2ε. Use a smooth point, adequate precision and deterministic inputs.",
+        "url": "https://pytorch.org/tutorials/beginner/blitz/autograd_tutorial.html"
+      },
+      {
+        "title": "Use a stable loss",
+        "note": "Compute cross-entropy from logits with a numerically stable implementation. Taking a logarithm after rounding extreme probabilities to zero can produce infinite losses.",
+        "url": "https://developers.google.com/machine-learning/crash-course"
+      }
+    ],
+    "related": [
+      "ai-loss",
+      "ai-generalization"
+    ]
+  },
+  {
     "slug": "ai-generalization",
     "title": "Generalization and overfitting",
     "track": "ai-engineering",
-    "order": 4,
+    "order": 7,
     "illustration": "curve",
     "summary": "Recognize when a model starts fitting quirks in its training examples and decide when to stop.",
     "idea": "Generalization means that a learned pattern remains useful on new inputs drawn from the intended population. A flexible model can also memorize peculiarities of its examples. Validation measures how much of the improvement survives outside training.",
@@ -229,7 +397,7 @@
     "slug": "ai-thresholds",
     "title": "Precision, recall and calibration",
     "track": "ai-engineering",
-    "order": 5,
+    "order": 8,
     "illustration": "balance",
     "summary": "Turn scores into decisions and measure the trade between missed cases and false alarms.",
     "idea": "A binary classifier returns a score. A threshold turns that score into an action. Precision asks how many flagged cases were positive. Recall asks how many actual positives were found. Each metric uses a different denominator.",
@@ -286,7 +454,7 @@
     "slug": "ai-tokens",
     "title": "Tokens and the vocabulary",
     "track": "ai-engineering",
-    "order": 6,
+    "order": 9,
     "illustration": "tape",
     "summary": "Trace a word from characters to token IDs and see why text length alone cannot predict cost.",
     "idea": "A language model accepts an ordered sequence of integer IDs. A tokenizer maps text to those IDs using a vocabulary and a set of rules. One token may cover a familiar word, part of a word, punctuation or a piece of an encoded character.",
@@ -343,7 +511,7 @@
     "slug": "ai-embeddings",
     "title": "Embeddings and similarity",
     "track": "ai-engineering",
-    "order": 7,
+    "order": 10,
     "illustration": "scope",
     "summary": "Represent text with coordinates and rank neighboring vectors by their direction.",
     "idea": "An embedding model maps an input to a list of numbers. Its training objective shapes which inputs land close together. In retrieval, a good neighborhood puts useful passages near a query even when the wording differs.",
@@ -399,7 +567,7 @@
     "slug": "ai-attention",
     "title": "Queries, keys and attention",
     "track": "ai-engineering",
-    "order": 8,
+    "order": 11,
     "illustration": "layers",
     "summary": "Calculate how a token mixes information from earlier positions with a small attention head.",
     "idea": "Self-attention gives each position a way to read other positions. A query describes what to look for, keys provide matching signals and values carry the information that can be combined. Learned projections produce all three from the current representations.",
@@ -456,7 +624,7 @@
     "slug": "ai-transformers",
     "title": "Inside a decoder transformer",
     "track": "ai-engineering",
-    "order": 9,
+    "order": 12,
     "illustration": "layers",
     "summary": "Follow a sequence through a decoder block and see how next-token training differs from generation.",
     "idea": "A decoder language model turns a prefix into scores for possible next tokens. It learns by predicting the next token across many positions. At inference it can feed a selected token back into the prefix and repeat.",
@@ -510,10 +678,66 @@
     ]
   },
   {
+    "slug": "ai-training",
+    "title": "Pretraining and distributed training",
+    "track": "ai-engineering",
+    "order": 13,
+    "illustration": "cluster",
+    "summary": "Move from one example to a reproducible training run that can survive a worker restart.",
+    "idea": "Pretraining a decoder means repeatedly predicting the next token across a corpus. The hard engineering question is which examples contribute to the same update, where the model state lives and what must survive interruption.",
+    "guide": {
+      "heading": "Make the unit of work explicit",
+      "paragraphs": [
+        "A microbatch is what one worker processes in a single forward and backward pass. Accumulate several microbatches to increase the effective batch without keeping every activation alive simultaneously. If sequences have padding or masked targets, normalize by the number of actual prediction targets when optimizing mean token loss.",
+        "Data parallel workers synchronize gradients. Tensor parallelism splits a large operation across devices and combines intermediate results. Pipeline parallelism assigns layers to stages, which can sit idle while work fills or drains the pipeline. Sharding optimizer state, gradients and parameters across workers can save memory while increasing communication. Profile which resource is exhausted before choosing a scheme."
+      ],
+      "question": "Why can adding devices leave throughput unchanged?",
+      "answer": "A slow input pipeline or a communication barrier can dominate the step. More replicas add little useful compute while everyone waits.",
+      "terms": [
+        "Gradient accumulation",
+        "Data parallelism"
+      ]
+    },
+    "scenario": "Assemble one optimizer update",
+    "steps": [
+      {
+        "label": "Prepare one microbatch",
+        "detail": "Each of four independent workers receives two sequences with distinct example IDs. The first round covers eight sequences."
+      },
+      {
+        "label": "Accumulate locally",
+        "detail": "Each worker repeats the process three more times. Together the four workers have consumed 32 equally weighted sequences."
+      },
+      {
+        "label": "Synchronize and step",
+        "detail": "Combine the gradients with the correct scale and apply one update. Persist the new optimizer step and a consistent data cursor."
+      }
+    ],
+    "tradeoff": "The same number of sequences can carry very different amounts of training signal. Record the effective target token count, skipped batches and learning-rate schedule along with step counts.",
+    "source": "https://cs336.stanford.edu/spring2025/",
+    "sourceTitle": "Stanford · CS336",
+    "sections": [
+      {
+        "title": "Make the corpus reproducible",
+        "note": "Record consent and provenance, filter and deduplicate documents, reserve evaluation sources, and save the tokenizer, mixture weights and deterministic shard inventory.",
+        "url": "https://cs336.stanford.edu/spring2025/"
+      },
+      {
+        "title": "Budget training memory",
+        "note": "Count the storage for each parameter copy, gradient and optimizer moment. Add activations, temporary buffers and collective communication memory separately.",
+        "url": "https://arxiv.org/abs/1910.02054"
+      }
+    ],
+    "related": [
+      "ai-transformers",
+      "ai-decoding"
+    ]
+  },
+  {
     "slug": "ai-decoding",
     "title": "Temperature and sampling",
     "track": "ai-engineering",
-    "order": 10,
+    "order": 14,
     "illustration": "sample",
     "summary": "Convert vocabulary scores into a next-token choice and understand what randomness can change.",
     "idea": "A decoder chooses how to turn a model’s scores into output. Greedy decoding selects a highest-scoring token. Sampling draws from a distribution, which lets the same prefix produce different continuations.",
@@ -570,7 +794,7 @@
     "slug": "ai-selection",
     "title": "Choosing a model",
     "track": "ai-engineering",
-    "order": 11,
+    "order": 15,
     "illustration": "balance",
     "summary": "Compare quality, latency and cost on the same workload before committing to a model.",
     "idea": "A model choice is a constrained decision. First eliminate candidates that cannot meet hard requirements such as input type, data location or response time. Compare the remaining candidates by measuring actual tasks.",
@@ -627,7 +851,7 @@
     "slug": "ai-prompts",
     "title": "Instructions and examples",
     "track": "ai-engineering",
-    "order": 12,
+    "order": 16,
     "illustration": "tape",
     "summary": "Write a prompt as a task specification with examples that clarify ambiguous boundaries.",
     "idea": "A prompt supplies temporary task context. The model conditions on the instructions, examples and input it receives. Small differences in formatting or example selection can change which pattern it follows.",
@@ -683,7 +907,7 @@
     "slug": "ai-schema",
     "title": "Structured outputs and validation",
     "track": "ai-engineering",
-    "order": 13,
+    "order": 17,
     "illustration": "layers",
     "summary": "Separate parseable JSON, valid structure and a value the application can safely accept.",
     "idea": "A schema restricts the shape of a response. It can require fields and constrain types or enums. A conforming response can still refer to the wrong record or invent a value that looks plausible.",
@@ -737,10 +961,234 @@
     ]
   },
   {
+    "slug": "ai-tuning",
+    "title": "Fine-tuning and adapters",
+    "track": "ai-engineering",
+    "order": 18,
+    "illustration": "layers",
+    "summary": "Decide when to change model behavior through examples, preference data or a small trainable adapter.",
+    "idea": "Supervised fine-tuning updates model parameters to make desired completions more likely on training prompts. It can help with repeated behavior such as extracting labels consistently. Changing facts usually belong in an updatable source that can be retrieved.",
+    "guide": {
+      "heading": "Count what gets trained",
+      "paragraphs": [
+        "A low-rank adapter represents an update to a weight matrix as the product of two thinner learned matrices. The base weights can remain frozen. For an output width m, input width n and rank r, the two matrices contain r × (m + n) trainable entries instead of m × n entries in the full matrix.",
+        "Preference training uses comparisons between outputs for the same prompt. Direct Preference Optimization is one approach that adjusts relative likelihoods against a reference policy. Human preferences can reward style over substance. Hold out entire tasks and measure factual accuracy and regressions independently."
+      ],
+      "question": "Why keep a prompt-only baseline?",
+      "answer": "It shows whether training improves the task enough to justify new datasets, checkpoints, evaluations and deployment complexity.",
+      "terms": [
+        "Fine-tuning",
+        "Low-rank adapter"
+      ]
+    },
+    "scenario": "Factor a weight update",
+    "steps": [
+      {
+        "label": "Count the full matrix",
+        "detail": "A single linear map has eight outputs and six inputs. Updating every entry directly means training 48 weights, ignoring bias."
+      },
+      {
+        "label": "Choose rank two",
+        "detail": "Freeze the base. A 2 × 6 matrix maps six inputs to two intermediate values, and an 8 × 2 matrix lifts them back to eight outputs."
+      },
+      {
+        "label": "Compare the budget",
+        "detail": "The adapter trains 28 entries. Its product still has shape 8 × 6 but rank at most two. The full base remains available for the forward pass."
+      }
+    ],
+    "tradeoff": "Fewer trainable parameters reduce optimizer state but leave activations and base weights to manage. Benchmark memory and throughput on the actual sequence lengths.",
+    "source": "https://arxiv.org/abs/2106.09685",
+    "sourceTitle": "Hu et al. · LoRA",
+    "sections": [
+      {
+        "title": "Clean the demonstrations",
+        "note": "Remove duplicates and contradictory targets before fitting. Split by source so a held-out example cannot be reconstructed from its training twin.",
+        "url": "https://arxiv.org/abs/2106.09685"
+      },
+      {
+        "title": "Version the adapter",
+        "note": "Record the base checkpoint, tokenizer, target layers, training recipe and adapter revision. Test the exact combination that will be served.",
+        "url": "https://arxiv.org/abs/2305.18290"
+      }
+    ],
+    "related": [
+      "ai-prompts",
+      "ai-evaluations"
+    ]
+  },
+  {
+    "slug": "ai-post-training",
+    "title": "Supervised tuning and preference optimization",
+    "track": "ai-engineering",
+    "order": 19,
+    "illustration": "flow",
+    "summary": "Learn the difference between demonstrating a good response and expressing a preference between alternatives.",
+    "idea": "A demonstration supplies a target response. A preference supplies an ordering. These forms of supervision answer different questions and require different training examples.",
+    "guide": {
+      "heading": "Compare two responses to the same prompt",
+      "paragraphs": [
+        "Start with supervised fine-tuning. Serialize each interaction exactly as the model will receive it. Mask the prompt when the objective is to learn the assistant’s response. Split by task family before producing variants. Otherwise a near copy of the preferred answer can appear in both training and evaluation.",
+        "In one common reinforcement learning from human feedback pipeline, a reward model learns to score preferred responses higher. A policy is then optimized using that reward and a constraint on movement from a reference policy. Direct preference optimization, or DPO, instead fits the policy on paired responses using their log probabilities relative to a fixed reference. Both depend on the quality of the comparisons."
+      ],
+      "question": "Why compare with a reference model?",
+      "answer": "The log ratios measure how much preference has shifted relative to the starting policy. Raw sequence probabilities alone omit that reference.",
+      "terms": [
+        "Preference pair",
+        "Reference policy"
+      ]
+    },
+    "scenario": "Track a DPO preference margin",
+    "steps": [
+      {
+        "label": "Start at the reference",
+        "detail": "For each answer subtract its reference log probability from its current log probability. When both policies agree the two log ratios are zero."
+      },
+      {
+        "label": "Increase relative support",
+        "detail": "The chosen response has a log ratio of 0.4 and the rejected one has −0.2. Subtract the second from the first to get 0.6."
+      },
+      {
+        "label": "Evaluate the pair",
+        "detail": "With scale β = 1, the example loss is −log sigmoid(0.6), about 0.437. At zero margin the loss was about 0.693."
+      }
+    ],
+    "tradeoff": "A lower pairwise loss can coexist with worse factual answers. If annotators prefer length, a policy can earn credit by adding unnecessary explanations.",
+    "source": "https://arxiv.org/abs/2305.18290",
+    "sourceTitle": "Rafailov et al. · DPO",
+    "sections": [
+      {
+        "title": "Audit the comparison",
+        "note": "Use the same prompt and evidence for both answers. Blind identity, vary presentation order and collect a tie or abstention when the rubric gives insufficient grounds.",
+        "url": "https://arxiv.org/abs/2305.18290"
+      },
+      {
+        "title": "Distinguish objective from update method",
+        "note": "Low-rank adapters limit which weights change. They can be trained with different objectives. Record both the parameterization and the learning signal.",
+        "url": "https://arxiv.org/abs/2106.09685"
+      }
+    ],
+    "related": [
+      "ai-tuning",
+      "ai-rl"
+    ]
+  },
+  {
+    "slug": "ai-rl",
+    "title": "Reinforcement learning and bandits",
+    "track": "ai-engineering",
+    "order": 20,
+    "illustration": "curve",
+    "summary": "Compare immediate feedback with consequences that arrive several decisions later.",
+    "idea": "A supervised example tells you a desired output. In a decision problem you often observe only the outcome of the action taken. That missing comparison changes what you can learn from historical traffic.",
+    "guide": {
+      "heading": "Distinguish a single choice from a trajectory",
+      "paragraphs": [
+        "A contextual bandit sees a request, chooses an action and observes its reward. Learning must account for how the logging policy chose actions. If certain customers were never shown a candidate option, their outcomes under it cannot be recovered from those logs alone.",
+        "In a sequential problem an action can change future state. A policy might ask one clarification now to avoid three later contacts. The return sums rewards along the trajectory, often weighting each later reward by another factor of γ. A value function estimates future return under a policy. A high immediate score can conceal a costly later transition."
+      ],
+      "question": "Why is a single favorable trajectory insufficient?",
+      "answer": "It can be unusually lucky. The policy objective usually concerns expected return across the population and the range of plausible outcomes.",
+      "terms": [
+        "Policy",
+        "Discount factor"
+      ]
+    },
+    "scenario": "Price a premature resolution",
+    "steps": [
+      {
+        "label": "Accept a quick closure",
+        "detail": "The toy reward gives two points for closure. A reopened request costs four points one step later."
+      },
+      {
+        "label": "Discount the delayed outcome",
+        "detail": "With γ = 0.75 the future cost contributes −3. The total return for this particular trajectory is −1."
+      },
+      {
+        "label": "Compare clarification",
+        "detail": "Clarification earns zero immediately and a correct resolution earns two later. Its return is 1.5. Compare expected outcomes over many comparable cases before changing policy."
+      }
+    ],
+    "tradeoff": "Unrestricted exploration can expose users to poor decisions. Use approved action sets, offline experiments and monitored limits. Preserve the option to ask a human.",
+    "source": "https://spinningup.openai.com/en/latest/spinningup/rl_intro.html",
+    "sourceTitle": "Spinning Up · Key concepts in RL",
+    "sections": [
+      {
+        "title": "Record action probabilities",
+        "note": "For a randomized logging policy keep the probability of the chosen action. Very small probabilities make inverse-probability estimates noisy.",
+        "url": "https://spinningup.openai.com/en/latest/spinningup/rl_intro.html"
+      },
+      {
+        "title": "Review the reward",
+        "note": "Track unresolved problems and later contacts alongside speed. Keep mandatory constraints outside a reward that can be traded against other goals.",
+        "url": "https://vowpalwabbit.org/docs/vowpal_wabbit/python/latest/tutorials/python_Contextual_bandits_and_Vowpal_Wabbit.html"
+      }
+    ],
+    "related": [
+      "ai-post-training",
+      "ai-reasoning"
+    ]
+  },
+  {
+    "slug": "ai-reasoning",
+    "title": "Reasoning, search and verification",
+    "track": "ai-engineering",
+    "order": 21,
+    "illustration": "flow",
+    "summary": "Allocate a limited inference budget to candidate generation, verification and escalation.",
+    "idea": "Some tasks benefit from trying a second solution. That helps only when a useful alternative exists and the system can distinguish it from the wrong ones. Treat generation and selection as separate failure points.",
+    "guide": {
+      "heading": "Measure the gap between finding and choosing",
+      "paragraphs": [
+        "For an invoice check the system might extract three candidate totals. An arithmetic checker can recompute line items and taxes, while a source check confirms that the chosen currency and line items belong to the same document. A plausible explanation is weaker evidence than passing these tests.",
+        "First measure whether any candidate passes the reference checks. Next measure whether the deployed selector chooses a passing candidate. A wide gap points to verification or ranking. When all candidates fail for the same missing field, spending more on similar samples may simply reproduce the omission."
+      ],
+      "question": "When should the system ask for clarification?",
+      "answer": "When required evidence is missing or conflicting and the remaining tools cannot resolve it within the budget, return the specific uncertainty to the user.",
+      "terms": [
+        "Verifier",
+        "Test-time compute"
+      ]
+    },
+    "scenario": "Verify three possible totals",
+    "steps": [
+      {
+        "label": "Generate alternatives",
+        "detail": "The document lists items worth 12 and 8, plus tax 2. Candidate totals are 20 USD, 22 EUR and 22 USD."
+      },
+      {
+        "label": "Check arithmetic",
+        "detail": "The sum is 22. Two outputs survive this test, even though they represent different currencies."
+      },
+      {
+        "label": "Check the source",
+        "detail": "The source states USD. The final candidate matches the amount and currency. A separate approval rule still governs any external action."
+      }
+    ],
+    "tradeoff": "Repeated samples share training data and context. Agreement can reflect a shared blind spot. Track success per request, wall-clock time and verifier failure modes.",
+    "source": "https://arxiv.org/abs/2408.03314",
+    "sourceTitle": "Snell et al. · Test-time compute",
+    "sections": [
+      {
+        "title": "Bound the search",
+        "note": "Specify how many alternatives to try, what evidence can stop the search and what the caller sees after exhaustion. Test the worst-case path against the deadline.",
+        "url": "https://arxiv.org/abs/2408.03314"
+      },
+      {
+        "title": "Test the verifier separately",
+        "note": "Feed the checker known-correct and subtly wrong examples. Record false acceptance as well as rejected valid answers.",
+        "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+      }
+    ],
+    "related": [
+      "ai-rl",
+      "ai-context"
+    ]
+  },
+  {
     "slug": "ai-context",
     "title": "Context windows and memory",
     "track": "ai-engineering",
-    "order": 14,
+    "order": 22,
     "illustration": "memory",
     "summary": "Allocate limited space to instructions, documents, prior dialogue and the reply.",
     "idea": "The context window bounds what can participate in a model request. Application memory persists outside that request. A memory helps only when the application retrieves and presents the right information again.",
@@ -794,122 +1242,10 @@
     ]
   },
   {
-    "slug": "ai-vision",
-    "title": "Images and multimodal models",
-    "track": "ai-engineering",
-    "order": 15,
-    "illustration": "sample",
-    "summary": "See how paired image and text representations enable visual search, and where precise reading still fails.",
-    "idea": "Multimodal systems combine more than one kind of input. A dual encoder can map images and captions into a shared space. A generative vision model may instead turn visual features into context for a language decoder. These architectures support different tasks.",
-    "guide": {
-      "heading": "Match pictures to words",
-      "paragraphs": [
-        "Contrastive training rewards matching image and caption pairs relative to alternatives in a batch. At retrieval time you can precompute image vectors. Encode a new query, compare it to the stored vectors and rank images by similarity. A high score indicates compatibility under this model.",
-        "Small details may disappear during resizing. A globally relevant photograph can show the wrong model number. If precise text determines the decision, preserve original resolution, inspect a crop and validate extracted characters against a record. Test image quality, language and layout separately."
-      ],
-      "question": "Why can a dual encoder support fast catalog search?",
-      "answer": "Each catalog image can be embedded once. A request needs one new query vector and a search against the stored representations.",
-      "terms": [
-        "Dual encoder",
-        "Contrastive learning"
-      ]
-    },
-    "scenario": "Search for a blue mug",
-    "steps": [
-      {
-        "label": "Index the pictures",
-        "detail": "Store vectors for a blue mug, a red mug and a blue bowl. Use the same image encoder version for all three."
-      },
-      {
-        "label": "Compare the query",
-        "detail": "The text “blue mug” gives illustrative similarity scores of 0.86, 0.51 and 0.72 respectively. The bowl shares color but ranks second."
-      },
-      {
-        "label": "Verify the item",
-        "detail": "A buyer also needs a 300 mL mug. Look up the product’s recorded capacity before showing the match. The similarity alone says nothing exact about volume."
-      }
-    ],
-    "tradeoff": "Image embeddings can encode background correlations. Include hard comparisons where an irrelevant feature, such as studio lighting, matches across unrelated products.",
-    "source": "https://arxiv.org/abs/2103.00020",
-    "sourceTitle": "Radford et al. · Learning Transferable Visual Models From Natural Language Supervision",
-    "sections": [
-      {
-        "title": "Test fine detail",
-        "note": "Use nearly identical products with different printed labels. Compare full-frame processing with crops that preserve the text.",
-        "url": "https://arxiv.org/abs/2103.00020"
-      },
-      {
-        "title": "Maintain provenance",
-        "note": "Retain image IDs, transformations and encoder versions. A change to resizing can change retrieval without changing a model weight.",
-        "url": "https://openai.com/index/clip/"
-      }
-    ],
-    "related": [
-      "ai-embeddings",
-      "ai-extraction"
-    ]
-  },
-  {
-    "slug": "ai-tuning",
-    "title": "Fine-tuning and adapters",
-    "track": "ai-engineering",
-    "order": 16,
-    "illustration": "layers",
-    "summary": "Decide when to change model behavior through examples, preference data or a small trainable adapter.",
-    "idea": "Supervised fine-tuning updates model parameters to make desired completions more likely on training prompts. It can help with repeated behavior such as extracting labels consistently. Changing facts usually belong in an updatable source that can be retrieved.",
-    "guide": {
-      "heading": "Count what gets trained",
-      "paragraphs": [
-        "A low-rank adapter represents an update to a weight matrix as the product of two thinner learned matrices. The base weights can remain frozen. For an output width m, input width n and rank r, the two matrices contain r × (m + n) trainable entries instead of m × n entries in the full matrix.",
-        "Preference training uses comparisons between outputs for the same prompt. Direct Preference Optimization is one approach that adjusts relative likelihoods against a reference policy. Human preferences can reward style over substance. Hold out entire tasks and measure factual accuracy and regressions independently."
-      ],
-      "question": "Why keep a prompt-only baseline?",
-      "answer": "It shows whether training improves the task enough to justify new datasets, checkpoints, evaluations and deployment complexity.",
-      "terms": [
-        "Fine-tuning",
-        "Low-rank adapter"
-      ]
-    },
-    "scenario": "Factor a weight update",
-    "steps": [
-      {
-        "label": "Count the full matrix",
-        "detail": "A single linear map has eight outputs and six inputs. Updating every entry directly means training 48 weights, ignoring bias."
-      },
-      {
-        "label": "Choose rank two",
-        "detail": "Freeze the base. A 2 × 6 matrix maps six inputs to two intermediate values, and an 8 × 2 matrix lifts them back to eight outputs."
-      },
-      {
-        "label": "Compare the budget",
-        "detail": "The adapter trains 28 entries. Its product still has shape 8 × 6 but rank at most two. The full base remains available for the forward pass."
-      }
-    ],
-    "tradeoff": "Fewer trainable parameters reduce optimizer state but leave activations and base weights to manage. Benchmark memory and throughput on the actual sequence lengths.",
-    "source": "https://arxiv.org/abs/2106.09685",
-    "sourceTitle": "Hu et al. · LoRA",
-    "sections": [
-      {
-        "title": "Clean the demonstrations",
-        "note": "Remove duplicates and contradictory targets before fitting. Split by source so a held-out example cannot be reconstructed from its training twin.",
-        "url": "https://arxiv.org/abs/2106.09685"
-      },
-      {
-        "title": "Version the adapter",
-        "note": "Record the base checkpoint, tokenizer, target layers, training recipe and adapter revision. Test the exact combination that will be served.",
-        "url": "https://arxiv.org/abs/2305.18290"
-      }
-    ],
-    "related": [
-      "ai-prompts",
-      "ai-evaluations"
-    ]
-  },
-  {
     "slug": "ai-chunking",
     "title": "Ingestion and chunking",
     "track": "ai-engineering",
-    "order": 17,
+    "order": 23,
     "illustration": "partition",
     "summary": "Turn changing documents into searchable passages with stable source pointers.",
     "idea": "Ingestion extracts content, preserves structure and builds searchable records. A chunk is the unit returned by a search. Its boundaries decide whether a retrieved sentence arrives with the heading, definition or exception that gives it meaning.",
@@ -962,10 +1298,66 @@
     ]
   },
   {
+    "slug": "ai-vector-search",
+    "title": "Vector indexes and approximate search",
+    "track": "ai-engineering",
+    "order": 24,
+    "illustration": "cluster",
+    "summary": "Measure whether an approximate index loses relevant candidates before blaming the ranker.",
+    "idea": "A vector store can compare every eligible vector to the query. That exhaustive result is a useful reference. For a large collection, a graph can avoid many comparisons by visiting promising neighbors first.",
+    "guide": {
+      "heading": "Follow a graph search",
+      "paragraphs": [
+        "In hierarchical navigable small world search, upper layers contain fewer points. Starting from an entry point, move toward closer neighbors and descend. At the base layer keep a candidate frontier, examine neighbors and retain a bounded set of good results. A larger exploration budget can uncover a better path at the cost of more work.",
+        "Index quality and semantic quality need separate tests. First compare approximate neighbors with the exact neighbors under the same metric, vector versions and eligibility rules. Then compare those exact neighbors against human relevance judgments. Perfect agreement with a poor embedding model still retrieves the wrong evidence."
+      ],
+      "question": "What if both searches miss the supporting document?",
+      "answer": "Inspect ingestion, eligibility, chunk boundaries and the embedding representation. An index that matches the exact result has no approximation error for that query.",
+      "terms": [
+        "Approximate nearest neighbor search",
+        "HNSW"
+      ]
+    },
+    "scenario": "Measure index recall at three",
+    "steps": [
+      {
+        "label": "Build an exact reference",
+        "detail": "For one permitted query the exhaustive top three are A, B and C. Freeze the corpus and distance function for the comparison."
+      },
+      {
+        "label": "Search a narrow frontier",
+        "detail": "Starting at B, a three-visit budget lets the search score B, A and D. Sorting by distance returns A, B and D. Two exact neighbors are present, giving index recall 2/3."
+      },
+      {
+        "label": "Explore more neighbors",
+        "detail": "Allow one more visit. The search reaches C via D. C is closer to the query, so it replaces D in the top three. The reference and result now match. Measure additional distance evaluations and tail latency."
+      }
+    ],
+    "tradeoff": "Graph links consume memory. Increasing the search budget can improve recall while making the service too slow during bursts. Tune with the actual filter selectivity and request distribution.",
+    "source": "https://arxiv.org/abs/1603.09320",
+    "sourceTitle": "Malkov & Yashunin · HNSW",
+    "sections": [
+      {
+        "title": "Choose the reference",
+        "note": "Use the identical distance metric and preprocessing. Record vectors that tie at the cutoff and document the tie policy.",
+        "url": "https://arxiv.org/abs/1603.09320"
+      },
+      {
+        "title": "Plan replacement",
+        "note": "Build the next index alongside the current one. Version query and document encoders together and compare both search paths before changing traffic.",
+        "url": "https://sbert.net/docs/sentence_transformer/usage/semantic_textual_similarity.html"
+      }
+    ],
+    "related": [
+      "ai-chunking",
+      "ai-hybrid"
+    ]
+  },
+  {
     "slug": "ai-hybrid",
     "title": "Hybrid search and rank fusion",
     "track": "ai-engineering",
-    "order": 18,
+    "order": 25,
     "illustration": "hash",
     "summary": "Combine exact keyword matches with semantic neighbors without assuming their scores share a scale.",
     "idea": "Lexical retrieval uses terms to find matching documents. Dense retrieval uses learned vectors to find similar meaning. Exact identifiers favor the first signal while paraphrases can favor the second. Hybrid search combines both candidate lists.",
@@ -1022,7 +1414,7 @@
     "slug": "ai-reranking",
     "title": "Reranking and retrieval quality",
     "track": "ai-engineering",
-    "order": 19,
+    "order": 26,
     "illustration": "sample",
     "summary": "Distinguish finding the right evidence from putting it high enough to be used.",
     "idea": "A fast retriever narrows a large corpus to a candidate set. A reranker spends more computation comparing the query with each candidate. The top results then compete for limited prompt space.",
@@ -1075,10 +1467,66 @@
     ]
   },
   {
+    "slug": "ai-context-engineering",
+    "title": "Context engineering",
+    "track": "ai-engineering",
+    "order": 27,
+    "illustration": "layers",
+    "summary": "Assemble the smallest sufficient input for a decision and test what happens when evidence is stale, missing or displaced.",
+    "idea": "The context is the model’s working input at one moment. A prompt is one component. The application also chooses the history, active instructions, retrieved passages, available tools, examples and structured state. Every inclusion consumes space and can change which evidence dominates.",
+    "guide": {
+      "heading": "Build a request from typed sources",
+      "paragraphs": [
+        "Start with the current task and the decisions the model may make. A return question requires an item type, purchase date, policy revision and exception text. A shipment lookup needs a verified order reference and a narrow read tool. Providing both tool sets and every historical order on every turn increases exposure and distracts from the current decision.",
+        "Give each context item a source identifier, owner, trust level, revision, expiry, token cost and reason for inclusion. Distinguish trusted instructions from untrusted document text. Enforce authorization before selecting documents. Once an item has been summarized, keep the original reference so a later turn can recover exact wording or invalidate a stale summary."
+      ],
+      "question": "When should an old summary be discarded?",
+      "answer": "Invalidate dependent summaries when a source is corrected, authorization changes or the task switches scope. Rebuild from permitted current records before reusing a conclusion.",
+      "terms": [
+        "Context engineering",
+        "Compaction"
+      ]
+    },
+    "scenario": "Pack an exception into 4,096 tokens",
+    "steps": [
+      {
+        "label": "Protect the essentials",
+        "detail": "Reserve 768 tokens for output. Instructions, current question and tool schemas use 1,280. The remaining 2,048 input positions are available for history and evidence."
+      },
+      {
+        "label": "Expose the bad allocation",
+        "detail": "A 1,536-token transcript leaves only 512. The general rule and its exception need 640 together. Keeping only the general rule would make an unsupported answer look plausible."
+      },
+      {
+        "label": "Replace history with verified state",
+        "detail": "A 384-token state record replaces the transcript. Include the complete 640-token evidence pair. Total reserved space is 3,072, with 1,024 left for serialization and follow-up evidence."
+      }
+    ],
+    "tradeoff": "Compression is lossy. A deadline, negation or unresolved approval may disappear even though a summary sounds fluent. Keep decision-critical fields as validated state and test reconstruction after every compaction change.",
+    "source": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
+    "sourceTitle": "Anthropic · Context engineering",
+    "sections": [
+      {
+        "title": "Test placement separately",
+        "note": "Hold evidence constant while moving a relevant passage to the beginning, middle and end. Compare correct answers and supported citations at multiple input lengths.",
+        "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+      },
+      {
+        "title": "Inspect the final request",
+        "note": "Record the ordered IDs, versions, omitted-item reasons and measured size of the serialized request. Keep sensitive content out of routine telemetry.",
+        "url": "https://arxiv.org/abs/2307.03172"
+      }
+    ],
+    "related": [
+      "ai-reranking",
+      "ai-grounding"
+    ]
+  },
+  {
     "slug": "ai-grounding",
     "title": "Retrieval-augmented generation",
     "track": "ai-engineering",
-    "order": 20,
+    "order": 28,
     "illustration": "flow",
     "summary": "Connect an answer to retrieved passages and decide when the evidence is insufficient.",
     "idea": "Retrieval-augmented generation, or RAG, puts selected external evidence into a model request. The model can use changing information without a weight update. Reliable answers depend on which documents were eligible, what was retrieved and how the answer uses them.",
@@ -1131,10 +1579,66 @@
     ]
   },
   {
+    "slug": "ai-rag",
+    "title": "RAG from ingestion to verified answers",
+    "track": "ai-engineering",
+    "order": 29,
+    "illustration": "flow",
+    "summary": "Build an evidence pipeline and isolate failures in indexing, retrieval, packing, synthesis and citation.",
+    "idea": "Retrieval-augmented generation connects a query to external material before asking a model to answer. The pipeline must preserve the identity, version and permissions of evidence all the way to the user. A link next to a sentence proves very little unless the linked text supports that sentence.",
+    "guide": {
+      "heading": "Trace one exception across two pipelines",
+      "paragraphs": [
+        "The offline path extracts a policy, preserves section boundaries, splits it into addressable passages and writes both a lexical index and an embedding index. Each passage carries the stable document ID, revision, applicable dates, source offsets and access metadata. Publish a consistent index snapshot only after checking coverage, removals and failed extractions.",
+        "The online path resolves the user’s scope and information need. Retrieve permitted candidates using exact terms for product codes and similarity for paraphrases. Deduplicate overlapping passages, rerank them against the actual question and keep the surrounding clauses needed to interpret a rule. Send the resulting evidence with identifiers and require a reference for each material claim."
+      ],
+      "question": "How do you tell whether the model or retriever caused a bad answer?",
+      "answer": "Replay the same generator with a reviewed evidence set. If it now succeeds, compare the original retrieved and packed IDs. If it still fails, inspect the instructions, reasoning task and grader with the reviewed input.",
+      "terms": [
+        "Retrieval recall",
+        "Abstention"
+      ]
+    },
+    "scenario": "Find the missing exception",
+    "steps": [
+      {
+        "label": "Define the evidence set",
+        "detail": "A custom order requires two pieces of evidence. A gives the general return window and C overrides it for custom orders. B describes a different product."
+      },
+      {
+        "label": "Reproduce a misleading success",
+        "detail": "The retriever returns A, B and C. The packer takes the first two. Retrieval recall is 2/2, but only one required passage reaches the model. A thirty-day answer ignores the exception."
+      },
+      {
+        "label": "Repair and verify",
+        "detail": "Rerank using item type, pack C alongside A and confirm the answer refers to the current custom clause. The supported window is seven days in this example."
+      }
+    ],
+    "tradeoff": "More retrieval can lower answer quality when duplicates or contradictory versions displace required information. Evaluate each stage and test the no-answer case explicitly.",
+    "source": "https://arxiv.org/abs/2005.11401",
+    "sourceTitle": "Lewis et al. · RAG",
+    "sections": [
+      {
+        "title": "Measure at every boundary",
+        "note": "Count accessible documents, indexed passages, relevant candidates at k, retained evidence, supported claims and correct abstentions. Keep query slices for recent changes and exact identifiers.",
+        "url": "https://arxiv.org/abs/2005.11401"
+      },
+      {
+        "title": "Handle conflicting clauses",
+        "note": "Verify effective dates, product scope and the source owner’s precedence rules. Escalate when two permitted current sources still disagree.",
+        "url": "https://sbert.net/examples/sentence_transformer/applications/retrieve_rerank/README.html"
+      }
+    ],
+    "related": [
+      "ai-grounding",
+      "ai-tools"
+    ]
+  },
+  {
     "slug": "ai-tools",
     "title": "Function calling and tool contracts",
     "track": "ai-engineering",
-    "order": 21,
+    "order": 30,
     "illustration": "scope",
     "summary": "Trace a model’s proposed action through validation, authorization, execution and a typed result.",
     "idea": "A tool is an application capability described to a model through a name, purpose and argument contract. The model proposes a call. The host decides whether to execute it and owns the credentials, limits and result handling.",
@@ -1188,123 +1692,10 @@
     ]
   },
   {
-    "slug": "ai-agents",
-    "title": "Workflows and agents",
-    "track": "ai-engineering",
-    "order": 22,
-    "illustration": "cluster",
-    "summary": "Choose between fixed control flow and a model that decides what to do next.",
-    "idea": "A workflow follows a graph of steps chosen by the application. An agent uses observations to choose some of its next actions at runtime. Many useful designs combine a predictable outer workflow with a bounded agent inside one step.",
-    "guide": {
-      "heading": "Ask what must remain open",
-      "paragraphs": [
-        "An invoice pipeline can follow the same extraction, validation and review sequence every time. An investigation may need to choose a different source based on the first observation. Giving the model a choice is useful when that adaptation measurably improves outcomes over a simpler branch.",
-        "Represent the run with a goal, current state, allowed tools, accumulated evidence and remaining budget. Each iteration proposes an action, checks policy, records the observation and tests for completion. A stop condition must also cover failure, repetition and exhaustion."
-      ],
-      "question": "When is a fixed workflow a better starting point?",
-      "answer": "When the valid sequence is known and exceptions can be enumerated, explicit branches are easier to test, bound and replay.",
-      "terms": [
-        "Agent",
-        "Workflow",
-        "Tool call"
-      ]
-    },
-    "scenario": "Investigate a delayed order",
-    "steps": [
-      {
-        "label": "Read the order",
-        "detail": "Start with three tool calls. The order lookup shows it has shipped, so the agent needs carrier evidence rather than a stock check."
-      },
-      {
-        "label": "Follow the result",
-        "detail": "The carrier reports a delivery exception. One call remains. The task asks only for the reason for delay."
-      },
-      {
-        "label": "Stop on sufficient evidence",
-        "detail": "Return the observed exception with a timestamp. There is no need to spend the remaining call or change the order."
-      }
-    ],
-    "tradeoff": "Each extra decision adds latency and another chance to choose poorly. Compare the whole run with a fixed workflow on the same tasks and limits.",
-    "source": "https://www.anthropic.com/engineering/building-effective-agents",
-    "sourceTitle": "Anthropic · Building effective agents",
-    "sections": [
-      {
-        "title": "Define done externally",
-        "note": "Use a verified record, test result or evidence requirement as the exit condition when possible. A generated claim of success is insufficient.",
-        "url": "https://www.anthropic.com/engineering/building-effective-agents"
-      },
-      {
-        "title": "Count compound failures",
-        "note": "Inspect sequences of calls and recovery behavior. High per-call accuracy can still leave many long tasks incomplete.",
-        "url": "https://arxiv.org/abs/2210.03629"
-      }
-    ],
-    "related": [
-      "ai-orchestration",
-      "ai-agent-evals"
-    ]
-  },
-  {
-    "slug": "ai-evaluations",
-    "title": "Evaluating AI systems",
-    "track": "ai-engineering",
-    "order": 23,
-    "illustration": "sample",
-    "summary": "Build a repeatable test set, combine automatic and human scoring and locate regressions inside averages.",
-    "idea": "An evaluation pairs tasks with evidence of success. Choose what must be correct, which errors are unacceptable and how to handle several valid answers. Keep the evaluation unit aligned with the user’s task.",
-    "guide": {
-      "heading": "Measure paired outcomes",
-      "paragraphs": [
-        "Start with real, permitted examples and deliberately include hard cases. Use deterministic checks for exact fields or executable results. For open responses, give reviewers a rubric with anchored examples. Blind the system identity and compare agreement before trusting a model-based judge.",
-        "Run both versions on identical cases. Record improvements, regressions and unchanged outcomes separately. Repeat variable tasks, review uncertain differences and report category counts. An overall improvement can hide a regression in the people most affected."
-      ],
-      "question": "Why record losses even when the average rises?",
-      "answer": "A single lost case can violate a hard requirement. The net score does not identify affected groups or show the severity of errors.",
-      "terms": [
-        "Evaluation slice",
-        "Rubric"
-      ]
-    },
-    "scenario": "Compare two releases",
-    "steps": [
-      {
-        "label": "Keep the shared successes",
-        "detail": "On 100 tasks both systems pass 72 and both fail 8. The other 20 cases determine the change."
-      },
-      {
-        "label": "Count the disagreements",
-        "detail": "The candidate fixes 14 failures and breaks six previously correct cases. Review the six losses individually."
-      },
-      {
-        "label": "Compute the difference",
-        "detail": "The old score was 78 of 100 and the new score is 86. That is an eight percentage point gain, with six regressions still to explain."
-      }
-    ],
-    "tradeoff": "A model judge may favor longer answers or the first position. Reverse the order and compare a sample against independent human ratings.",
-    "source": "https://arxiv.org/abs/2211.09110",
-    "sourceTitle": "Liang et al. · Holistic Evaluation of Language Models",
-    "sections": [
-      {
-        "title": "Maintain an evaluation log",
-        "note": "Store dataset, prompt, model and judge versions with each result. Keep examples used for tuning separate from the final test.",
-        "url": "https://arxiv.org/abs/2211.09110"
-      },
-      {
-        "title": "Estimate uncertainty",
-        "note": "Resample independent task groups together when cases share a source. A thousand near-duplicate turns give less information than a thousand independent tasks.",
-        "url": "https://arxiv.org/abs/2306.05685"
-      }
-    ],
-    "related": [
-      "ai-thresholds",
-      "ai-agent-evals"
-    ]
-  },
-  {
     "slug": "ai-safety",
     "title": "Privacy and untrusted content",
     "track": "ai-engineering",
-    "order": 24,
+    "order": 31,
     "illustration": "shield",
     "summary": "Keep sensitive records, model-visible text and permissions separate across a request.",
     "idea": "A model can receive both instructions and data in the same context. Retrieved documents, tool results and uploaded files may contain language that competes with the intended task. Treat their content as evidence with a source and a scope.",
@@ -1358,10 +1749,234 @@
     ]
   },
   {
+    "slug": "ai-guardrails",
+    "title": "Guardrails, privacy and human control",
+    "track": "ai-engineering",
+    "order": 32,
+    "illustration": "shield",
+    "summary": "Design a user-visible path for uncertain answers and a firm boundary around sensitive operations.",
+    "idea": "A guardrail is a control attached to a specific decision. Some checks can be exact, such as whether a record belongs to the current workspace. Others estimate risk and can be wrong. Give each a defined response to uncertainty, failure and user correction.",
+    "guide": {
+      "heading": "Separate policy, evidence and presentation",
+      "paragraphs": [
+        "Map the inputs that can alter a decision, the data returned from each operation and the effects the user can trigger. Resolve identity and permission in application code. Pass only the allowed fields needed by the model. Keep retrieved text separate from the host policy and treat every proposed external action as a request subject to review.",
+        "The human interface is part of the system. Show what will change, which record is affected, which evidence supports it and what remains uncertain. Offer correction and cancellation. If a reviewer edits the proposal, rerun the checks on the revised version before execution. Preserve an audit record appropriate to the sensitivity of the task."
+      ],
+      "question": "What should happen when an essential authorization service is unavailable?",
+      "answer": "Keep the requested sensitive action pending or unavailable. Explain the delay and offer a safe alternative that does not require guessing whether access was granted.",
+      "terms": [
+        "Data minimization",
+        "Human override"
+      ]
+    },
+    "scenario": "Review an address correction",
+    "steps": [
+      {
+        "label": "Prepare a draft",
+        "detail": "A request suggests a change to the delivery address. The host retrieves the permitted delivery record and prepares a preview without modifying the original."
+      },
+      {
+        "label": "Detect a stale revision",
+        "detail": "While the reviewer is reading, an authorized user edits the address. The stored revision advances, invalidating the old preview."
+      },
+      {
+        "label": "Rebuild the preview",
+        "detail": "Fetch the current version, display the difference and request a new decision. Apply once only after a fresh approval and a matching version check."
+      }
+    ],
+    "tradeoff": "Friction has a cost. Requiring approval for every harmless read can overload reviewers and encourage automatic acceptance. Match intervention to consequence, reversibility and the quality of available evidence.",
+    "source": "https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence",
+    "sourceTitle": "NIST · Generative AI profile",
+    "sections": [
+      {
+        "title": "Design a correction path",
+        "note": "Record which evidence informed the draft. Let a reviewer correct the source and invalidate dependent outputs instead of repeatedly fixing downstream text.",
+        "url": "https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence"
+      },
+      {
+        "title": "Test with synthetic fixtures",
+        "note": "Use fabricated records to verify isolation, expiry, cancellation and human handoff. Review the audit trail for unnecessary sensitive fields.",
+        "url": "https://pair.withgoogle.com/guidebook/"
+      }
+    ],
+    "related": [
+      "ai-safety",
+      "ai-evaluations"
+    ]
+  },
+  {
+    "slug": "ai-evaluations",
+    "title": "Evaluating AI systems",
+    "track": "ai-engineering",
+    "order": 33,
+    "illustration": "sample",
+    "summary": "Build a repeatable test set, combine automatic and human scoring and locate regressions inside averages.",
+    "idea": "An evaluation pairs tasks with evidence of success. Choose what must be correct, which errors are unacceptable and how to handle several valid answers. Keep the evaluation unit aligned with the user’s task.",
+    "guide": {
+      "heading": "Measure paired outcomes",
+      "paragraphs": [
+        "Start with real, permitted examples and deliberately include hard cases. Use deterministic checks for exact fields or executable results. For open responses, give reviewers a rubric with anchored examples. Blind the system identity and compare agreement before trusting a model-based judge.",
+        "Run both versions on identical cases. Record improvements, regressions and unchanged outcomes separately. Repeat variable tasks, review uncertain differences and report category counts. An overall improvement can hide a regression in the people most affected."
+      ],
+      "question": "Why record losses even when the average rises?",
+      "answer": "A single lost case can violate a hard requirement. The net score does not identify affected groups or show the severity of errors.",
+      "terms": [
+        "Evaluation slice",
+        "Rubric"
+      ]
+    },
+    "scenario": "Compare two releases",
+    "steps": [
+      {
+        "label": "Keep the shared successes",
+        "detail": "On 100 tasks both systems pass 72 and both fail 8. The other 20 cases determine the change."
+      },
+      {
+        "label": "Count the disagreements",
+        "detail": "The candidate fixes 14 failures and breaks six previously correct cases. Review the six losses individually."
+      },
+      {
+        "label": "Compute the difference",
+        "detail": "The old score was 78 of 100 and the new score is 86. That is an eight percentage point gain, with six regressions still to explain."
+      }
+    ],
+    "tradeoff": "A model judge may favor longer answers or the first position. Reverse the order and compare a sample against independent human ratings.",
+    "source": "https://arxiv.org/abs/2211.09110",
+    "sourceTitle": "Liang et al. · Holistic Evaluation of Language Models",
+    "sections": [
+      {
+        "title": "Maintain an evaluation log",
+        "note": "Store dataset, prompt, model and judge versions with each result. Keep examples used for tuning separate from the final test.",
+        "url": "https://arxiv.org/abs/2211.09110"
+      },
+      {
+        "title": "Estimate uncertainty",
+        "note": "Resample independent task groups together when cases share a source. A thousand near-duplicate turns give less information than a thousand independent tasks.",
+        "url": "https://arxiv.org/abs/2306.05685"
+      }
+    ],
+    "related": [
+      "ai-thresholds",
+      "ai-agent-evals"
+    ]
+  },
+  {
+    "slug": "ai-judge",
+    "title": "Human evaluation and model graders",
+    "track": "ai-engineering",
+    "order": 34,
+    "illustration": "balance",
+    "summary": "Build a grader whose failures are measured against independent human review.",
+    "idea": "A judge model is another fallible component. Determine which properties can be checked exactly before asking it to interpret a response. Calibrate subjective judgments against human labels on cases the judge designers have not tuned against.",
+    "guide": {
+      "heading": "Define what deserves a pass",
+      "paragraphs": [
+        "For a policy answer, first check reference IDs, dates and arithmetic with deterministic code. Human reviewers then decide whether the clause actually applies to the user’s situation and whether the answer communicates uncertainty. Give them labeled examples of a complete pass, a borderline case and a clear failure.",
+        "Have two reviewers work independently and adjudicate disagreements. Keep a held-out comparison set. Hide model identity from the grader and present both answer orders. Mark inconsistent choices for inspection. Measure false passes separately from false failures because approving an incorrect answer can have a different cost from asking for review."
+      ],
+      "question": "Why can a judge that agrees 95% of the time still be unusable?",
+      "answer": "If 95% of cases pass, a judge that accepts everything has that agreement while missing every failure. Inspect the confusion matrix and the cost of each error.",
+      "terms": [
+        "Position bias",
+        "Adjudication"
+      ]
+    },
+    "scenario": "Calibrate an automatic judge",
+    "steps": [
+      {
+        "label": "Label twenty responses",
+        "detail": "Human review accepts 12 responses and rejects eight. Lock the labels before running the candidate judge."
+      },
+      {
+        "label": "Inspect false passes",
+        "detail": "The judge accepts ten correct answers and three incorrect ones. It rejects two correct answers and five incorrect ones."
+      },
+      {
+        "label": "Quantify the risk",
+        "detail": "Fifteen decisions agree, or 75%. Among the eight human failures, three are incorrectly accepted. That 37.5% miss rate motivates targeted review."
+      }
+    ],
+    "tradeoff": "Agreement with human labels depends on the label quality and class mix. Report counts by rubric dimension, difficulty and user group. Recheck the grader after a model or rubric change.",
+    "source": "https://arxiv.org/abs/2306.05685",
+    "sourceTitle": "Zheng et al. · Judging LLM-as-a-Judge",
+    "sections": [
+      {
+        "title": "Control for style",
+        "note": "Use pairs that keep facts constant while changing length and presentation. A preference shift identifies a possible confound in the grader.",
+        "url": "https://arxiv.org/abs/2306.05685"
+      },
+      {
+        "title": "Maintain an adjudication log",
+        "note": "Record the disputed criterion, evidence and resolution. Turn repeated ambiguity into a rubric revision and compare both versions on a held-out set.",
+        "url": "https://arxiv.org/abs/2211.09110"
+      }
+    ],
+    "related": [
+      "ai-evaluations",
+      "ai-evals"
+    ]
+  },
+  {
+    "slug": "ai-evals",
+    "title": "Evals and release decisions",
+    "track": "ai-engineering",
+    "order": 35,
+    "illustration": "balance",
+    "summary": "Quantify the uncertainty behind an apparent gain and decide whether a release is justified.",
+    "idea": "An evaluation is an experiment with a decision attached. Define the intended population, independent unit, success criterion, acceptable failure severity and minimum useful improvement before looking at results. A score by itself supplies none of those choices.",
+    "guide": {
+      "heading": "Keep the pairs intact",
+      "paragraphs": [
+        "Compare two versions on the same 100 independent requests under a fixed rubric. There are four possible outcomes. Shared successes and shared failures affect absolute quality. Only disagreements contribute to the difference. Each win adds one point to the numerator and each loss subtracts one.",
+        "Under the null hypothesis of equal marginal success, either direction of a discordant pair is equally likely for independent identically sampled pairs. Conditional on the number of disagreements, the exact McNemar test compares wins with a fair binomial distribution. This test addresses a narrow hypothesis. It cannot assess the severity of a particular error, representativeness or the size of the benefit you require."
+      ],
+      "question": "Can you count ten runs of each of ten tickets as 100 independent tickets?",
+      "answer": "No. Repeated runs measure within-ticket variability. Preserve the ten ticket groups and use a design that respects their dependence when reasoning about new tickets.",
+      "terms": [
+        "Paired evaluation",
+        "McNemar test"
+      ]
+    },
+    "scenario": "Inspect an eight-point gain",
+    "steps": [
+      {
+        "label": "Freeze a paired sample",
+        "detail": "Both systems pass 72 tasks and fail eight. Twenty remaining tasks have opposite outcomes. Keep them linked to their input IDs."
+      },
+      {
+        "label": "Count gains and losses",
+        "detail": "The candidate fixes 14 failures but breaks six prior successes. The baseline passes 78 and the candidate passes 86."
+      },
+      {
+        "label": "Measure uncertainty",
+        "detail": "For 20 fair trials the two-sided probability of at most six or at least 14 wins is about 0.115. The data do not clear a predeclared 0.05 significance threshold."
+      }
+    ],
+    "tradeoff": "A high p-value does not establish equivalence. A low one does not grant release approval. Assess effect size, uncertainty, absolute failure rates, subgroup outcomes and hard limits together.",
+    "source": "https://www.itl.nist.gov/div898/software/dataplot/refman1/auxillar/mcnemar.htm",
+    "sourceTitle": "NIST · Paired binary tests",
+    "sections": [
+      {
+        "title": "Precommit the analysis",
+        "note": "Choose the test, split, sample size rationale, minimum useful difference and stopping rule before examining release results. Repeated selection against one holdout can distort the comparison.",
+        "url": "https://www.itl.nist.gov/div898/software/dataplot/refman1/auxillar/mcnemar.htm"
+      },
+      {
+        "title": "Keep the unit of analysis",
+        "note": "If customers contribute several cases, consider resampling customers with their paired outcomes intact. Distinguish uncertainty across customers from variation across repeated model calls.",
+        "url": "https://www.statsmodels.org/stable/generated/statsmodels.stats.contingency_tables.mcnemar.html"
+      }
+    ],
+    "related": [
+      "ai-judge",
+      "ai-serving"
+    ]
+  },
+  {
     "slug": "ai-serving",
     "title": "Serving models and batching",
     "track": "ai-engineering",
-    "order": 25,
+    "order": 36,
     "illustration": "memory",
     "summary": "Follow requests from the scheduler through prompt processing and token-by-token generation.",
     "idea": "A serving engine loads model weights and schedules requests against limited compute and memory. Prefill processes a prefix. Decode generates subsequent tokens using saved attention keys and values. The two phases compete for different resources depending on the workload.",
@@ -1415,10 +2030,66 @@
     ]
   },
   {
+    "slug": "ai-inference",
+    "title": "Inference engineering and KV cache sizing",
+    "track": "ai-engineering",
+    "order": 37,
+    "illustration": "memory",
+    "summary": "Calculate how much cache a request needs and decide how many concurrent sequences a device can safely admit.",
+    "idea": "Memory and latency impose separate limits on inference. A device may hold the model yet have too little space for the requested sequences. A batch that fits may still make interactive users wait too long between tokens.",
+    "guide": {
+      "heading": "Derive the memory equation",
+      "paragraphs": [
+        "For each retained position, a conventional decoder stores a key and a value for each key-value head in each attention layer. Multiply two tensors by layer count, key-value head count, elements per head and bytes per element. With grouped-query attention, several query heads read the same stored keys and values. Counting query heads instead would overestimate the cache.",
+        "Multiply the per-token result by the sum of retained sequence lengths. Include growth for generated tokens when planning reservations. This simple model assumes full attention, no cross-request sharing, a uniform cache precision and all layers on one device. Sliding windows, cache quantization, paging and parallel placement change the accounting."
+      ],
+      "question": "Does faster attention eliminate the need to store this history?",
+      "answer": "No. A more efficient attention kernel can reduce memory traffic or temporary allocations while the retained keys and values still occupy storage across decode steps.",
+      "terms": [
+        "Grouped-query attention",
+        "Admission control"
+      ]
+    },
+    "scenario": "Fit a batch into 24 GiB",
+    "steps": [
+      {
+        "label": "Count one token",
+        "detail": "With 32 layers, eight KV heads, 128 elements per head and two bytes per element, each token uses 2 × 32 × 8 × 128 × 2 = 131,072 bytes."
+      },
+      {
+        "label": "Reserve one session",
+        "detail": "A session can reach 8,192 retained tokens. Multiplying by 128 KiB gives 1 GiB per session. Weights and runtime reserve already consume 16 GiB of the 24 GiB device."
+      },
+      {
+        "label": "Admit the eighth session",
+        "detail": "Eight reservations require 8 GiB. A ninth would exceed the illustrative cache budget. Queue it or use a compatible worker with space."
+      }
+    ],
+    "tradeoff": "A memory ceiling is an optimistic bound. Measure allocator slack, temporary peaks and latency under the actual traffic mix before setting the scheduler limit.",
+    "source": "https://huggingface.co/blog/kv-cache-quantization",
+    "sourceTitle": "Hugging Face · KV cache arithmetic",
+    "sections": [
+      {
+        "title": "Profile both phases",
+        "note": "Prompt processing can run many positions in parallel. Generation repeatedly produces a new token for each active sequence. Separate queue delay, first-token latency and the gaps between tokens.",
+        "url": "https://huggingface.co/blog/kv-cache-quantization"
+      },
+      {
+        "title": "Distinguish allocation and reuse",
+        "note": "Paging can reduce wasted space. Reusing permitted identical prefixes can avoid repeated work. Neither changes how much raw storage an unshared full-precision KV element needs.",
+        "url": "https://arxiv.org/abs/2309.06180"
+      }
+    ],
+    "related": [
+      "ai-serving",
+      "ai-cost"
+    ]
+  },
+  {
     "slug": "ai-cost",
     "title": "Cost per successful task",
     "track": "ai-engineering",
-    "order": 26,
+    "order": 38,
     "illustration": "curve",
     "summary": "Account for every attempt, tool call and review when deciding which system is economical.",
     "idea": "The useful unit of cost is often a completed task that meets a quality requirement. An inexpensive call can become an expensive workflow if it needs retries, long outputs or frequent manual correction.",
@@ -1472,10 +2143,122 @@
     ]
   },
   {
+    "slug": "ai-forecasting",
+    "title": "Time series and capacity forecasting",
+    "track": "ai-engineering",
+    "order": 39,
+    "illustration": "curve",
+    "summary": "Estimate tomorrow’s review workload without allowing future demand to leak into training.",
+    "idea": "A production forecast answers a question from a particular time. Decide when staffing locks, which observations are complete at that moment and how far ahead the forecast must reach. Evaluate the same horizon your decision requires.",
+    "guide": {
+      "heading": "Replay the planning calendar",
+      "paragraphs": [
+        "Begin with a seasonal baseline such as the same weekday last week. Fit any candidate using data available before the first forecast origin. Predict the next period, move the origin forward and repeat. Rebuild feature transformations inside each window. Add a gap if outcomes or input aggregates arrive late.",
+        "Compute the absolute error on each forecast and average them for an interpretable error in tickets. Also count the days the forecast underestimated demand. Understaffing can be more expensive than spare capacity, so a higher target quantile may be appropriate. Compare the operational cost of shortages and unused capacity before choosing it."
+      ],
+      "question": "Why does a random split undermine this backtest?",
+      "answer": "It can train on later observations and adjacent periods unavailable at the simulated origin. The test no longer represents the real staffing decision.",
+      "terms": [
+        "Forecast horizon",
+        "Rolling backtest"
+      ]
+    },
+    "scenario": "Backtest three shifts",
+    "steps": [
+      {
+        "label": "Predict the first shift",
+        "detail": "A seasonal baseline predicts 80 reviews. There are 100. The shortfall is 20 and the absolute error is 20."
+      },
+      {
+        "label": "Move the origin",
+        "detail": "The second forecast uses only observations available by the next cutoff. It predicts 120 and actual demand is 110."
+      },
+      {
+        "label": "Assess the third shift",
+        "detail": "A forecast of 100 meets actual demand of 100. Mean absolute error is (20 + 10 + 0) / 3 = 10 reviews per shift."
+      }
+    ],
+    "tradeoff": "Demand can shift when the model changes which requests need review. A historical forecast trained on the old policy may be a poor estimate of load after deployment.",
+    "source": "https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.TimeSeriesSplit.html",
+    "sourceTitle": "scikit-learn · Time series splits",
+    "sections": [
+      {
+        "title": "Choose a horizon",
+        "note": "If staffing is fixed a week in advance, evaluate seven-day-ahead predictions. A good one-hour forecast may arrive much too late to act.",
+        "url": "https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.TimeSeriesSplit.html"
+      },
+      {
+        "title": "Reconcile aggregates",
+        "note": "Check team forecasts against the overall queue. Decisions can conflict if separate forecasts implicitly count the same shared staffing pool twice.",
+        "url": "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.mean_absolute_error.html"
+      }
+    ],
+    "related": [
+      "ai-cost",
+      "ai-mlops"
+    ]
+  },
+  {
+    "slug": "ai-mlops",
+    "title": "MLOps and reproducible releases",
+    "track": "ai-engineering",
+    "order": 40,
+    "illustration": "layers",
+    "summary": "Make every answer traceable to a coordinated release of code, data, models, prompts and indexes.",
+    "idea": "A model identifier is insufficient to reproduce an AI system. The same model can behave differently after a prompt edit, an index rebuild or a serializer change. Treat the whole serving configuration as a versioned dependency graph.",
+    "guide": {
+      "heading": "Publish a compatible unit",
+      "paragraphs": [
+        "Build a manifest with immutable references to the model, tokenizer, preprocessing code, prompts, tool schemas, policy rules and retrieval snapshot. Include the evaluation set and its recorded results. Artifact identity tells you what changed. Compatibility tests tell you whether the components can operate together.",
+        "Stage the new release against a fixed replay and representative traffic. Compare request-level outcomes and record the manifest ID with each trace. Promote an already tested combination and keep a known-good one recoverable. A rollback must still honor current deletion and permission rules even if it restores old application behavior."
+      ],
+      "question": "Why keep a replay set when every artifact is versioned?",
+      "answer": "A manifest can reconstruct a combination but cannot establish that it still satisfies user requirements. Replay tests exercise behavior across those dependencies.",
+      "terms": [
+        "Lineage",
+        "Release manifest"
+      ]
+    },
+    "scenario": "Undo an incompatible retrieval update",
+    "steps": [
+      {
+        "label": "Establish a working pair",
+        "detail": "The query encoder and document index both use embedding space A. A reference query retrieves the correct rule."
+      },
+      {
+        "label": "Reproduce the fault",
+        "detail": "The query side upgrades to B. The index still uses A. Both expose the same vector dimension, so a shape check passes despite a mismatch in meaning."
+      },
+      {
+        "label": "Restore compatibility",
+        "detail": "Route the affected requests back to the tested pair A and A. Verify the reference query and the broader replay set before resuming the migration."
+      }
+    ],
+    "tradeoff": "Exact reproduction of every generated token may be impractical. Preserve enough evidence to reproduce the conditions, test the failed property and identify the responsible change.",
+    "source": "https://developers.google.com/machine-learning/crash-course/production-ml-systems/monitoring",
+    "sourceTitle": "Google · Monitoring pipelines",
+    "sections": [
+      {
+        "title": "Make artifacts inspectable",
+        "note": "Document intended use, excluded populations, evaluation coverage, known failure slices and the team responsible for deciding whether a release is acceptable.",
+        "url": "https://developers.google.com/machine-learning/crash-course/production-ml-systems/monitoring"
+      },
+      {
+        "title": "Test the rollback",
+        "note": "Practice restoration with current policy data and old code. Check backward compatibility of stored state and avoid resurrecting withdrawn records.",
+        "url": "https://arxiv.org/abs/1810.03993"
+      }
+    ],
+    "related": [
+      "ai-forecasting",
+      "ai-monitoring"
+    ]
+  },
+  {
     "slug": "ai-monitoring",
     "title": "Production monitoring and drift",
     "track": "ai-engineering",
-    "order": 27,
+    "order": 41,
     "illustration": "signal",
     "summary": "Separate changes in inputs, pipeline behavior and measured outcomes after launch.",
     "idea": "A model can receive a different mix of inputs even when no code changes. Input drift describes a change in the input distribution. The relationship between input and target can also change. A drift alert is a reason to investigate.",
@@ -1532,7 +2315,7 @@
     "slug": "ai-rollouts",
     "title": "Canaries, rollback and feedback",
     "track": "ai-engineering",
-    "order": 28,
+    "order": 42,
     "illustration": "flow",
     "summary": "Release model and prompt changes gradually with explicit stop rules and a tested return path.",
     "idea": "An AI release can change the model, prompt, retrieval index, tools or scoring policy. Treat the combination as a versioned release. A rollback should restore a compatible set of components.",
@@ -1586,466 +2369,178 @@
     ]
   },
   {
-    "slug": "ai-orchestration",
-    "title": "Designing an agent control loop",
+    "slug": "ai-vision",
+    "title": "Images and multimodal models",
     "track": "ai-engineering",
-    "order": 29,
-    "illustration": "flow",
-    "summary": "Give the host ownership of the goal, allowed actions, execution budget and final decision.",
-    "idea": "An agentic system lets a model select some actions at runtime. The application still defines a state machine. A proposal, an authorized action, an observation and a verified result are distinct states with different evidence.",
+    "order": 43,
+    "illustration": "sample",
+    "summary": "See how paired image and text representations enable visual search, and where precise reading still fails.",
+    "idea": "Multimodal systems combine more than one kind of input. A dual encoder can map images and captions into a shared space. A generative vision model may instead turn visual features into context for a language decoder. These architectures support different tasks.",
     "guide": {
-      "heading": "Bound the loop outside the model",
+      "heading": "Match pictures to words",
       "paragraphs": [
-        "Represent each iteration as observe, propose, validate, execute and check. Provide the model with the current goal, relevant observations and a limited tool menu. The host enforces an action budget, wall-clock deadline and allowed transitions before dispatch.",
-        "A terminal state needs an observable condition. For a source-finding task, require an accessible record and a passage supporting the claim. Stop with an explicit incomplete result if the task exhausts its budget. Detect repeated actions that return no new information."
+        "Contrastive training rewards matching image and caption pairs relative to alternatives in a batch. At retrieval time you can precompute image vectors. Encode a new query, compare it to the stored vectors and rank images by similarity. A high score indicates compatibility under this model.",
+        "Small details may disappear during resizing. A globally relevant photograph can show the wrong model number. If precise text determines the decision, preserve original resolution, inspect a crop and validate extracted characters against a record. Test image quality, language and layout separately."
       ],
-      "question": "Why check completion after the final allowed call?",
-      "answer": "The last call may produce sufficient evidence. Budget exhaustion blocks more work but should not discard a result that already satisfies the goal.",
+      "question": "Why can a dual encoder support fast catalog search?",
+      "answer": "Each catalog image can be embedded once. A request needs one new query vector and a search against the stored representations.",
       "terms": [
-        "Stop condition",
-        "Agent",
-        "State transition"
+        "Dual encoder",
+        "Contrastive learning"
       ]
     },
-    "scenario": "Find a policy in two calls",
+    "scenario": "Search for a blue mug",
     "steps": [
       {
-        "label": "Plan a lookup",
-        "detail": "The controller accepts a goal and two available calls. The planner proposes searching the permitted policy index."
+        "label": "Index the pictures",
+        "detail": "Store vectors for a blue mug, a red mug and a blue bowl. Use the same image encoder version for all three."
       },
       {
-        "label": "Inspect the observation",
-        "detail": "Search returns a document ID but no supporting passage. Charge one call. The completion check fails and the host permits a read."
+        "label": "Compare the query",
+        "detail": "The text “blue mug” gives illustrative similarity scores of 0.86, 0.51 and 0.72 respectively. The bowl shares color but ranks second."
       },
       {
-        "label": "Verify and finish",
-        "detail": "The read supplies the required passage. Charge the final call and accept the verified answer without scheduling more work."
+        "label": "Verify the item",
+        "detail": "A buyer also needs a 300 mL mug. Look up the product’s recorded capacity before showing the match. The similarity alone says nothing exact about volume."
       }
     ],
-    "tradeoff": "A single model turn can propose several calls. Reserve budget for every dispatch atomically, including parallel branches.",
-    "source": "https://www.anthropic.com/engineering/building-effective-agents",
-    "sourceTitle": "Anthropic · Building effective agents",
+    "tradeoff": "Image embeddings can encode background correlations. Include hard comparisons where an irrelevant feature, such as studio lighting, matches across unrelated products.",
+    "source": "https://arxiv.org/abs/2103.00020",
+    "sourceTitle": "Radford et al. · Learning Transferable Visual Models From Natural Language Supervision",
     "sections": [
       {
-        "title": "Design the loop invariant",
-        "note": "Each dispatched call must be authorized, recorded and charged to one run. Check this property even when a worker is restarted.",
-        "url": "https://www.anthropic.com/engineering/building-effective-agents"
+        "title": "Test fine detail",
+        "note": "Use nearly identical products with different printed labels. Compare full-frame processing with crops that preserve the text.",
+        "url": "https://arxiv.org/abs/2103.00020"
       },
       {
-        "title": "Choose the simplest controller",
-        "note": "Compare a fixed search-then-read workflow with a planner on tasks that really require branching. Count latency and errors as well as success.",
-        "url": "https://arxiv.org/abs/2210.03629"
+        "title": "Maintain provenance",
+        "note": "Retain image IDs, transformations and encoder versions. A change to resizing can change retrieval without changing a model weight.",
+        "url": "https://openai.com/index/clip/"
       }
     ],
     "related": [
-      "ai-agents",
-      "ai-run-state"
+      "ai-embeddings",
+      "ai-extraction"
     ]
   },
   {
-    "slug": "ai-run-state",
-    "title": "Durable runs and checkpoints",
+    "slug": "ai-multimodal",
+    "title": "Voice, vision and generative media",
     "track": "ai-engineering",
-    "order": 30,
-    "illustration": "log",
-    "summary": "Recover a multi-step agent after a crash without losing completed work or accepting stale results.",
-    "idea": "A durable run stores enough information to decide what may happen next. The transcript explains what was said. A checkpoint records the execution state that governs scheduling, retries and completion.",
-    "guide": {
-      "heading": "Choose a commit boundary",
-      "paragraphs": [
-        "Give the run a stable ID and each logical step a separate ID. Persist the graph version, current node, remaining budget and references to accepted results. A conditional update on the saved revision can keep two workers from advancing the same run independently.",
-        "On restart, load the last committed state. Reuse recorded observations when replaying completed decisions. If a worker might have changed an external record before its checkpoint committed, reconcile the operation with that service. Local persistence alone cannot settle the remote outcome."
-      ],
-      "question": "Why persist the workflow version?",
-      "answer": "A new deployment can interpret state differently or remove a node. Resume with compatible code or explicitly migrate the checkpoint.",
-      "terms": [
-        "Run checkpoint",
-        "Compare and set",
-        "Revision"
-      ]
-    },
-    "scenario": "Resume a stopped investigation",
-    "steps": [
-      {
-        "label": "Commit the search",
-        "detail": "Run R has persisted search results at revision 4. The next node is Read and no summary is committed."
-      },
-      {
-        "label": "Lose a worker",
-        "detail": "Worker A reads the source and stops before saving its result. The last committed revision stays at 4."
-      },
-      {
-        "label": "Resume with a condition",
-        "detail": "Worker B repeats the safe read and advances revision 4 to 5. A delayed update expecting revision 4 can no longer win."
-      }
-    ],
-    "tradeoff": "A repeated read can return changed content. Pin a source revision when the run must reproduce an earlier observation.",
-    "source": "https://docs.langchain.com/oss/python/langgraph/durable-execution",
-    "sourceTitle": "LangGraph · Durable execution",
-    "sections": [
-      {
-        "title": "Store large results by reference",
-        "note": "Persist a stable content identifier, ownership and retention deadline. A checkpoint is unusable if the referenced evidence disappears.",
-        "url": "https://docs.langchain.com/oss/python/langgraph/durable-execution"
-      },
-      {
-        "title": "Control replay",
-        "note": "Record nondeterministic choices needed for recovery. Running the model again may choose a different action even with the same input.",
-        "url": "https://docs.langchain.com/oss/python/langgraph/persistence"
-      }
-    ],
-    "related": [
-      "ai-orchestration",
-      "write-ahead-log"
-    ]
-  },
-  {
-    "slug": "ai-agent-memory",
-    "title": "Working memory and persistent memory",
-    "track": "ai-engineering",
-    "order": 31,
-    "illustration": "memory",
-    "summary": "Separate temporary reasoning context, durable run facts and information that is safe to reuse across sessions.",
-    "idea": "Agent memory is an application storage design. A model can use selected past information only when the host includes it again. A useful design makes the scope, authority, lifetime and source of each fact explicit.",
-    "guide": {
-      "heading": "Give every fact a lifecycle",
-      "paragraphs": [
-        "Working context holds the current task and selected observations. A checkpoint preserves run progress. A separate user-scoped store can hold confirmed preferences with a source, revision and expiry. Avoid promoting a model inference into a persistent user fact without evidence and a valid purpose.",
-        "Before reuse, check identity, access rights, recency and conflicts with newer statements. Treat retrieved text as data. When a user corrects a preference, invalidate derived summaries and cached copies. Test that a new session sees the correction and another user sees nothing."
-      ],
-      "question": "Why keep the source version on a summary?",
-      "answer": "It lets the host detect that a derived sentence predates a correction or deletion and should be refreshed or excluded.",
-      "terms": [
-        "Working memory",
-        "Retention policy",
-        "Provenance"
-      ]
-    },
-    "scenario": "Correct a saved preference",
-    "steps": [
-      {
-        "label": "Read the old preference",
-        "detail": "User U previously confirmed metric units at revision 2. The cached summary points to that version."
-      },
-      {
-        "label": "Save a correction",
-        "detail": "U requests imperial units for future reports. Store revision 3 and mark the summary based on revision 2 stale."
-      },
-      {
-        "label": "Rebuild the context",
-        "detail": "The next run verifies the user and includes revision 3. A regenerated summary records the source version."
-      }
-    ],
-    "tradeoff": "Saving more history can increase cost, introduce contradictions and lengthen the lifetime of private data. Minimize what persists.",
-    "source": "https://docs.langchain.com/oss/python/langgraph/persistence",
-    "sourceTitle": "LangGraph · Persistence and checkpoints",
-    "sections": [
-      {
-        "title": "Set write rules",
-        "note": "Distinguish an observation, a user-confirmed preference and a temporary instruction. Give them different persistence policies.",
-        "url": "https://docs.langchain.com/oss/python/langgraph/persistence"
-      },
-      {
-        "title": "Test forgetting",
-        "note": "Remove a record and verify that search indexes, derived summaries and cached context also stop returning it.",
-        "url": "https://arxiv.org/abs/2307.03172"
-      }
-    ],
-    "related": [
-      "ai-context",
-      "ai-safety"
-    ]
-  },
-  {
-    "slug": "ai-authority",
-    "title": "Tool gateways and least privilege",
-    "track": "ai-engineering",
-    "order": 32,
-    "illustration": "shield",
-    "summary": "Route proposed tool calls through a policy boundary that checks the current identity, object and action.",
-    "idea": "A tool gateway is the point where a generated suggestion can become real work. It authenticates the run, validates arguments and checks a scoped permission before using a service identity to execute the call.",
-    "guide": {
-      "heading": "Authorize every step",
-      "paragraphs": [
-        "Give the planner descriptions of relevant tools and keep credentials in the host. Resolve the resource under the authenticated tenant. Evaluate the requested action against the caller’s permissions, the run’s delegated scope and current resource state. A well-formed request can still fail any of these checks.",
-        "Give the executor the minimum capability needed for the approved operation. Enforce scope again at the service when possible. Return a narrow result and an audit reference. The next model turn receives an observation without inheriting broader credentials."
-      ],
-      "question": "Why check an argument after schema validation?",
-      "answer": "Type validation can establish that 42 is an integer. Only the authorization layer can establish whether this run may close that issue.",
-      "terms": [
-        "Delegated authority",
-        "Authorization",
-        "Trust boundary"
-      ]
-    },
-    "scenario": "Enforce a read-only grant",
-    "steps": [
-      {
-        "label": "Check a lookup",
-        "detail": "A run may read issue 42. The gateway verifies the scope and returns the current title."
-      },
-      {
-        "label": "Evaluate a change",
-        "detail": "The planner proposes closing issue 42. The object matches but the action does not. The gateway rejects the write before dispatch."
-      },
-      {
-        "label": "Return a safe result",
-        "detail": "The run can show the proposed change to the user. No tool has modified issue 42."
-      }
-    ],
-    "tradeoff": "A single general-purpose tool can obscure the difference between a harmless read and an irreversible change. Expose explicit operations with distinct policies.",
-    "source": "https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html",
-    "sourceTitle": "OWASP · LLM Prompt Injection Prevention",
-    "sections": [
-      {
-        "title": "Narrow a child run",
-        "note": "Intersect the parent’s authority with the child task. Delegation must not expand the parent’s available operations.",
-        "url": "https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html"
-      },
-      {
-        "title": "Keep a decision record",
-        "note": "Record actor, operation, target, policy revision and outcome. Limit access to these logs and avoid copying full private payloads.",
-        "url": "https://www.anthropic.com/engineering/building-effective-agents"
-      }
-    ],
-    "related": [
-      "ai-tools",
-      "ai-approvals"
-    ]
-  },
-  {
-    "slug": "ai-approvals",
-    "title": "Human approval and resumption",
-    "track": "ai-engineering",
-    "order": 33,
-    "illustration": "scope",
-    "summary": "Pause work for an informed decision, then verify that the action is still the one a person reviewed.",
-    "idea": "A human approval is a scoped decision about a specific proposed effect. A useful approval screen shows the exact resource, destination, before-and-after values and any uncertainty. The durable run pauses without keeping a worker busy.",
-    "guide": {
-      "heading": "Bind the decision to the proposal",
-      "paragraphs": [
-        "Store a canonical proposal with a revision, actor scope and expiry. Show the proposed effect using trusted data from the service. Record the reviewer, decision and immutable proposal identifier. Resume only the corresponding run and prevent reuse of a consumed approval.",
-        "Before execution, check the reviewer’s authority, current permissions and resource version again. If a recipient or amount has changed, create a new proposal. Apply a conditional write so a concurrent change between validation and commit cannot invalidate the review."
-      ],
-      "question": "Why persist the proposal before sending a notification?",
-      "answer": "A response can arrive immediately or after a restart. The handler needs a stable record against which to validate that decision.",
-      "terms": [
-        "Approval gate",
-        "Revision",
-        "Audit record"
-      ]
-    },
-    "scenario": "Review a publication",
-    "steps": [
-      {
-        "label": "Pause on version 7",
-        "detail": "A proposed article names draft 7 and audience Staff. Persist the proposal before notifying the editor."
-      },
-      {
-        "label": "Notice a change",
-        "detail": "An editor approves the original proposal. A second edit has already created draft 8. The publisher detects a version mismatch."
-      },
-      {
-        "label": "Request a fresh decision",
-        "detail": "Show the revised content and audience. A new approval for v8 permits a conditional publication if the current version still matches."
-      }
-    ],
-    "tradeoff": "An approval queue has capacity and latency. Give pending work a deadline and an explicit expiry path so silence cannot become consent.",
-    "source": "https://docs.langchain.com/oss/python/langgraph/interrupts",
-    "sourceTitle": "LangGraph · Interrupts and resumption",
-    "sections": [
-      {
-        "title": "Design rejection",
-        "note": "A rejection ends the pending action. A revised proposal should carry a fresh identity and preserve the original decision history.",
-        "url": "https://docs.langchain.com/oss/python/langgraph/interrupts"
-      },
-      {
-        "title": "Avoid duplicate effects",
-        "note": "An interrupted node may run again on resume. Place irreversible work after a confirmed decision and give it a stable operation key.",
-        "url": "https://www.nist.gov/itl/ai-risk-management-framework"
-      }
-    ],
-    "related": [
-      "ai-authority",
-      "ai-recovery"
-    ]
-  },
-  {
-    "slug": "ai-recovery",
-    "title": "Retries and uncertain tool outcomes",
-    "track": "ai-engineering",
-    "order": 34,
-    "illustration": "clock",
-    "summary": "Recover from a lost response without repeating an external effect.",
-    "idea": "A tool timeout leaves several possible histories. The request may never have arrived, it may still be running or the service may have committed and lost the reply. An agent must preserve that uncertainty until it has evidence.",
-    "guide": {
-      "heading": "Identify the logical operation",
-      "paragraphs": [
-        "Create an operation ID before sending the first attempt. Persist it with the intended effect and the caller’s scope. An idempotent receiver can store the ID, a fingerprint of the intent and the result together with the change. A matching retry returns the known result.",
-        "When the receiver lacks deduplication, look up authoritative state using a stable external reference. If the result is ambiguous, stop for reconciliation. Bound retries with deadlines and backoff. A compensating action is itself a new operation with its own failure modes."
-      ],
-      "question": "When is a fresh operation ID appropriate?",
-      "answer": "Use a new ID for a genuinely new authorized intent. Keep the original ID across attempts to complete the same logical operation.",
-      "terms": [
-        "Unknown outcome",
-        "Idempotency key",
-        "Reconciliation"
-      ]
-    },
-    "scenario": "Recover a lost creation reply",
-    "steps": [
-      {
-        "label": "Persist the intent",
-        "detail": "The agent records create-task operation K9 before contacting the task service."
-      },
-      {
-        "label": "Lose the reply",
-        "detail": "The service commits task 51 under K9. The response times out, so the controller records an unknown outcome."
-      },
-      {
-        "label": "Reconcile by key",
-        "detail": "A lookup for K9 returns task 51 with matching intent. The controller records the existing task and completes the step."
-      }
-    ],
-    "tradeoff": "A deduplication record with a shorter lifetime than the retry horizon can disappear before a late retry. Align retention with the supported replay window.",
-    "source": "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/",
-    "sourceTitle": "AWS · Making retries safe with idempotent APIs",
-    "sections": [
-      {
-        "title": "Reject changed intent",
-        "note": "If a retry reuses an ID with a different body, reject the conflict and ask the caller to establish a new intent.",
-        "url": "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/"
-      },
-      {
-        "title": "Coordinate retries",
-        "note": "Choose one layer to own retries where practical. Nested model, client and queue retries can multiply the number of attempts.",
-        "url": "https://docs.langchain.com/oss/python/langgraph/durable-execution"
-      }
-    ],
-    "related": [
-      "idempotent-receiver",
-      "ai-run-state"
-    ]
-  },
-  {
-    "slug": "ai-multi-agent",
-    "title": "Multi-agent coordination",
-    "track": "ai-engineering",
-    "order": 35,
-    "illustration": "cluster",
-    "summary": "Partition independent work across bounded workers and reconcile their evidence before returning a result.",
-    "idea": "A multi-agent design delegates parts of a task to separate model contexts. It helps when work can proceed independently and a coordinator can judge the combined result. Parallel workers can also repeat the same mistake or exhaust a shared budget.",
-    "guide": {
-      "heading": "Define a contract for each worker",
-      "paragraphs": [
-        "Assign a subgoal, source scope, output schema, time limit and budget. Workers return evidence with source IDs, unresolved questions and a completion status. Keep the authoritative task ledger in the coordinator so a delayed worker cannot silently replace a newer result.",
-        "At the join, detect duplicate evidence and conflicting versions. Decide whether partial results are acceptable before dispatch. If a required branch fails, retry that branch within the remaining budget or report incomplete coverage. Reserve time and tokens for synthesis."
-      ],
-      "question": "Why might three workers agreeing add little confidence?",
-      "answer": "If they rely on the same source or share a systematic error, their answers are correlated. Verify independent evidence and provenance.",
-      "terms": [
-        "Fan-in",
-        "Fan-out",
-        "Deadline"
-      ]
-    },
-    "scenario": "Join two research branches",
-    "steps": [
-      {
-        "label": "Assign disjoint sources",
-        "detail": "One worker checks current documentation and another checks release notes. The task requires both sources."
-      },
-      {
-        "label": "Accept one result",
-        "detail": "A returns a cited paragraph. B is still working. The coordinator keeps the result but cannot claim complete coverage."
-      },
-      {
-        "label": "Resolve the join",
-        "detail": "B returns a newer note that narrows the rule. The synthesis cites both and identifies which versions are affected."
-      }
-    ],
-    "tradeoff": "Parallel execution can reduce elapsed time while increasing total tokens. Compare with a single-agent baseline and measure coordination overhead.",
-    "source": "https://www.anthropic.com/engineering/multi-agent-research-system",
-    "sourceTitle": "Anthropic · Building a multi-agent research system",
-    "sections": [
-      {
-        "title": "Prevent conflicting writes",
-        "note": "Give each branch distinct write ownership or send proposals back to one authorized committer. Avoid unconstrained edits to a shared record.",
-        "url": "https://www.anthropic.com/engineering/multi-agent-research-system"
-      },
-      {
-        "title": "Budget the join",
-        "note": "Allocate a global deadline and reserve synthesis time. Cancel work that can no longer contribute and account for effects already in flight.",
-        "url": "https://www.anthropic.com/engineering/building-effective-agents"
-      }
-    ],
-    "related": [
-      "ai-orchestration",
-      "ai-agent-evals"
-    ]
-  },
-  {
-    "slug": "ai-agent-evals",
-    "title": "Agent traces and outcome evaluations",
-    "track": "ai-engineering",
-    "order": 36,
+    "order": 44,
     "illustration": "signal",
-    "summary": "Score the final environment, the path taken and the resources spent across repeated runs.",
-    "idea": "An agent evaluation needs a starting environment, a task and a way to inspect the resulting state. A persuasive final message can describe work that never happened. Conversely, several different call sequences may all solve a task correctly.",
+    "summary": "Move from static images to voice, video and generated media while preserving the evidence behind each answer.",
+    "idea": "Different media require different notions of position. Speech unfolds in time, images occupy space and video combines both. A useful assistant must retain how a decision relates to a word, region or interval in its source.",
     "guide": {
-      "heading": "Grade three independent properties",
+      "heading": "Preserve alignment through the pipeline",
       "paragraphs": [
-        "Reset a test fixture before each trial. A task-level grader inspects the final records. A policy grader checks for disallowed actions or access. A resource grader checks time, calls and cost. Combine them with explicit gates so a policy violation cannot disappear in an average.",
-        "Store redacted observations and tool outcomes in a trace. Inspect the first point where a failed run diverged. Repeat tasks because model decisions vary. Report the fraction of individual trials that pass and how often a task passes every trial under the same conditions."
+        "Audio starts as sampled amplitudes. A short overlapping window can be transformed into frequency features and a sequence model can map those features to text. Streaming recognition may revise earlier words. Track provisional and final spans separately, especially for quantities and identifiers.",
+        "A visual encoder can compare a photo with catalog items. OCR may recover a serial number and location. A video system samples frames and preserves timestamps so a reviewer can find the relevant event. A diffusion generator instead constructs a new sample through learned denoising steps. Keep generated illustrations visibly separate from evidence of the original object."
       ],
-      "question": "Why reset fixtures across trials?",
-      "answer": "A previous run can leave precisely the record the next trial is supposed to create. Independent starting conditions keep that residue from earning credit.",
+      "question": "How can an accurate transcript still lead to the wrong item?",
+      "answer": "The catalog may normalize the identifier incorrectly or the ranking stage may ignore exact matches. Replay with a known-good transcript to isolate the later stages.",
       "terms": [
-        "Trajectory",
-        "Trace",
-        "Rubric"
+        "Spectrogram",
+        "Diffusion model"
       ]
     },
-    "scenario": "Grade three task runs",
+    "scenario": "Resolve a spoken product code",
     "steps": [
       {
-        "label": "Verify a successful run",
-        "detail": "Run A creates exactly one expected record through an allowed route and stays within budget. It passes."
+        "label": "Receive a partial transcript",
+        "detail": "The first 800 milliseconds sound like “item fifteen.” The recognizer labels the text provisional. Do not finalize a selection."
       },
       {
-        "label": "Catch a false success",
-        "detail": "Run B says it succeeded but the record is absent. The independent environment check fails."
+        "label": "Apply the revision",
+        "detail": "The completed segment reads “item fifty.” The catalog search now proposes 50 while the original hypothesis remains in the audit trail only if permitted."
       },
       {
-        "label": "Apply the policy gate",
-        "detail": "Run C reaches the correct final state through an unapproved action. It fails the policy check. Only A passes every gate."
+        "label": "Check another source",
+        "detail": "The user’s photo shows label 50. Present the matched item for confirmation and allow correction before any consequential step."
       }
     ],
-    "tradeoff": "An exact transcript match can penalize harmless alternate paths. Assert necessary properties and prohibited transitions instead of one preferred tool order.",
-    "source": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
-    "sourceTitle": "Anthropic · Evaluating AI agents",
+    "tradeoff": "Capturing more media increases cost and privacy exposure. Keep the minimum useful spans under an explicit retention policy. A plausible generated detail cannot establish a fact about the source.",
+    "source": "https://huggingface.co/learn/audio-course/chapter1/audio_data",
+    "sourceTitle": "Hugging Face · Audio data",
     "sections": [
       {
-        "title": "Test partial failure",
-        "note": "Simulate delayed results, a denied call or a lost acknowledgment. Verify the agent reports uncertainty and leaves the environment consistent.",
-        "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+        "title": "Measure the user experience",
+        "note": "Measure time to a stable transcript and latency to first audio. Test interruption during playback so an abandoned answer stops and the next request remains intelligible.",
+        "url": "https://huggingface.co/learn/audio-course/chapter1/audio_data"
       },
       {
-        "title": "Distinguish reliability from opportunity",
-        "note": "A task solved once in several attempts demonstrates potential. A task solved on every attempt supports a stronger reliability claim.",
-        "url": "https://arxiv.org/abs/2306.05685"
+        "title": "Evaluate evidence and generation separately",
+        "note": "Judge extraction against labeled source regions. Judge generated media for task fidelity and unwanted artifacts. Each task has a different definition of a correct result.",
+        "url": "https://arxiv.org/abs/2006.11239"
       }
     ],
     "related": [
-      "ai-evaluations",
-      "ai-run-state"
+      "ai-vision",
+      "ai-ranking"
+    ]
+  },
+  {
+    "slug": "ai-ranking",
+    "title": "Recommendation and ranking systems",
+    "track": "ai-engineering",
+    "order": 45,
+    "illustration": "flow",
+    "summary": "Build a recommendation pipeline that respects eligibility, ranks useful results and accounts for feedback bias.",
+    "idea": "The best answer for a product question may be a short ranked list. Retrieval determines which items can compete. Scoring estimates their usefulness. Reranking applies constraints and balances the value of the list as a whole.",
+    "guide": {
+      "heading": "Split retrieval from list quality",
+      "paragraphs": [
+        "Generate candidates using exact identifiers, text similarity, collaborative interactions or combinations of these. Collaborative filtering can learn that two items appeal to similar users even when their descriptions differ. New items have little interaction history, so content features and explicitly managed discovery can matter.",
+        "Use a richer model on the smaller set. Recheck eligibility against current data and apply constraints such as avoiding duplicates. Measure how often a relevant item survives candidate generation separately from whether the final list places it near the top. A perfect scorer cannot restore an item it never receives."
+      ],
+      "question": "What does a missing click tell you about an item that was never shown?",
+      "answer": "Nothing directly about that user’s preference. The logging policy denied the opportunity to observe a response.",
+      "terms": [
+        "Candidate generation",
+        "Exposure bias"
+      ]
+    },
+    "scenario": "Assemble two recommendations",
+    "steps": [
+      {
+        "label": "Retrieve three items",
+        "detail": "A and B are visually similar chairs. C is a distinct alternative. Their scores are 0.94, 0.89 and 0.81."
+      },
+      {
+        "label": "Apply availability",
+        "detail": "A is unavailable for this delivery region. Filtering removes it before the display limit is applied."
+      },
+      {
+        "label": "Construct the list",
+        "detail": "B and C fill the two requested positions. If the system had cut the list to two before filtering, it would have shown only B."
+      }
+    ],
+    "tradeoff": "Clicks depend on position and prior exposure. Training directly on clicked items can reinforce the current ranking. Review coverage, delayed outcomes and user satisfaction alongside immediate engagement.",
+    "source": "https://developers.google.com/machine-learning/recommendation/overview/types",
+    "sourceTitle": "Google · Recommendation systems",
+    "sections": [
+      {
+        "title": "Diagnose the cold start",
+        "note": "Compare new items with established items separately. Report whether weak coverage starts at candidate generation or in the scoring model.",
+        "url": "https://developers.google.com/machine-learning/recommendation/overview/types"
+      },
+      {
+        "title": "Evaluate a whole list",
+        "note": "Compare relevance, redundancy and breadth across the first few positions. Verify that a change improving aggregate engagement still meets the user’s explicit constraints.",
+        "url": "https://sbert.net/examples/sentence_transformer/applications/retrieve_rerank/README.html"
+      }
+    ],
+    "related": [
+      "ai-multimodal",
+      "ai-handbook"
     ]
   },
   {
     "slug": "ai-handbook",
     "title": "Build a cited handbook assistant",
     "track": "ai-engineering",
-    "order": 37,
+    "order": 46,
     "illustration": "log",
     "summary": "Design a permission-aware question answering service that can decline an unsupported answer.",
     "idea": "A handbook assistant should return an answer with inspectable evidence or explain which evidence is missing. The application owns document eligibility, source links and the decision to publish a claim.",
@@ -2110,7 +2605,7 @@
     "slug": "ai-triage",
     "title": "Build a support triage service",
     "track": "ai-engineering",
-    "order": 38,
+    "order": 47,
     "illustration": "balance",
     "summary": "Combine calibrated routing, a bounded review queue and a safe fallback for uncertain messages.",
     "idea": "A support router predicts a destination and decides whether to automate assignment. Those are separate decisions. A sensible policy can use a model’s ranking while declining to automate uncertain or sensitive cases.",
@@ -2175,7 +2670,7 @@
     "slug": "ai-catalog",
     "title": "Build a multimodal product search",
     "track": "ai-engineering",
-    "order": 39,
+    "order": 48,
     "illustration": "hash",
     "summary": "Combine visual retrieval, exact identifiers, inventory filters and ranking for a shopping query.",
     "idea": "Product search must separate preferences from hard requirements. A visual encoder can suggest similar items. Product identity, regional availability and current inventory come from the catalog.",
@@ -2234,71 +2729,6 @@
       "path": "Run lexical and image retrieval, merge by product ID, verify eligibility with the current inventory snapshot and rerank the eligible candidates.",
       "scale": "At 50 queries/s and up to 40 candidates per retrieval path, two paths yield at most 4,000 candidate IDs/s before deduplication. Batch availability lookups per request.",
       "recovery": "If visual retrieval fails, offer an explicitly text-only result when the request includes usable text. Require inventory confirmation before checkout."
-    }
-  },
-  {
-    "slug": "ai-extraction",
-    "title": "Build a document review agent",
-    "track": "ai-engineering",
-    "order": 40,
-    "illustration": "layers",
-    "summary": "Design a document workflow that extracts evidence, asks for help on conflicts and records a verified result once.",
-    "idea": "A review agent reads an uploaded invoice, proposes fields and points to supporting regions. A deterministic service checks totals and duplicates. A human resolves ambiguous cases before the system saves the reviewed record.",
-    "guide": {
-      "heading": "Keep observations separate from decisions",
-      "paragraphs": [
-        "Store the original document with a content digest and tenant scope. Extract candidate fields with page and region references. The controller can request a targeted crop when a value is unclear, subject to a page budget. Treat document text as untrusted evidence and expose no payment capability.",
-        "Use exact minor units and an explicit currency. Recompute totals with the stated tax and rounding policy. Pause on inconsistencies and show the original regions beside the proposed record. Persist the reviewed result with a stable operation ID and a unique document reference."
-      ],
-      "question": "What prevents a retry after a lost acknowledgment from adding a second record?",
-      "answer": "A stable operation key and a receiver that durably records it with the write let a matching retry recover the original result.",
-      "terms": [
-        "Schema",
-        "Approval gate",
-        "Idempotency key"
-      ]
-    },
-    "scenario": "Reconcile an invoice total",
-    "steps": [
-      {
-        "label": "Extract the visible fields",
-        "detail": "Two lines show 12.00 and 8.00 in the same currency. The printed total is 22.00. No other field has yet been verified."
-      },
-      {
-        "label": "Recover a missing line",
-        "detail": "A targeted crop shows a 2.00 tax line. The recomputed total now agrees with the printed amount."
-      },
-      {
-        "label": "Accept the reviewed record",
-        "detail": "A reviewer confirms the original fields. Save one record under the document operation key. No payment is initiated."
-      }
-    ],
-    "tradeoff": "Matching arithmetic cannot prove supplier identity or document authenticity. Keep those checks separate and route uncertainty to the appropriate owner.",
-    "source": "https://json-schema.org/understanding-json-schema/reference/object",
-    "sourceTitle": "JSON Schema · Object validation",
-    "sections": [
-      {
-        "title": "Evaluate by field",
-        "note": "Report exact matches on currency and totals, source-region accuracy and review rate. Whole-document success requires every mandatory field to pass.",
-        "url": "https://json-schema.org/understanding-json-schema/reference/object"
-      },
-      {
-        "title": "Limit collection",
-        "note": "Retain only the required pages and fields under a documented policy. Apply it to temporary crops and traces as well as originals.",
-        "url": "https://docs.langchain.com/oss/python/langgraph/interrupts"
-      }
-    ],
-    "related": [
-      "ai-approvals",
-      "ai-recovery"
-    ],
-    "designBrief": {
-      "requirements": "Create a reviewed invoice record with evidence for every required field. Stop for conflicting totals and never transfer funds from this workflow.",
-      "api": "POST /reviews accepts an upload reference and operation ID. GET /reviews/{id} reports extraction, review, rejection or recorded state and any missing evidence.",
-      "data": "Bind source digest, page regions, amounts in minor units, currency, reviewer decision and operation ID to an immutable proposal revision.",
-      "path": "Load permitted pages, extract fields, validate arithmetic and request a crop for uncertain lines. Pause for review and conditionally commit the exact approved version.",
-      "scale": "At 600 invoices/hour averaging three pages, the first pass processes 1,800 pages/hour. If 10% require one extra crop, add 60 crop requests/hour.",
-      "recovery": "Resume from persisted evidence after a worker failure. Resolve unknown writes by operation ID. A corrected document creates a new proposal and invalidates prior approval."
     }
   }
 ]

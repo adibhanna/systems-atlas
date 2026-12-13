@@ -18,6 +18,8 @@ import {
   getFoundation,
   primer,
 } from "@/lib/design-curriculum";
+import { CourseOverview, FinalProject } from "@/components/course-project";
+import { ReadingNumber } from "@/components/course-progress";
 import { BookmarkButton } from "@/components/bookmarks";
 import { experimentTitles, isExperiment } from "@/lib/experiments";
 import type { Track } from "@/lib/types";
@@ -49,6 +51,9 @@ function SyllabusGroup({
   index: number;
   design: boolean;
 }) {
+  const offset = collections[part.lessons[0].track].parts
+    .slice(0, index)
+    .reduce((n, p) => n + p.orders.length, 0);
   const Heading = design ? "h3" : "h2";
   return (
     <section
@@ -59,29 +64,33 @@ function SyllabusGroup({
         {!design && <div className="eyebrow">Part {index + 1}</div>}
         <Heading>{part.title}</Heading>
         <p>{part.introduction}</p>
-        {part.anchor &&
-          part.lessons.map(({ slug }) =>
-            isExperiment(slug) ? (
-              <Link
-                className="stage-start"
-                key={slug}
-                href={"/learn/" + slug + "#experiment"}
-              >
-                Try it · {experimentTitles[slug]} <ArrowRight size={14} />
-              </Link>
-            ) : null,
-          )}
+        {part.lessons.map(({ slug }) =>
+          isExperiment(slug) ? (
+            <Link
+              className="stage-start"
+              key={slug}
+              href={
+                (getFoundation(slug) ? exampleHref(slug) : "/learn/" + slug) +
+                "#experiment"
+              }
+            >
+              Try it · {experimentTitles[slug]} <ArrowRight size={14} />
+            </Link>
+          ) : null,
+        )}
       </div>
       <div className="chapter-links">
-        {part.lessons.map((l) => (
+        {part.lessons.map((l, k) => (
           <div key={l.slug} className="chapter-line">
             <Link href={"/learn/" + l.slug}>
-              <span className="chapter-count">
-                {String(
+              <ReadingNumber
+                track={l.track}
+                slug={l.slug}
+                number={
                   (design && designPosition(l.slug, false)?.current.position) ||
-                    l.order,
-                ).padStart(2, "0")}
-              </span>
+                  offset + k + 1
+                }
+              />
               <span>
                 <strong>{l.title}</strong>
                 <small>{l.summary}</small>
@@ -121,7 +130,10 @@ export default async function CollectionPage({ params }: Props) {
       <header className="collection-intro">
         <div>
           <div className="eyebrow">
-            <Library size={14} /> Collection · {collectionCounts[track]} lessons
+            <Library size={14} /> Course{" "}
+            {String(collectionIds.indexOf(track) + 1).padStart(2, "0")} ·{" "}
+            {collectionCounts[track]} lessons
+            {design && " + " + fundamentalLessons.length + " examples"}
           </div>
           <h1>{collection.title}</h1>
           <p>{collection.introduction}</p>
@@ -130,7 +142,7 @@ export default async function CollectionPage({ params }: Props) {
             className="btn btn-primary"
           >
             <BookOpen size={16} />{" "}
-            {design ? "Start with fundamentals" : "Start this collection"}{" "}
+            {design ? "Start with fundamentals" : "Start the course"}{" "}
             <ArrowRight size={15} />
           </Link>
         </div>
@@ -146,6 +158,7 @@ export default async function CollectionPage({ params }: Props) {
           cover
         )}
       </header>
+      <CourseOverview track={track} />
       {design ? (
         <>
           <nav className="course-stages" aria-label="System Design syllabus">
@@ -211,9 +224,11 @@ export default async function CollectionPage({ params }: Props) {
                 {fundamentalLessons.map((lesson) => (
                   <li key={lesson.slug}>
                     <Link href={exampleHref(lesson.slug)}>
-                      <span className="chapter-count">
-                        {String(lesson.order).padStart(2, "0")}
-                      </span>
+                      <ReadingNumber
+                        track={track}
+                        slug={lesson.slug + "/example"}
+                        number={lesson.order}
+                      />
                       <span>
                         <strong>{lesson.scenario}</strong>
                         <small>{lesson.title}</small>
@@ -259,24 +274,26 @@ export default async function CollectionPage({ params }: Props) {
         </>
       ) : (
         <div className="syllabus">
-          {collection.parts.some((p) => p.anchor) && (
-            <nav
-              className="syllabus-jumps"
-              aria-label={collection.title + " syllabus"}
-            >
-              {collection.parts.map((part, index) => (
-                <a key={part.anchor} href={"#" + part.anchor}>
-                  <span>{String(index + 1).padStart(2, "0")}</span>
-                  {part.title}
-                </a>
-              ))}
-            </nav>
-          )}
+          <nav
+            className="syllabus-jumps"
+            aria-label={collection.title + " syllabus"}
+          >
+            {collection.parts.map((part, index) => (
+              <a
+                key={index}
+                href={"#" + (part.anchor ?? "part-" + (index + 1))}
+              >
+                <span>{String(index + 1).padStart(2, "0")}</span>
+                {part.title}
+              </a>
+            ))}
+          </nav>
           {parts.map((group) => (
             <SyllabusGroup key={group.index} {...group} design={false} />
           ))}
         </div>
       )}
+      <FinalProject track={track} />
     </article>
   );
 }

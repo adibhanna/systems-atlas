@@ -44,16 +44,17 @@ export default function Hero() {
           <em>work.</em>
         </h1>
         <p>
-          Follow a write across machines, step through a state machine or design
-          an AI agent. Explore the engineering behind each decision with
+          Build a search engine, replicate a notebook or design an AI agent.
+          Follow seven courses from first principles to working designs with
           interactive diagrams, experiments and case studies.
         </p>
         <div className="hero-actions">
-          <Link href="/learn/leader-and-followers" className="btn btn-primary">
-            <BookOpen size={17} /> Start reading <ArrowRight size={16} />
+          <Link href="/collections/fundamentals" className="btn btn-primary">
+            <BookOpen size={17} /> Start with fundamentals{" "}
+            <ArrowRight size={16} />
           </Link>
           <Link href="#collections" className="hero-secondary">
-            Browse collections <ArrowDown size={15} />
+            Browse courses <ArrowDown size={15} />
           </Link>
         </div>
       </div>

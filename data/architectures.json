@@ -6509,5 +6509,1050 @@
       "label": "Review gate",
       "note": "An unresolved field pauses the workflow. The reviewer sees the source region alongside the proposed value."
     }
+  },
+  "ai-agents": {
+    "heading": "Which step depends on the observation?",
+    "intro": "Trace a delayed order from a support request to the branch that can explain the delay.",
+    "decision": "Choose a fixed workflow if the next step is already known. Give the controller a choice only where evidence can change the route.",
+    "nodes": [
+      {
+        "id": "A",
+        "label": "Customer",
+        "kind": "client",
+        "column": 0,
+        "row": 0
+      },
+      {
+        "id": "B",
+        "label": "Controller",
+        "kind": "service",
+        "column": 1,
+        "row": 0
+      },
+      {
+        "id": "C",
+        "label": "Order",
+        "kind": "store",
+        "column": 1,
+        "row": 1
+      },
+      {
+        "id": "D",
+        "label": "Carrier",
+        "kind": "external",
+        "column": 2,
+        "row": 0
+      },
+      {
+        "id": "E",
+        "label": "Inventory",
+        "kind": "service",
+        "column": 2,
+        "row": 1
+      }
+    ],
+    "edges": [
+      {
+        "from": "A",
+        "to": "B",
+        "label": "Ask about delay",
+        "purpose": "The goal is to explain the delay using current evidence. The host limits the run to three read calls."
+      },
+      {
+        "from": "B",
+        "to": "C",
+        "label": "Read order",
+        "purpose": "Read the authorized order status and its revision before choosing another tool."
+      },
+      {
+        "from": "B",
+        "to": "D",
+        "label": "Trace shipment",
+        "purpose": "A shipped order has a tracking reference. Look up the latest carrier event."
+      },
+      {
+        "from": "B",
+        "to": "E",
+        "label": "Check stock",
+        "purpose": "When the order has not shipped, use its product identifier to check fulfillment."
+      }
+    ],
+    "traces": [
+      {
+        "name": "In transit",
+        "outcome": "Two reads explain the exception. One call remains unused.",
+        "events": [
+          {
+            "from": "A",
+            "to": "B",
+            "label": "Ask about delay",
+            "detail": "The goal is to explain the delay using current evidence. The host limits the run to three read calls."
+          },
+          {
+            "from": "B",
+            "to": "C",
+            "label": "Read order",
+            "detail": "Read the authorized order status and its revision before choosing another tool."
+          },
+          {
+            "from": "C",
+            "to": "B",
+            "label": "Shipped",
+            "detail": "The order includes tracking reference T3. The agent proposes a carrier lookup."
+          },
+          {
+            "from": "B",
+            "to": "D",
+            "label": "Trace shipment",
+            "detail": "A shipped order has a tracking reference. Look up the latest carrier event."
+          },
+          {
+            "from": "D",
+            "to": "B",
+            "label": "Delivery exception",
+            "detail": "The carrier reports a depot delay at 14:10. The host validates the reference and time."
+          },
+          {
+            "from": "B",
+            "to": "A",
+            "label": "Report delay",
+            "detail": "Return the reason and timestamp without changing the delivery."
+          }
+        ]
+      },
+      {
+        "name": "Awaiting stock",
+        "outcome": "A different first observation leads to a stock check. There is no tracking number to query.",
+        "events": [
+          {
+            "from": "A",
+            "to": "B",
+            "label": "Ask about delay",
+            "detail": "The goal is to explain the delay using current evidence. The host limits the run to three read calls."
+          },
+          {
+            "from": "B",
+            "to": "C",
+            "label": "Read order",
+            "detail": "Read the authorized order status and its revision before choosing another tool."
+          },
+          {
+            "from": "C",
+            "to": "B",
+            "label": "Awaiting stock",
+            "detail": "The item is backordered. The order has no associated shipment."
+          },
+          {
+            "from": "B",
+            "to": "E",
+            "label": "Check stock",
+            "detail": "When the order has not shipped, use its product identifier to check fulfillment."
+          },
+          {
+            "from": "E",
+            "to": "B",
+            "label": "No stock on hand",
+            "detail": "The warehouse has no units and gives no date for the next delivery."
+          },
+          {
+            "from": "B",
+            "to": "A",
+            "label": "Report backorder",
+            "detail": "Explain the shortage and leave the arrival date unknown."
+          }
+        ]
+      }
+    ],
+    "boundary": {
+      "nodes": [
+        "B",
+        "C"
+      ],
+      "label": "Order access",
+      "note": "The controller checks ownership before using the trusted shipping reference. The caller cannot choose an arbitrary shipment."
+    }
+  },
+  "ai-mcp": {
+    "heading": "What does discovery authorize?",
+    "intro": "Separate the model’s proposal, the host’s decision, the MCP exchange and the shipping service’s response.",
+    "decision": "A tool description explains the call shape. Its presence in the tool list grants no access to an order.",
+    "nodes": [
+      {
+        "id": "A",
+        "label": "Model",
+        "kind": "worker",
+        "column": 0,
+        "row": 0
+      },
+      {
+        "id": "B",
+        "label": "Host",
+        "kind": "gateway",
+        "column": 1,
+        "row": 0
+      },
+      {
+        "id": "C",
+        "label": "MCP client",
+        "kind": "service",
+        "column": 2,
+        "row": 0
+      },
+      {
+        "id": "D",
+        "label": "MCP server",
+        "kind": "external",
+        "column": 3,
+        "row": 0
+      },
+      {
+        "id": "E",
+        "label": "Shipping",
+        "kind": "store",
+        "column": 3,
+        "row": 1
+      }
+    ],
+    "edges": [
+      {
+        "from": "A",
+        "to": "B",
+        "label": "Request status",
+        "purpose": "The model proposes a read for order S7. The application checks the signed-in user and selects a trusted integration."
+      },
+      {
+        "from": "B",
+        "to": "C",
+        "label": "Open session",
+        "purpose": "The host supplies the approved server configuration to a dedicated client."
+      },
+      {
+        "from": "C",
+        "to": "D",
+        "label": "Initialize",
+        "purpose": "The peers negotiate the protocol version and capabilities, then the client signals initialization is complete."
+      },
+      {
+        "from": "D",
+        "to": "E",
+        "label": "Lookup order",
+        "purpose": "The server checks the requested order against the delegated scope before requesting shipping data."
+      }
+    ],
+    "traces": [
+      {
+        "name": "Allowed read",
+        "outcome": "Only a checked shipment status reaches the model.",
+        "events": [
+          {
+            "from": "B",
+            "to": "C",
+            "label": "Open session",
+            "detail": "The host supplies the approved server configuration to a dedicated client."
+          },
+          {
+            "from": "C",
+            "to": "D",
+            "label": "Initialize",
+            "detail": "The peers negotiate the protocol version and capabilities, then the client signals initialization is complete."
+          },
+          {
+            "from": "C",
+            "to": "D",
+            "label": "List tools",
+            "detail": "Send tools/list to discover the allowed lookup name and input schema."
+          },
+          {
+            "from": "D",
+            "to": "C",
+            "label": "Return schema",
+            "detail": "Describe the required order ID. No shipment is read at this stage."
+          },
+          {
+            "from": "A",
+            "to": "B",
+            "label": "Request status",
+            "detail": "The model proposes a read for order S7. The application checks the signed-in user and selects a trusted integration."
+          },
+          {
+            "from": "B",
+            "to": "C",
+            "label": "Allow S7",
+            "detail": "Validate the proposal against the schema and current order permissions."
+          },
+          {
+            "from": "C",
+            "to": "D",
+            "label": "Call tool",
+            "detail": "Send tools/call with the approved name and order ID."
+          },
+          {
+            "from": "D",
+            "to": "E",
+            "label": "Lookup order",
+            "detail": "The server checks the requested order against the delegated scope before requesting shipping data."
+          },
+          {
+            "from": "D",
+            "to": "C",
+            "label": "Return result",
+            "detail": "Once the lookup succeeds, return the structured status to the client."
+          },
+          {
+            "from": "C",
+            "to": "B",
+            "label": "Supply status",
+            "detail": "The host validates the response shape and keeps the order ID and state."
+          },
+          {
+            "from": "B",
+            "to": "A",
+            "label": "Use observation",
+            "detail": "Only the matching status becomes evidence for the answer."
+          }
+        ]
+      },
+      {
+        "name": "Access denied",
+        "outcome": "A valid-looking request stops at the host before a call crosses the integration boundary.",
+        "events": [
+          {
+            "from": "D",
+            "to": "C",
+            "label": "Describe lookup",
+            "detail": "Discovery confirms that this tool accepts an order identifier."
+          },
+          {
+            "from": "C",
+            "to": "B",
+            "label": "Register schema",
+            "detail": "Keep the schema with its server identity. A description cannot change the caller’s permissions."
+          },
+          {
+            "from": "A",
+            "to": "B",
+            "label": "Propose order S9",
+            "detail": "The user has access to S7 only. The new identifier passes the type check and fails the ownership check."
+          },
+          {
+            "from": "B",
+            "to": "A",
+            "label": "Deny proposal",
+            "detail": "The host reports an unavailable action and sends no tools/call request."
+          }
+        ]
+      }
+    ],
+    "boundary": {
+      "nodes": [
+        "B",
+        "C"
+      ],
+      "label": "Application control",
+      "note": "The host evaluates policy, owns the client connection and reduces returned content before giving it to the model."
+    }
+  },
+  "ai-harness": {
+    "heading": "What survives a worker restart?",
+    "intro": "Trace run R8 across a worker failure. Compare the saved revision with the current invoice before resuming.",
+    "decision": "Resume from a versioned checkpoint. Validate the inputs again before combining observations across calls.",
+    "nodes": [
+      {
+        "id": "A",
+        "label": "Queue",
+        "kind": "queue",
+        "column": 0,
+        "row": 1
+      },
+      {
+        "id": "B",
+        "label": "Harness",
+        "kind": "service",
+        "column": 1,
+        "row": 1
+      },
+      {
+        "id": "C",
+        "label": "Run store",
+        "kind": "store",
+        "column": 2,
+        "row": 0
+      },
+      {
+        "id": "D",
+        "label": "Tool gate",
+        "kind": "gateway",
+        "column": 2,
+        "row": 2
+      },
+      {
+        "id": "E",
+        "label": "Invoice",
+        "kind": "store",
+        "column": 3,
+        "row": 2
+      }
+    ],
+    "edges": [
+      {
+        "from": "A",
+        "to": "B",
+        "label": "Claim run R8",
+        "purpose": "A worker acquires the run with a bounded lease. A replacement must regain ownership after a crash."
+      },
+      {
+        "from": "B",
+        "to": "C",
+        "label": "Open checkpoint",
+        "purpose": "Load the expected invoice revision, completed evidence and remaining call budget. Reserve a read before dispatch."
+      },
+      {
+        "from": "B",
+        "to": "D",
+        "label": "Read one field",
+        "purpose": "Validate the field and bound the operation to invoice 41 at revision 4."
+      },
+      {
+        "from": "D",
+        "to": "E",
+        "label": "Check revision",
+        "purpose": "Read only if the stored revision matches. The gateway enforces the read-only scope."
+      }
+    ],
+    "traces": [
+      {
+        "name": "Resume",
+        "outcome": "The second worker finishes the missing check and records a verified draft at v3.",
+        "events": [
+          {
+            "from": "A",
+            "to": "B",
+            "label": "Claim run R8",
+            "detail": "A worker acquires the run with a bounded lease. A replacement must regain ownership after a crash."
+          },
+          {
+            "from": "B",
+            "to": "C",
+            "label": "Open checkpoint",
+            "detail": "Load the expected invoice revision, completed evidence and remaining call budget. Reserve a read before dispatch."
+          },
+          {
+            "from": "B",
+            "to": "D",
+            "label": "Read one field",
+            "detail": "Validate the field and bound the operation to invoice 41 at revision 4."
+          },
+          {
+            "from": "D",
+            "to": "E",
+            "label": "Check revision",
+            "detail": "Read only if the stored revision matches. The gateway enforces the read-only scope."
+          },
+          {
+            "from": "D",
+            "to": "B",
+            "label": "Amount verified",
+            "detail": "After the invoice responds, the gate returns $42 at revision 4."
+          },
+          {
+            "from": "B",
+            "to": "C",
+            "label": "Commit v2",
+            "detail": "Save the amount and one remaining call atomically. The worker crashes after this write."
+          },
+          {
+            "from": "A",
+            "to": "B",
+            "label": "Reclaim R8",
+            "detail": "A replacement acquires the run after the original lease expires."
+          },
+          {
+            "from": "C",
+            "to": "B",
+            "label": "Load v2",
+            "detail": "The replacement reads the last committed evidence and reserves the last call."
+          },
+          {
+            "from": "B",
+            "to": "D",
+            "label": "Read reference",
+            "detail": "Ask for the missing source reference, conditional on revision 4."
+          },
+          {
+            "from": "D",
+            "to": "B",
+            "label": "Source matches",
+            "detail": "The gateway confirms invoice 41 at the same revision."
+          },
+          {
+            "from": "B",
+            "to": "C",
+            "label": "Commit v3",
+            "detail": "Write the verified draft and zero remaining calls using the current run version."
+          }
+        ]
+      },
+      {
+        "name": "Input changed",
+        "outcome": "The saved amount is stale. The run pauses without mixing invoice revisions.",
+        "events": [
+          {
+            "from": "A",
+            "to": "B",
+            "label": "Claim run R8",
+            "detail": "A worker acquires the run with a bounded lease. A replacement must regain ownership after a crash."
+          },
+          {
+            "from": "B",
+            "to": "C",
+            "label": "Open checkpoint",
+            "detail": "Load the expected invoice revision, completed evidence and remaining call budget. Reserve a read before dispatch."
+          },
+          {
+            "from": "C",
+            "to": "B",
+            "label": "Load v2",
+            "detail": "One field remains missing. The saved amount belongs to revision 4."
+          },
+          {
+            "from": "B",
+            "to": "D",
+            "label": "Check source",
+            "detail": "The last read is conditional on the invoice revision."
+          },
+          {
+            "from": "D",
+            "to": "E",
+            "label": "Compare revision",
+            "detail": "The source has advanced to revision 5."
+          },
+          {
+            "from": "E",
+            "to": "D",
+            "label": "Conflict",
+            "detail": "Return a revision mismatch instead of combining the records."
+          },
+          {
+            "from": "D",
+            "to": "B",
+            "label": "Reject evidence",
+            "detail": "The amount needs to be verified again under the new revision."
+          },
+          {
+            "from": "B",
+            "to": "C",
+            "label": "Pause run",
+            "detail": "Record the conflict, account for the attempted read and request review before spending more."
+          }
+        ]
+      }
+    ],
+    "boundary": {
+      "nodes": [
+        "B",
+        "D"
+      ],
+      "label": "Run enforcement",
+      "note": "The harness owns completion checks and reserves each operation against the durable budget. The gate exposes only approved reads."
+    }
+  },
+  "ai-rag": {
+    "heading": "Where did the exception disappear?",
+    "intro": "Follow the same custom-order question through two versions of a retrieval pipeline. Inspect the IDs that survive each step.",
+    "decision": "Score evidence in the final prompt separately from recall at search time. A citation to a general rule can hide a missing exception.",
+    "nodes": [
+      {
+        "id": "A",
+        "label": "Question",
+        "kind": "client",
+        "column": 0,
+        "row": 0
+      },
+      {
+        "id": "B",
+        "label": "Retriever",
+        "kind": "service",
+        "column": 1,
+        "row": 0
+      },
+      {
+        "id": "C",
+        "label": "Index",
+        "kind": "index",
+        "column": 2,
+        "row": 0
+      },
+      {
+        "id": "D",
+        "label": "Packer",
+        "kind": "worker",
+        "column": 1,
+        "row": 1
+      },
+      {
+        "id": "E",
+        "label": "Generator",
+        "kind": "worker",
+        "column": 2,
+        "row": 1
+      }
+    ],
+    "edges": [
+      {
+        "from": "A",
+        "to": "B",
+        "label": "Ask about returns",
+        "purpose": "The user asks how long they have to return a custom item. Resolve product type and tenant first."
+      },
+      {
+        "from": "B",
+        "to": "C",
+        "label": "Search policies",
+        "purpose": "Combine text and vector search under the current access and revision filters."
+      },
+      {
+        "from": "B",
+        "to": "D",
+        "label": "Send candidates",
+        "purpose": "Pass A, B and C to the context packer with source IDs and applicability metadata."
+      },
+      {
+        "from": "D",
+        "to": "E",
+        "label": "Supply evidence",
+        "purpose": "The generator receives a pair of passages. To support an answer it needs both the default A and the custom exception C."
+      }
+    ],
+    "traces": [
+      {
+        "name": "Rule preserved",
+        "outcome": "Both clauses reach the generator. A reviewer can verify why seven days applies.",
+        "events": [
+          {
+            "from": "A",
+            "to": "B",
+            "label": "Ask about returns",
+            "detail": "The user asks how long they have to return a custom item. Resolve product type and tenant first."
+          },
+          {
+            "from": "B",
+            "to": "C",
+            "label": "Search policies",
+            "detail": "Combine text and vector search under the current access and revision filters."
+          },
+          {
+            "from": "C",
+            "to": "B",
+            "label": "Three matches",
+            "detail": "The index returns the general rule, a distractor and the custom exception."
+          },
+          {
+            "from": "B",
+            "to": "D",
+            "label": "Send candidates",
+            "detail": "Pass A, B and C to the context packer with source IDs and applicability metadata."
+          },
+          {
+            "from": "D",
+            "to": "E",
+            "label": "Pack C and A",
+            "detail": "Rank the exception first because the order is custom. Retain its parent rule beside it."
+          },
+          {
+            "from": "E",
+            "to": "D",
+            "label": "Cite both rules",
+            "detail": "The draft explains why the seven-day exception overrides the 30-day default."
+          },
+          {
+            "from": "D",
+            "to": "B",
+            "label": "Check citations",
+            "detail": "Validate IDs, revision and scope against the original evidence."
+          },
+          {
+            "from": "B",
+            "to": "A",
+            "label": "Answer with sources",
+            "detail": "Provide the custom window and link both passages."
+          }
+        ]
+      },
+      {
+        "name": "Packing loss",
+        "outcome": "Search recall is perfect, but the model saw one of two required passages. Repair selection before tuning generation.",
+        "events": [
+          {
+            "from": "A",
+            "to": "B",
+            "label": "Ask about returns",
+            "detail": "The user asks how long they have to return a custom item. Resolve product type and tenant first."
+          },
+          {
+            "from": "B",
+            "to": "C",
+            "label": "Search policies",
+            "detail": "Combine text and vector search under the current access and revision filters."
+          },
+          {
+            "from": "C",
+            "to": "B",
+            "label": "A, B and C",
+            "detail": "The same search returns all three passages."
+          },
+          {
+            "from": "B",
+            "to": "D",
+            "label": "Send candidates",
+            "detail": "Pass A, B and C to the context packer with source IDs and applicability metadata."
+          },
+          {
+            "from": "D",
+            "to": "E",
+            "label": "Pack A and B",
+            "detail": "Taking the first two hits by raw rank removes the exception."
+          },
+          {
+            "from": "E",
+            "to": "D",
+            "label": "Draft 30 days",
+            "detail": "The draft cites the general rule correctly but misses the item-specific requirement."
+          },
+          {
+            "from": "D",
+            "to": "B",
+            "label": "Flag missing C",
+            "detail": "The coverage check for custom items rejects the incomplete support."
+          },
+          {
+            "from": "B",
+            "to": "A",
+            "label": "Defer answer",
+            "detail": "Request review instead of displaying an unsupported return deadline."
+          }
+        ]
+      }
+    ],
+    "boundary": {
+      "nodes": [
+        "B",
+        "D"
+      ],
+      "label": "Evidence selection",
+      "note": "The retriever enforces access and document revision. The packer decides which eligible passages fit and preserves their IDs."
+    }
+  },
+  "ai-context-engineering": {
+    "heading": "Which information gets a seat?",
+    "intro": "A policy assistant must retain a correction, two clauses and enough space to finish the answer.",
+    "decision": "Count the final serialized input. Keep task facts and source revisions separate from the prose used to summarize them.",
+    "nodes": [
+      {
+        "id": "A",
+        "label": "Order",
+        "kind": "store",
+        "column": 0,
+        "row": 0
+      },
+      {
+        "id": "B",
+        "label": "State",
+        "kind": "service",
+        "column": 1,
+        "row": 0
+      },
+      {
+        "id": "C",
+        "label": "Assembler",
+        "kind": "worker",
+        "column": 2,
+        "row": 0
+      },
+      {
+        "id": "D",
+        "label": "Evidence",
+        "kind": "index",
+        "column": 1,
+        "row": 1
+      },
+      {
+        "id": "E",
+        "label": "Model",
+        "kind": "worker",
+        "column": 2,
+        "row": 1
+      }
+    ],
+    "edges": [
+      {
+        "from": "A",
+        "to": "B",
+        "label": "Refresh order",
+        "purpose": "Resolve the order type and current revision. Discard any conflicting summary."
+      },
+      {
+        "from": "B",
+        "to": "C",
+        "label": "Supply history",
+        "purpose": "Provide either the transcript or a compact checked record, including corrections."
+      },
+      {
+        "from": "D",
+        "to": "C",
+        "label": "Return two clauses",
+        "purpose": "The standard policy and its exception require 640 tokens together."
+      },
+      {
+        "from": "C",
+        "to": "E",
+        "label": "Send request",
+        "purpose": "Send only a complete evidence set that fits after serialization and output reservation."
+      }
+    ],
+    "traces": [
+      {
+        "name": "Fits",
+        "outcome": "The model receives both clauses. The nominal plan leaves 1,024 tokens for wrappers and additional evidence.",
+        "events": [
+          {
+            "from": "A",
+            "to": "B",
+            "label": "Refresh order",
+            "detail": "Resolve the order type and current revision. Discard any conflicting summary."
+          },
+          {
+            "from": "B",
+            "to": "C",
+            "label": "Use 384 tokens",
+            "detail": "Carry the corrected product type and revision in a small state record."
+          },
+          {
+            "from": "D",
+            "to": "C",
+            "label": "Return two clauses",
+            "detail": "The standard policy and its exception require 640 tokens together."
+          },
+          {
+            "from": "C",
+            "to": "E",
+            "label": "Reserve 768 tokens",
+            "detail": "Fixed input uses 1,280 tokens. The 384-token record and both clauses keep input plus reserved output at 3,072 before wrappers."
+          },
+          {
+            "from": "E",
+            "to": "C",
+            "label": "Return answer",
+            "detail": "Check that the response uses the current exception and gives its source."
+          }
+        ]
+      },
+      {
+        "name": "Overflow",
+        "outcome": "The assembler stops before a request can lose a required clause.",
+        "events": [
+          {
+            "from": "A",
+            "to": "B",
+            "label": "Refresh order",
+            "detail": "Resolve the order type and current revision. Discard any conflicting summary."
+          },
+          {
+            "from": "B",
+            "to": "C",
+            "label": "Use full history",
+            "detail": "The uncompressed transcript uses 1,536 tokens. Fixed input and output allowance consume another 2,048."
+          },
+          {
+            "from": "D",
+            "to": "C",
+            "label": "Return two clauses",
+            "detail": "The standard policy and its exception require 640 tokens together."
+          },
+          {
+            "from": "C",
+            "to": "B",
+            "label": "Request shorter state",
+            "detail": "Only 512 tokens remain for a 640-token evidence pair. Remove obsolete turns and verify the correction before retrying."
+          }
+        ]
+      }
+    ],
+    "boundary": {
+      "nodes": [
+        "B",
+        "C"
+      ],
+      "label": "Context control",
+      "note": "The state record supplies the verified task. The assembler budgets tokens for output before including optional history."
+    }
+  },
+  "ai-evals": {
+    "heading": "What does a fair release comparison need?",
+    "intro": "Trace a frozen set of tasks through two versions of the support service. Rejoin the results by task ID before scoring the change.",
+    "decision": "Make the release rule explicit before seeing results. A positive average alone cannot identify which cases changed or how serious a regression was.",
+    "nodes": [
+      {
+        "id": "A",
+        "label": "Test cases",
+        "kind": "store",
+        "column": 0,
+        "row": 1
+      },
+      {
+        "id": "B",
+        "label": "Runner",
+        "kind": "service",
+        "column": 1,
+        "row": 1
+      },
+      {
+        "id": "C",
+        "label": "Baseline",
+        "kind": "worker",
+        "column": 2,
+        "row": 0
+      },
+      {
+        "id": "D",
+        "label": "Candidate",
+        "kind": "worker",
+        "column": 2,
+        "row": 2
+      },
+      {
+        "id": "E",
+        "label": "Scorer",
+        "kind": "monitor",
+        "column": 3,
+        "row": 1
+      }
+    ],
+    "edges": [
+      {
+        "from": "A",
+        "to": "B",
+        "label": "Freeze 100 tasks",
+        "purpose": "Attach an ID, input snapshot, expected outcome and severity rule to each held-out task."
+      },
+      {
+        "from": "B",
+        "to": "C",
+        "label": "Run baseline",
+        "purpose": "Execute the current version on every input using frozen dependencies."
+      },
+      {
+        "from": "B",
+        "to": "D",
+        "label": "Run candidate",
+        "purpose": "Replay the same tasks in isolation with the proposed version."
+      },
+      {
+        "from": "C",
+        "to": "E",
+        "label": "Score baseline",
+        "purpose": "Use the shared rubric to score the current version."
+      },
+      {
+        "from": "D",
+        "to": "E",
+        "label": "Score candidate",
+        "purpose": "Join by task ID and verify that each pair is complete before comparing results."
+      }
+    ],
+    "traces": [
+      {
+        "name": "Mixed changes",
+        "outcome": "The two-sided exact McNemar test gives p ≈ 0.115. The change misses the planned 0.05 threshold.",
+        "events": [
+          {
+            "from": "A",
+            "to": "B",
+            "label": "Freeze 100 tasks",
+            "detail": "Attach an ID, input snapshot, expected outcome and severity rule to each held-out task."
+          },
+          {
+            "from": "B",
+            "to": "C",
+            "label": "Run baseline",
+            "detail": "Execute the current version on every input using frozen dependencies."
+          },
+          {
+            "from": "B",
+            "to": "D",
+            "label": "Run candidate",
+            "detail": "Replay the same tasks in isolation with the proposed version."
+          },
+          {
+            "from": "C",
+            "to": "E",
+            "label": "78 pass",
+            "detail": "The baseline solves 78 tasks, including six that the new version will fail."
+          },
+          {
+            "from": "D",
+            "to": "E",
+            "label": "86 pass",
+            "detail": "The candidate fixes 14 and loses six. Only these 20 discordant pairs enter the exact test."
+          },
+          {
+            "from": "E",
+            "to": "B",
+            "label": "Hold release",
+            "detail": "Report the eight-point increase with its uncertainty. Investigate the six regressions."
+          }
+        ]
+      },
+      {
+        "name": "Only gains",
+        "outcome": "The same totals can carry stronger evidence. The exact test gives p ≈ 0.0078. Other safety and deployment checks still apply.",
+        "events": [
+          {
+            "from": "A",
+            "to": "B",
+            "label": "Freeze 100 tasks",
+            "detail": "Attach an ID, input snapshot, expected outcome and severity rule to each held-out task."
+          },
+          {
+            "from": "B",
+            "to": "C",
+            "label": "Run baseline",
+            "detail": "Execute the current version on every input using frozen dependencies."
+          },
+          {
+            "from": "B",
+            "to": "D",
+            "label": "Run candidate",
+            "detail": "Replay the same tasks in isolation with the proposed version."
+          },
+          {
+            "from": "C",
+            "to": "E",
+            "label": "78 pass",
+            "detail": "Every one of these 78 cases is also solved by the candidate."
+          },
+          {
+            "from": "D",
+            "to": "E",
+            "label": "86 pass",
+            "detail": "The candidate fixes eight, loses none and still fails 14 cases."
+          },
+          {
+            "from": "E",
+            "to": "B",
+            "label": "Review next gate",
+            "detail": "All eight disagreements favor the candidate. Check subgroup outcomes, cost and latency before deployment."
+          }
+        ]
+      }
+    ],
+    "boundary": {
+      "nodes": [
+        "C",
+        "D",
+        "E"
+      ],
+      "label": "Comparison",
+      "note": "The scorer applies the same rubric and evaluates matched outcomes from both versions. Failures and timeouts stay in the denominator."
+    }
   }
 }

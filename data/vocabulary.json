@@ -918,5 +918,161 @@
   "Flyweight": {
     "definition": "A shared object containing recurring intrinsic data while per-use data is supplied externally.",
     "lesson": "pattern-flyweight"
+  },
+  "Point-in-time join": {
+    "definition": "A lookup that returns only information available to the decision at its historical cutoff.",
+    "lesson": "ai-labels"
+  },
+  "Label delay": {
+    "definition": "The interval between making a prediction and learning enough to assign a trustworthy target.",
+    "lesson": "ai-labels"
+  },
+  "Decision tree": {
+    "definition": "A predictor that repeatedly tests a feature to choose a branch and returns a value at a leaf.",
+    "lesson": "ai-baselines"
+  },
+  "Clustering": {
+    "definition": "Grouping examples using a similarity criterion without requiring a known target for each example.",
+    "lesson": "ai-baselines"
+  },
+  "Backpropagation": {
+    "definition": "An efficient reverse traversal that uses the chain rule to compute derivatives of a scalar loss with respect to intermediate values and parameters.",
+    "lesson": "ai-backprop"
+  },
+  "Cross-entropy": {
+    "definition": "A loss that penalizes the negative log probability assigned to the target distribution.",
+    "lesson": "ai-backprop"
+  },
+  "Gradient accumulation": {
+    "definition": "Adding gradient contributions across several small batches before one optimizer update.",
+    "lesson": "ai-training"
+  },
+  "Data parallelism": {
+    "definition": "Training copies of the same model on different examples and combining their gradients to make a shared update.",
+    "lesson": "ai-training"
+  },
+  "Preference pair": {
+    "definition": "Two candidate outputs for the same input with a judgment about which is preferable under a documented rubric.",
+    "lesson": "ai-post-training"
+  },
+  "Reference policy": {
+    "definition": "A fixed model distribution used as a comparison point when updating a policy.",
+    "lesson": "ai-post-training"
+  },
+  "Policy": {
+    "definition": "A rule or probability distribution for choosing an action given the available observation or state.",
+    "lesson": "ai-rl"
+  },
+  "Discount factor": {
+    "definition": "The multiplier applied per step to future rewards when computing discounted return.",
+    "lesson": "ai-rl"
+  },
+  "Verifier": {
+    "definition": "A check that evaluates a candidate against explicit evidence, executable rules or a specified grading procedure.",
+    "lesson": "ai-reasoning"
+  },
+  "Test-time compute": {
+    "definition": "Computation spent while solving a particular input, such as generating candidates, retrieving evidence or checking a proposed result.",
+    "lesson": "ai-reasoning"
+  },
+  "Approximate nearest neighbor search": {
+    "definition": "A search that trades some agreement with exhaustive nearest neighbors for lower retrieval cost.",
+    "lesson": "ai-vector-search"
+  },
+  "HNSW": {
+    "definition": "A hierarchical graph index that uses sparse upper layers to navigate toward a query and a denser lower graph to refine the neighbors.",
+    "lesson": "ai-vector-search"
+  },
+  "Context engineering": {
+    "definition": "Selecting, ordering, transforming and refreshing the information a model can use for one decision.",
+    "lesson": "ai-context-engineering"
+  },
+  "Compaction": {
+    "definition": "Replacing part of an interaction history with a shorter representation while retaining the state required for the next step.",
+    "lesson": "ai-context-engineering"
+  },
+  "Retrieval recall": {
+    "definition": "The fraction of relevant evidence units present in the retrieved set, evaluated against a defined reference and cutoff.",
+    "lesson": "ai-rag"
+  },
+  "Abstention": {
+    "definition": "Withholding an answer or action when required evidence or confidence is insufficient and exposing the reason to the caller.",
+    "lesson": "ai-rag"
+  },
+  "Data minimization": {
+    "definition": "Collecting and exposing only the information needed to accomplish a specified task.",
+    "lesson": "ai-guardrails"
+  },
+  "Human override": {
+    "definition": "An authorized person’s ability to stop, correct or replace an automated decision through a defined process.",
+    "lesson": "ai-guardrails"
+  },
+  "Position bias": {
+    "definition": "A tendency to favor one answer because of its place in a comparison rather than its content.",
+    "lesson": "ai-judge"
+  },
+  "Adjudication": {
+    "definition": "A review process that resolves disputed labels against an agreed rubric and records the rationale.",
+    "lesson": "ai-judge"
+  },
+  "Paired evaluation": {
+    "definition": "Running two systems on the same cases and preserving their joint outcomes, including wins, losses and ties.",
+    "lesson": "ai-evals"
+  },
+  "McNemar test": {
+    "definition": "A test of equality of marginal probabilities for paired binary observations that uses the two directions of disagreement.",
+    "lesson": "ai-evals"
+  },
+  "Grouped-query attention": {
+    "definition": "An attention design in which groups of query heads share key and value heads.",
+    "lesson": "ai-inference"
+  },
+  "Forecast horizon": {
+    "definition": "How far into the future a prediction is made from its origin.",
+    "lesson": "ai-forecasting"
+  },
+  "Rolling backtest": {
+    "definition": "A historical simulation that moves the forecast origin forward and evaluates each prediction using only information then available.",
+    "lesson": "ai-forecasting"
+  },
+  "Lineage": {
+    "definition": "Recorded dependencies that connect a prediction or artifact to its inputs, transformations and versions.",
+    "lesson": "ai-mlops"
+  },
+  "Release manifest": {
+    "definition": "A versioned record of the artifacts and configuration that must work together in a deployment.",
+    "lesson": "ai-mlops"
+  },
+  "Spectrogram": {
+    "definition": "A representation of how the energy of a signal varies across time and frequency.",
+    "lesson": "ai-multimodal"
+  },
+  "Diffusion model": {
+    "definition": "A generative model trained to reverse a process that gradually corrupts data with noise.",
+    "lesson": "ai-multimodal"
+  },
+  "Candidate generation": {
+    "definition": "A fast stage that reduces a large eligible catalog to a smaller set a more expensive ranker can score.",
+    "lesson": "ai-ranking"
+  },
+  "Exposure bias": {
+    "definition": "A distortion caused by observing feedback primarily for items the current policy chooses to show.",
+    "lesson": "ai-ranking"
+  },
+  "MCP host": {
+    "definition": "The application that coordinates model interactions, permissions and connections to Model Context Protocol servers.",
+    "lesson": "ai-mcp"
+  },
+  "Capability negotiation": {
+    "definition": "The initialization step in which peers establish which protocol features they support.",
+    "lesson": "ai-mcp"
+  },
+  "Agent harness": {
+    "definition": "The runtime around a model that constructs context, exposes tools, enforces limits, records state and verifies completion.",
+    "lesson": "ai-harness"
+  },
+  "Run manifest": {
+    "definition": "A versioned description of a job’s objective, environment, permitted operations, evidence requirements and execution limits.",
+    "lesson": "ai-harness"
   }
 }

@@ -167,6 +167,11 @@ kbd {
   --track-wash: #f9e9ef;
   --plate-color: #f7dce5;
 }
+.agentic-system-design {
+  --track-color: #245082;
+  --track-wash: #e5eef8;
+  --plate-color: #d5e6f9;
+}
 .design-patterns {
   --track-color: #0c6170;
   --track-wash: #e1f1f3;
@@ -1162,6 +1167,9 @@ h2 {
   .side-link {
     padding-inline: 8px;
     gap: 8px;
+  }
+  .side-link.agentic-system-design {
+    padding-right: 3px;
   }
   .brand > span {
     font-size: 29px;

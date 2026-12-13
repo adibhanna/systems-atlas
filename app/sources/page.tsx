@@ -82,9 +82,19 @@ const collections: {
     art: "layers",
     detail:
       "Research papers, model documentation and engineering guides inform lessons on learning, language models, retrieval, production operations and agent design. The numbers in examples are illustrative.",
-    count: counts["ai-engineering"] + " lessons · 4 case studies included",
+    count: counts["ai-engineering"] + " lessons · 3 case studies included",
     href: "/collections/ai-engineering",
     action: "Open AI Engineering",
+  },
+  {
+    id: "agentic-system-design",
+    track: "agentic-system-design",
+    art: "flow",
+    detail:
+      "Trace how an agent uses tools, resumes work and proves a task is complete through protocol specifications and engineering reports.",
+    count: counts["agentic-system-design"] + " lessons · 1 case study included",
+    href: "/collections/agentic-system-design",
+    action: "Open Agentic System Design",
   },
   {
     id: "design-patterns",
@@ -166,38 +176,43 @@ export default function SourcesPage() {
       </div>
       <div className="source-appendix">
         <h2>Source indexes</h2>
-        {(["system-design", "ai-engineering", "design-patterns"] as const).map(
-          (track) => (
-            <details
-              key={track}
-              className="outline-section"
-              id={sources[track].url.split("#")[1]}
-            >
-              <summary>
-                <ChevronRight size={15} />
-                <span>
-                  {sources[track].name.replace(" reading list", "")} technical
-                  references by lesson
-                </span>
-              </summary>
-              <div className="source-index-list">
-                {lessons
-                  .filter((lesson) => lesson.track === track)
-                  .map((lesson) => (
-                    <a
-                      key={lesson.slug}
-                      href={lesson.source}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      {lesson.title} · {lesson.sourceTitle}{" "}
-                      <ArrowUpRight size={12} />
-                    </a>
-                  ))}
-              </div>
-            </details>
-          ),
-        )}
+        {(
+          [
+            "system-design",
+            "ai-engineering",
+            "agentic-system-design",
+            "design-patterns",
+          ] as const
+        ).map((track) => (
+          <details
+            key={track}
+            className="outline-section"
+            id={sources[track].url.split("#")[1]}
+          >
+            <summary>
+              <ChevronRight size={15} />
+              <span>
+                {sources[track].name.replace(" reading list", "")} technical
+                references by lesson
+              </span>
+            </summary>
+            <div className="source-index-list">
+              {lessons
+                .filter((lesson) => lesson.track === track)
+                .map((lesson) => (
+                  <a
+                    key={lesson.slug}
+                    href={lesson.source}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {lesson.title} · {lesson.sourceTitle}{" "}
+                    <ArrowUpRight size={12} />
+                  </a>
+                ))}
+            </div>
+          </details>
+        ))}
         <details className="outline-section">
           <summary>
             <ChevronRight size={15} />

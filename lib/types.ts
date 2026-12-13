@@ -4,6 +4,7 @@ export type Track =
   | "fundamentals"
   | "system-design"
   | "ai-engineering"
+  | "agentic-system-design"
   | "design-patterns";
 
 export type Illustration =
@@ -113,6 +114,11 @@ export const tracks: Record<
     short: "AI Engineering",
     name: "AI Engineering",
     color: "#923553",
+  },
+  "agentic-system-design": {
+    short: "Agentic System Design",
+    name: "Agentic System Design",
+    color: "#245082",
   },
   "design-patterns": {
     short: "Design Patterns",

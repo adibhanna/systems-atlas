@@ -1474,5 +1474,185 @@
     ],
     "answer": 0,
     "reason": "The intrinsic key includes the font configuration. The differently styled L cannot reuse the original L outline."
+  },
+  "ai-labels": {
+    "question": "The message arrived at 09:57 and was indexed at 09:59. Can the 10:00 model use it?",
+    "choices": [
+      "No, messages must be one day old",
+      "Yes, if that version was accessible by 10:00"
+    ],
+    "answer": 1,
+    "reason": "The waiting period applies to observing the outcome. A feature can be used as soon as it is available and allowed for the decision."
+  },
+  "ai-baselines": {
+    "question": "The threshold rises to 0.8. What happens to the two-contact example?",
+    "choices": [
+      "It falls below the new cutoff",
+      "It still passes because the logit is positive"
+    ],
+    "answer": 0,
+    "reason": "A positive logit only ensures a score above one half. The learned score remains about 0.731 when the decision rule changes."
+  },
+  "ai-backprop": {
+    "question": "What happens to the initial gradient if the target becomes zero?",
+    "choices": [
+      "It becomes +1",
+      "It stays −1"
+    ],
+    "answer": 0,
+    "reason": "With p = 0.5 and x = 2, the gradient is (0.5 − 0) × 2. Gradient descent will move the weight in the opposite direction."
+  },
+  "ai-training": {
+    "question": "Two workers replace four. How many accumulation rounds preserve 32 sequences at two per worker?",
+    "choices": [
+      "Eight rounds",
+      "Four rounds"
+    ],
+    "answer": 0,
+    "reason": "Each round now covers four sequences. Eight rounds restore the example count, though reduction order and throughput may change."
+  },
+  "ai-post-training": {
+    "question": "Both log ratios increase by 0.3. How does the margin change?",
+    "choices": [
+      "It stays at 0.6",
+      "It rises to 0.9"
+    ],
+    "answer": 0,
+    "reason": "The same increase appears on both sides of the subtraction. Relative advantage remains unchanged even though both answers gained probability."
+  },
+  "ai-rl": {
+    "question": "If γ is zero which of these two trajectories scores higher?",
+    "choices": [
+      "Clarification",
+      "Immediate closure"
+    ],
+    "answer": 1,
+    "reason": "A zero discount ignores tomorrow’s consequence. Closure earns two now while clarification earns zero, illustrating the effect of the objective."
+  },
+  "ai-reasoning": {
+    "question": "The currency field is unreadable. Is 22 USD established by the arithmetic?",
+    "choices": [
+      "No, request the missing currency",
+      "Yes, two answers agree on 22"
+    ],
+    "answer": 0,
+    "reason": "The arithmetic determines the number under the stated inputs. The unit is an independent fact. Guessing it could turn a correct sum into an incorrect transaction."
+  },
+  "ai-vector-search": {
+    "question": "The exact result is unchanged and the wider search returns C, A, B. What is set recall at three?",
+    "choices": [
+      "1/3",
+      "3/3"
+    ],
+    "answer": 1,
+    "reason": "All three reference IDs appear. Set recall ignores position. A ranking-sensitive measure is needed to judge which item appears first."
+  },
+  "ai-context-engineering": {
+    "question": "The item changes from standard to custom after compaction. Can the standard-item summary still determine eligibility?",
+    "choices": [
+      "Yes, the summary fits the window",
+      "No, resolve the updated item and exception again"
+    ],
+    "answer": 1,
+    "reason": "The cached conclusion depended on the item type. A compact representation still needs an invalidation rule, and a changed dependency makes that conclusion unreliable."
+  },
+  "ai-rag": {
+    "question": "Both required passages are visible but the answer cites only B. Which check fails first on the returned answer?",
+    "choices": [
+      "Index recall",
+      "Claim support"
+    ],
+    "answer": 1,
+    "reason": "The index and packer preserved both inputs. B concerns a different product. A reference that exists but does not entail the claim fails a separate evidence check."
+  },
+  "ai-guardrails": {
+    "question": "The proposal changes after review but the account stays the same. Does the previous approval carry forward?",
+    "choices": [
+      "Yes, the account is identical",
+      "No, the reviewed change differs"
+    ],
+    "answer": 1,
+    "reason": "The reviewer approved particular values for a particular record revision. Applying changed values would exceed the decision they were shown."
+  },
+  "ai-judge": {
+    "question": "The judge rejects every response on the same twenty cases. How many decisions agree?",
+    "choices": [
+      "8",
+      "12"
+    ],
+    "answer": 0,
+    "reason": "The only matching decisions are the eight human rejections. The judge eliminates false passes at the cost of rejecting every correct response."
+  },
+  "ai-evals": {
+    "question": "Suppose all six regressions are high-severity actions forbidden by the product contract. Does the average justify release?",
+    "choices": [
+      "Yes, because 86 exceeds 78",
+      "No, the hard condition fails"
+    ],
+    "answer": 1,
+    "reason": "The safety condition was a separate requirement. A larger gain elsewhere cannot cancel violations of an explicit release constraint."
+  },
+  "ai-inference": {
+    "question": "If each session uses 4,096 retained tokens under the same assumptions, what is the memory-only ceiling?",
+    "choices": [
+      "16 sessions",
+      "8 sessions"
+    ],
+    "answer": 0,
+    "reason": "Halving the reserved length halves the cache to 0.5 GiB per session. The 8 GiB budget can cover sixteen such reservations before any additional overhead."
+  },
+  "ai-forecasting": {
+    "question": "Each missed review costs three units and each unused slot costs one. What is the cost over these shifts?",
+    "choices": [
+      "30 units",
+      "70 units"
+    ],
+    "answer": 1,
+    "reason": "The first shift misses twenty reviews, costing sixty. The second has ten unused slots. The third has no error. Absolute error alone ignores that asymmetry."
+  },
+  "ai-mlops": {
+    "question": "Both encoders produce 768 numbers. Does that establish that their vectors can be compared?",
+    "choices": [
+      "No, their coordinate systems may differ",
+      "Yes, equal dimensions imply compatibility"
+    ],
+    "answer": 0,
+    "reason": "Matching length makes the arithmetic possible. Training objectives, preprocessing and learned directions determine whether the distance still measures the intended similarity."
+  },
+  "ai-multimodal": {
+    "question": "The photo clearly shows 15 while the final transcript says 50. Which input should determine a consequential action?",
+    "choices": [
+      "Always trust the last transcript",
+      "Ask the user to resolve the conflict"
+    ],
+    "answer": 1,
+    "reason": "The inputs disagree on the identifier. Preserve both source references and ask a targeted question instead of silently choosing an uncertain match."
+  },
+  "ai-ranking": {
+    "question": "C falls outside the candidate set and A is unavailable. Can a stronger ranker fill both slots from the remaining set?",
+    "choices": [
+      "Yes, rescoring creates new candidates",
+      "No, only B remains eligible"
+    ],
+    "answer": 1,
+    "reason": "Scoring can change order within a set. To fill the second slot the system needs another eligible candidate or an explicit fallback."
+  },
+  "ai-mcp": {
+    "question": "The server advertises a new write tool. Should every ongoing run immediately see it?",
+    "choices": [
+      "Yes, discovery grants permission",
+      "No, reevaluate the run’s tool policy"
+    ],
+    "answer": 1,
+    "reason": "Introducing a write changes the possible effects of a run. Keep the original authorized scope unless the host explicitly accepts and authorizes the new contract."
+  },
+  "ai-harness": {
+    "question": "The worker crashes after dispatch but before recording the result of a write. Is the previous checkpoint enough to retry safely?",
+    "choices": [
+      "No, reconcile the outstanding operation first",
+      "Yes, replay everything since the checkpoint"
+    ],
+    "answer": 0,
+    "reason": "A checkpoint records the controller’s knowledge. The external system may have committed before the crash. A durable operation ID and status check resolve that gap."
   }
 }

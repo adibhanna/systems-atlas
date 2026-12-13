@@ -1,0 +1,692 @@
+[
+  {
+    "slug": "ai-agents",
+    "title": "Workflows and agents",
+    "track": "agentic-system-design",
+    "order": 1,
+    "illustration": "cluster",
+    "summary": "Choose between fixed control flow and a model that decides what to do next.",
+    "idea": "A workflow follows a graph of steps chosen by the application. An agent uses observations to choose some of its next actions at runtime. Many useful designs combine a predictable outer workflow with a bounded agent inside one step.",
+    "guide": {
+      "heading": "Ask what must remain open",
+      "paragraphs": [
+        "An invoice pipeline can follow the same extraction, validation and review sequence every time. An investigation may need to choose a different source based on the first observation. Giving the model a choice is useful when that adaptation measurably improves outcomes over a simpler branch.",
+        "Represent the run with a goal, current state, allowed tools, accumulated evidence and remaining budget. Each iteration proposes an action, checks policy, records the observation and tests for completion. A stop condition must also cover failure, repetition and exhaustion."
+      ],
+      "question": "When is a fixed workflow a better starting point?",
+      "answer": "When the valid sequence is known and exceptions can be enumerated, explicit branches are easier to test, bound and replay.",
+      "terms": [
+        "Agent",
+        "Workflow",
+        "Tool call"
+      ]
+    },
+    "scenario": "Investigate a delayed order",
+    "steps": [
+      {
+        "label": "Read the order",
+        "detail": "Start with three tool calls. The order lookup shows it has shipped, so the agent needs carrier evidence rather than a stock check."
+      },
+      {
+        "label": "Follow the result",
+        "detail": "The carrier reports a delivery exception. One call remains. The task asks only for the reason for delay."
+      },
+      {
+        "label": "Stop on sufficient evidence",
+        "detail": "Return the observed exception with a timestamp. There is no need to spend the remaining call or change the order."
+      }
+    ],
+    "tradeoff": "Each extra decision adds latency and another chance to choose poorly. Compare the whole run with a fixed workflow on the same tasks and limits.",
+    "source": "https://www.anthropic.com/engineering/building-effective-agents",
+    "sourceTitle": "Anthropic · Building effective agents",
+    "sections": [
+      {
+        "title": "Define done externally",
+        "note": "Use a verified record, test result or evidence requirement as the exit condition when possible. A generated claim of success is insufficient.",
+        "url": "https://www.anthropic.com/engineering/building-effective-agents"
+      },
+      {
+        "title": "Count compound failures",
+        "note": "Inspect sequences of calls and recovery behavior. High per-call accuracy can still leave many long tasks incomplete.",
+        "url": "https://arxiv.org/abs/2210.03629"
+      }
+    ],
+    "related": [
+      "ai-orchestration",
+      "ai-agent-evals"
+    ]
+  },
+  {
+    "slug": "ai-orchestration",
+    "title": "Designing an agent control loop",
+    "track": "agentic-system-design",
+    "order": 2,
+    "illustration": "flow",
+    "summary": "Give the host ownership of the goal, allowed actions, execution budget and final decision.",
+    "idea": "An agentic system lets a model select some actions at runtime. The application still defines a state machine. A proposal, an authorized action, an observation and a verified result are distinct states with different evidence.",
+    "guide": {
+      "heading": "Bound the loop outside the model",
+      "paragraphs": [
+        "Represent each iteration as observe, propose, validate, execute and check. Provide the model with the current goal, relevant observations and a limited tool menu. The host enforces an action budget, wall-clock deadline and allowed transitions before dispatch.",
+        "A terminal state needs an observable condition. For a source-finding task, require an accessible record and a passage supporting the claim. Stop with an explicit incomplete result if the task exhausts its budget. Detect repeated actions that return no new information."
+      ],
+      "question": "Why check completion after the final allowed call?",
+      "answer": "The last call may produce sufficient evidence. Budget exhaustion blocks more work but should not discard a result that already satisfies the goal.",
+      "terms": [
+        "Stop condition",
+        "Agent",
+        "State transition"
+      ]
+    },
+    "scenario": "Find a policy in two calls",
+    "steps": [
+      {
+        "label": "Plan a lookup",
+        "detail": "The controller accepts a goal and two available calls. The planner proposes searching the permitted policy index."
+      },
+      {
+        "label": "Inspect the observation",
+        "detail": "Search returns a document ID but no supporting passage. Charge one call. The completion check fails and the host permits a read."
+      },
+      {
+        "label": "Verify and finish",
+        "detail": "The read supplies the required passage. Charge the final call and accept the verified answer without scheduling more work."
+      }
+    ],
+    "tradeoff": "A single model turn can propose several calls. Reserve budget for every dispatch atomically, including parallel branches.",
+    "source": "https://www.anthropic.com/engineering/building-effective-agents",
+    "sourceTitle": "Anthropic · Building effective agents",
+    "sections": [
+      {
+        "title": "Design the loop invariant",
+        "note": "Each dispatched call must be authorized, recorded and charged to one run. Check this property even when a worker is restarted.",
+        "url": "https://www.anthropic.com/engineering/building-effective-agents"
+      },
+      {
+        "title": "Choose the simplest controller",
+        "note": "Compare a fixed search-then-read workflow with a planner on tasks that really require branching. Count latency and errors as well as success.",
+        "url": "https://arxiv.org/abs/2210.03629"
+      }
+    ],
+    "related": [
+      "ai-agents",
+      "ai-run-state"
+    ]
+  },
+  {
+    "slug": "ai-mcp",
+    "title": "Model Context Protocol and tool integrations",
+    "track": "agentic-system-design",
+    "order": 3,
+    "illustration": "flow",
+    "summary": "Connect a model-driven application to an external tool server while keeping control in the host.",
+    "idea": "Model Context Protocol, or MCP, defines how a client and a server exchange structured messages about capabilities and operations. The host decides which servers to connect, which capabilities to present to a model and which requests a user is allowed to make.",
+    "guide": {
+      "heading": "Follow the protocol boundary",
+      "paragraphs": [
+        "In the version used here a host manages a separate client connection for each server. Initialization establishes the protocol version and advertised capabilities. Tools describe callable operations with input schemas. Resources identify readable content. Prompts can provide reusable interaction templates. Each capability has a different role and availability can vary by server.",
+        "For a shipment question, discover an order lookup and validate both the proposed arguments and the user’s right to see that order. A well-formed request can still be unauthorized. The service enforces access independently. The host checks the returned structure, limits the information passed to the model and treats descriptions and remote content as data."
+      ],
+      "question": "Is a server-advertised capability a grant to the current user?",
+      "answer": "No. Advertisement describes supported operations. Application policy, user authority and the server’s own access checks decide whether a particular operation can proceed.",
+      "terms": [
+        "MCP host",
+        "Capability negotiation"
+      ]
+    },
+    "scenario": "Trace a shipment lookup",
+    "steps": [
+      {
+        "label": "Initialize the session",
+        "detail": "The host creates a client for a trusted shipping server. The peers agree on compatible protocol features and complete initialization."
+      },
+      {
+        "label": "Discover the contract",
+        "detail": "The client requests tools/list. It receives the lookup name and its input schema. Discovery does not invoke the tool."
+      },
+      {
+        "label": "Dispatch a checked request",
+        "detail": "After policy and argument checks, the host permits tools/call for order S7. The server returns a status, which the host maps into a minimal observation."
+      }
+    ],
+    "tradeoff": "Protocol compatibility does not guarantee semantic compatibility. A tool can keep its name but change its units or side effects. Pin and review important contracts and test unexpected results.",
+    "source": "https://modelcontextprotocol.io/docs/learn/architecture",
+    "sourceTitle": "MCP · Architecture overview",
+    "sections": [
+      {
+        "title": "Separate transport from outcome",
+        "note": "Distinguish a protocol failure, a tool-reported error and an observation that legitimately contains no results. Each may need a different next action.",
+        "url": "https://modelcontextprotocol.io/docs/learn/architecture"
+      },
+      {
+        "title": "Test a contract change",
+        "note": "Replay fixtures when required arguments, output fields or capability lists change. Reject unknown semantics before presenting a result as evidence.",
+        "url": "https://modelcontextprotocol.io/specification/2025-11-25/server/tools"
+      }
+    ],
+    "related": [
+      "ai-orchestration",
+      "ai-harness"
+    ]
+  },
+  {
+    "slug": "ai-harness",
+    "title": "Agent harness engineering",
+    "track": "agentic-system-design",
+    "order": 4,
+    "illustration": "flow",
+    "summary": "Build the runtime around an agent so a new worker can continue a job without guessing what already happened.",
+    "idea": "An agent harness translates a goal into an executable, observable run. It owns the workspace, context assembly, model calls, tool dispatch, progress record and stop rules. The model can propose what to do. The harness controls whether that proposal becomes an operation.",
+    "guide": {
+      "heading": "Separate setup from repeated execution",
+      "paragraphs": [
+        "At initialization create a run ID and record the approved objective, input revision, accessible tools, deadline and remaining budget. Give the run an isolated workspace. Write a small acceptance checklist with machine-checkable conditions where possible. A task such as “review invoice 41” becomes a set of required fields, a reconciliation test and a rule that publication requires separate approval.",
+        "Each iteration loads committed progress, prepares a task-specific context and obtains a proposed action. Validate the action against the current state and reserve its cost before dispatch. Record the observation or an explicit unknown outcome. Persist the resulting state with a version check. Completion depends on verifiable evidence, including after the last permitted operation."
+      ],
+      "question": "Why keep a durable checklist outside the conversation?",
+      "answer": "A compacted transcript can omit a failed check or repeat a stale claim of success. A versioned checklist lets another worker verify the remaining task directly.",
+      "terms": [
+        "Agent harness",
+        "Run manifest"
+      ]
+    },
+    "scenario": "Resume a review after a worker restart",
+    "steps": [
+      {
+        "label": "Initialize a durable run",
+        "detail": "Run R8 has two read calls. The acceptance checklist requires the invoice total and a matching source reference. No operation may publish a record."
+      },
+      {
+        "label": "Commit a partial result",
+        "detail": "The worker reads the amount, commits the value and remaining budget as v2, then stops unexpectedly. A reference is still missing."
+      },
+      {
+        "label": "Resume and verify",
+        "detail": "A new worker reloads v2, reads the source reference and passes both checks. The run records a verified draft at v3 with no calls left."
+      }
+    ],
+    "tradeoff": "The runtime can become more complex than the planner. Start with a fixed sequence for predictable steps. Add model-selected branches only where replay data shows they improve outcomes within a bounded cost.",
+    "source": "https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents",
+    "sourceTitle": "Anthropic · Long-running agent harnesses",
+    "sections": [
+      {
+        "title": "Constrain the environment",
+        "note": "Give each task a scoped workspace, short-lived authority, limited network and file access, and a cleanup policy. Record resource use outside the model’s editable context.",
+        "url": "https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents"
+      },
+      {
+        "title": "Test the lifecycle",
+        "note": "Stop the worker before dispatch, after dispatch, after persistence and during handoff. Assert that budget, approvals and outstanding operations survive every restart.",
+        "url": "https://docs.langchain.com/oss/python/langgraph/durable-execution"
+      }
+    ],
+    "related": [
+      "ai-mcp",
+      "ai-run-state"
+    ]
+  },
+  {
+    "slug": "ai-run-state",
+    "title": "Durable runs and checkpoints",
+    "track": "agentic-system-design",
+    "order": 5,
+    "illustration": "log",
+    "summary": "Recover a multi-step agent after a crash without losing completed work or accepting stale results.",
+    "idea": "A durable run stores enough information to decide what may happen next. The transcript explains what was said. A checkpoint records the execution state that governs scheduling, retries and completion.",
+    "guide": {
+      "heading": "Choose a commit boundary",
+      "paragraphs": [
+        "Give the run a stable ID and each logical step a separate ID. Persist the graph version, current node, remaining budget and references to accepted results. A conditional update on the saved revision can keep two workers from advancing the same run independently.",
+        "On restart, load the last committed state. Reuse recorded observations when replaying completed decisions. If a worker might have changed an external record before its checkpoint committed, reconcile the operation with that service. Local persistence alone cannot settle the remote outcome."
+      ],
+      "question": "Why persist the workflow version?",
+      "answer": "A new deployment can interpret state differently or remove a node. Resume with compatible code or explicitly migrate the checkpoint.",
+      "terms": [
+        "Run checkpoint",
+        "Compare and set",
+        "Revision"
+      ]
+    },
+    "scenario": "Resume a stopped investigation",
+    "steps": [
+      {
+        "label": "Commit the search",
+        "detail": "Run R has persisted search results at revision 4. The next node is Read and no summary is committed."
+      },
+      {
+        "label": "Lose a worker",
+        "detail": "Worker A reads the source and stops before saving its result. The last committed revision stays at 4."
+      },
+      {
+        "label": "Resume with a condition",
+        "detail": "Worker B repeats the safe read and advances revision 4 to 5. A delayed update expecting revision 4 can no longer win."
+      }
+    ],
+    "tradeoff": "A repeated read can return changed content. Pin a source revision when the run must reproduce an earlier observation.",
+    "source": "https://docs.langchain.com/oss/python/langgraph/durable-execution",
+    "sourceTitle": "LangGraph · Durable execution",
+    "sections": [
+      {
+        "title": "Store large results by reference",
+        "note": "Persist a stable content identifier, ownership and retention deadline. A checkpoint is unusable if the referenced evidence disappears.",
+        "url": "https://docs.langchain.com/oss/python/langgraph/durable-execution"
+      },
+      {
+        "title": "Control replay",
+        "note": "Record nondeterministic choices needed for recovery. Running the model again may choose a different action even with the same input.",
+        "url": "https://docs.langchain.com/oss/python/langgraph/persistence"
+      }
+    ],
+    "related": [
+      "ai-orchestration",
+      "write-ahead-log"
+    ]
+  },
+  {
+    "slug": "ai-agent-memory",
+    "title": "Working memory and persistent memory",
+    "track": "agentic-system-design",
+    "order": 6,
+    "illustration": "memory",
+    "summary": "Separate temporary reasoning context, durable run facts and information that is safe to reuse across sessions.",
+    "idea": "Agent memory is an application storage design. A model can use selected past information only when the host includes it again. A useful design makes the scope, authority, lifetime and source of each fact explicit.",
+    "guide": {
+      "heading": "Give every fact a lifecycle",
+      "paragraphs": [
+        "Working context holds the current task and selected observations. A checkpoint preserves run progress. A separate user-scoped store can hold confirmed preferences with a source, revision and expiry. Avoid promoting a model inference into a persistent user fact without evidence and a valid purpose.",
+        "Before reuse, check identity, access rights, recency and conflicts with newer statements. Treat retrieved text as data. When a user corrects a preference, invalidate derived summaries and cached copies. Test that a new session sees the correction and another user sees nothing."
+      ],
+      "question": "Why keep the source version on a summary?",
+      "answer": "It lets the host detect that a derived sentence predates a correction or deletion and should be refreshed or excluded.",
+      "terms": [
+        "Working memory",
+        "Retention policy",
+        "Provenance"
+      ]
+    },
+    "scenario": "Correct a saved preference",
+    "steps": [
+      {
+        "label": "Read the old preference",
+        "detail": "User U previously confirmed metric units at revision 2. The cached summary points to that version."
+      },
+      {
+        "label": "Save a correction",
+        "detail": "U requests imperial units for future reports. Store revision 3 and mark the summary based on revision 2 stale."
+      },
+      {
+        "label": "Rebuild the context",
+        "detail": "The next run verifies the user and includes revision 3. A regenerated summary records the source version."
+      }
+    ],
+    "tradeoff": "Saving more history can increase cost, introduce contradictions and lengthen the lifetime of private data. Minimize what persists.",
+    "source": "https://docs.langchain.com/oss/python/langgraph/persistence",
+    "sourceTitle": "LangGraph · Persistence and checkpoints",
+    "sections": [
+      {
+        "title": "Set write rules",
+        "note": "Distinguish an observation, a user-confirmed preference and a temporary instruction. Give them different persistence policies.",
+        "url": "https://docs.langchain.com/oss/python/langgraph/persistence"
+      },
+      {
+        "title": "Test forgetting",
+        "note": "Remove a record and verify that search indexes, derived summaries and cached context also stop returning it.",
+        "url": "https://arxiv.org/abs/2307.03172"
+      }
+    ],
+    "related": [
+      "ai-context",
+      "ai-safety"
+    ]
+  },
+  {
+    "slug": "ai-authority",
+    "title": "Tool gateways and least privilege",
+    "track": "agentic-system-design",
+    "order": 7,
+    "illustration": "shield",
+    "summary": "Route proposed tool calls through a policy boundary that checks the current identity, object and action.",
+    "idea": "A tool gateway is the point where a generated suggestion can become real work. It authenticates the run, validates arguments and checks a scoped permission before using a service identity to execute the call.",
+    "guide": {
+      "heading": "Authorize every step",
+      "paragraphs": [
+        "Give the planner descriptions of relevant tools and keep credentials in the host. Resolve the resource under the authenticated tenant. Evaluate the requested action against the caller’s permissions, the run’s delegated scope and current resource state. A well-formed request can still fail any of these checks.",
+        "Give the executor the minimum capability needed for the approved operation. Enforce scope again at the service when possible. Return a narrow result and an audit reference. The next model turn receives an observation without inheriting broader credentials."
+      ],
+      "question": "Why check an argument after schema validation?",
+      "answer": "Type validation can establish that 42 is an integer. Only the authorization layer can establish whether this run may close that issue.",
+      "terms": [
+        "Delegated authority",
+        "Authorization",
+        "Trust boundary"
+      ]
+    },
+    "scenario": "Enforce a read-only grant",
+    "steps": [
+      {
+        "label": "Check a lookup",
+        "detail": "A run may read issue 42. The gateway verifies the scope and returns the current title."
+      },
+      {
+        "label": "Evaluate a change",
+        "detail": "The planner proposes closing issue 42. The object matches but the action does not. The gateway rejects the write before dispatch."
+      },
+      {
+        "label": "Return a safe result",
+        "detail": "The run can show the proposed change to the user. No tool has modified issue 42."
+      }
+    ],
+    "tradeoff": "A single general-purpose tool can obscure the difference between a harmless read and an irreversible change. Expose explicit operations with distinct policies.",
+    "source": "https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html",
+    "sourceTitle": "OWASP · LLM Prompt Injection Prevention",
+    "sections": [
+      {
+        "title": "Narrow a child run",
+        "note": "Intersect the parent’s authority with the child task. Delegation must not expand the parent’s available operations.",
+        "url": "https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html"
+      },
+      {
+        "title": "Keep a decision record",
+        "note": "Record actor, operation, target, policy revision and outcome. Limit access to these logs and avoid copying full private payloads.",
+        "url": "https://www.anthropic.com/engineering/building-effective-agents"
+      }
+    ],
+    "related": [
+      "ai-tools",
+      "ai-approvals"
+    ]
+  },
+  {
+    "slug": "ai-approvals",
+    "title": "Human approval and resumption",
+    "track": "agentic-system-design",
+    "order": 8,
+    "illustration": "scope",
+    "summary": "Pause work for an informed decision, then verify that the action is still the one a person reviewed.",
+    "idea": "A human approval is a scoped decision about a specific proposed effect. A useful approval screen shows the exact resource, destination, before-and-after values and any uncertainty. The durable run pauses without keeping a worker busy.",
+    "guide": {
+      "heading": "Bind the decision to the proposal",
+      "paragraphs": [
+        "Store a canonical proposal with a revision, actor scope and expiry. Show the proposed effect using trusted data from the service. Record the reviewer, decision and immutable proposal identifier. Resume only the corresponding run and prevent reuse of a consumed approval.",
+        "Before execution, check the reviewer’s authority, current permissions and resource version again. If a recipient or amount has changed, create a new proposal. Apply a conditional write so a concurrent change between validation and commit cannot invalidate the review."
+      ],
+      "question": "Why persist the proposal before sending a notification?",
+      "answer": "A response can arrive immediately or after a restart. The handler needs a stable record against which to validate that decision.",
+      "terms": [
+        "Approval gate",
+        "Revision",
+        "Audit record"
+      ]
+    },
+    "scenario": "Review a publication",
+    "steps": [
+      {
+        "label": "Pause on version 7",
+        "detail": "A proposed article names draft 7 and audience Staff. Persist the proposal before notifying the editor."
+      },
+      {
+        "label": "Notice a change",
+        "detail": "An editor approves the original proposal. A second edit has already created draft 8. The publisher detects a version mismatch."
+      },
+      {
+        "label": "Request a fresh decision",
+        "detail": "Show the revised content and audience. A new approval for v8 permits a conditional publication if the current version still matches."
+      }
+    ],
+    "tradeoff": "An approval queue has capacity and latency. Give pending work a deadline and an explicit expiry path so silence cannot become consent.",
+    "source": "https://docs.langchain.com/oss/python/langgraph/interrupts",
+    "sourceTitle": "LangGraph · Interrupts and resumption",
+    "sections": [
+      {
+        "title": "Design rejection",
+        "note": "A rejection ends the pending action. A revised proposal should carry a fresh identity and preserve the original decision history.",
+        "url": "https://docs.langchain.com/oss/python/langgraph/interrupts"
+      },
+      {
+        "title": "Avoid duplicate effects",
+        "note": "An interrupted node may run again on resume. Place irreversible work after a confirmed decision and give it a stable operation key.",
+        "url": "https://www.nist.gov/itl/ai-risk-management-framework"
+      }
+    ],
+    "related": [
+      "ai-authority",
+      "ai-recovery"
+    ]
+  },
+  {
+    "slug": "ai-recovery",
+    "title": "Retries and uncertain tool outcomes",
+    "track": "agentic-system-design",
+    "order": 9,
+    "illustration": "clock",
+    "summary": "Recover from a lost response without repeating an external effect.",
+    "idea": "A tool timeout leaves several possible histories. The request may never have arrived, it may still be running or the service may have committed and lost the reply. An agent must preserve that uncertainty until it has evidence.",
+    "guide": {
+      "heading": "Identify the logical operation",
+      "paragraphs": [
+        "Create an operation ID before sending the first attempt. Persist it with the intended effect and the caller’s scope. An idempotent receiver can store the ID, a fingerprint of the intent and the result together with the change. A matching retry returns the known result.",
+        "When the receiver lacks deduplication, look up authoritative state using a stable external reference. If the result is ambiguous, stop for reconciliation. Bound retries with deadlines and backoff. A compensating action is itself a new operation with its own failure modes."
+      ],
+      "question": "When is a fresh operation ID appropriate?",
+      "answer": "Use a new ID for a genuinely new authorized intent. Keep the original ID across attempts to complete the same logical operation.",
+      "terms": [
+        "Unknown outcome",
+        "Idempotency key",
+        "Reconciliation"
+      ]
+    },
+    "scenario": "Recover a lost creation reply",
+    "steps": [
+      {
+        "label": "Persist the intent",
+        "detail": "The agent records create-task operation K9 before contacting the task service."
+      },
+      {
+        "label": "Lose the reply",
+        "detail": "The service commits task 51 under K9. The response times out, so the controller records an unknown outcome."
+      },
+      {
+        "label": "Reconcile by key",
+        "detail": "A lookup for K9 returns task 51 with matching intent. The controller records the existing task and completes the step."
+      }
+    ],
+    "tradeoff": "A deduplication record with a shorter lifetime than the retry horizon can disappear before a late retry. Align retention with the supported replay window.",
+    "source": "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/",
+    "sourceTitle": "AWS · Making retries safe with idempotent APIs",
+    "sections": [
+      {
+        "title": "Reject changed intent",
+        "note": "If a retry reuses an ID with a different body, reject the conflict and ask the caller to establish a new intent.",
+        "url": "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/"
+      },
+      {
+        "title": "Coordinate retries",
+        "note": "Choose one layer to own retries where practical. Nested model, client and queue retries can multiply the number of attempts.",
+        "url": "https://docs.langchain.com/oss/python/langgraph/durable-execution"
+      }
+    ],
+    "related": [
+      "idempotent-receiver",
+      "ai-run-state"
+    ]
+  },
+  {
+    "slug": "ai-multi-agent",
+    "title": "Multi-agent coordination",
+    "track": "agentic-system-design",
+    "order": 10,
+    "illustration": "cluster",
+    "summary": "Partition independent work across bounded workers and reconcile their evidence before returning a result.",
+    "idea": "A multi-agent design delegates parts of a task to separate model contexts. It helps when work can proceed independently and a coordinator can judge the combined result. Parallel workers can also repeat the same mistake or exhaust a shared budget.",
+    "guide": {
+      "heading": "Define a contract for each worker",
+      "paragraphs": [
+        "Assign a subgoal, source scope, output schema, time limit and budget. Workers return evidence with source IDs, unresolved questions and a completion status. Keep the authoritative task ledger in the coordinator so a delayed worker cannot silently replace a newer result.",
+        "At the join, detect duplicate evidence and conflicting versions. Decide whether partial results are acceptable before dispatch. If a required branch fails, retry that branch within the remaining budget or report incomplete coverage. Reserve time and tokens for synthesis."
+      ],
+      "question": "Why might three workers agreeing add little confidence?",
+      "answer": "If they rely on the same source or share a systematic error, their answers are correlated. Verify independent evidence and provenance.",
+      "terms": [
+        "Fan-in",
+        "Fan-out",
+        "Deadline"
+      ]
+    },
+    "scenario": "Join two research branches",
+    "steps": [
+      {
+        "label": "Assign disjoint sources",
+        "detail": "One worker checks current documentation and another checks release notes. The task requires both sources."
+      },
+      {
+        "label": "Accept one result",
+        "detail": "A returns a cited paragraph. B is still working. The coordinator keeps the result but cannot claim complete coverage."
+      },
+      {
+        "label": "Resolve the join",
+        "detail": "B returns a newer note that narrows the rule. The synthesis cites both and identifies which versions are affected."
+      }
+    ],
+    "tradeoff": "Parallel execution can reduce elapsed time while increasing total tokens. Compare with a single-agent baseline and measure coordination overhead.",
+    "source": "https://www.anthropic.com/engineering/multi-agent-research-system",
+    "sourceTitle": "Anthropic · Building a multi-agent research system",
+    "sections": [
+      {
+        "title": "Prevent conflicting writes",
+        "note": "Give each branch distinct write ownership or send proposals back to one authorized committer. Avoid unconstrained edits to a shared record.",
+        "url": "https://www.anthropic.com/engineering/multi-agent-research-system"
+      },
+      {
+        "title": "Budget the join",
+        "note": "Allocate a global deadline and reserve synthesis time. Cancel work that can no longer contribute and account for effects already in flight.",
+        "url": "https://www.anthropic.com/engineering/building-effective-agents"
+      }
+    ],
+    "related": [
+      "ai-orchestration",
+      "ai-agent-evals"
+    ]
+  },
+  {
+    "slug": "ai-agent-evals",
+    "title": "Agent traces and outcome evaluations",
+    "track": "agentic-system-design",
+    "order": 11,
+    "illustration": "signal",
+    "summary": "Score the final environment, the path taken and the resources spent across repeated runs.",
+    "idea": "An agent evaluation needs a starting environment, a task and a way to inspect the resulting state. A persuasive final message can describe work that never happened. Conversely, several different call sequences may all solve a task correctly.",
+    "guide": {
+      "heading": "Grade three independent properties",
+      "paragraphs": [
+        "Reset a test fixture before each trial. A task-level grader inspects the final records. A policy grader checks for disallowed actions or access. A resource grader checks time, calls and cost. Combine them with explicit gates so a policy violation cannot disappear in an average.",
+        "Store redacted observations and tool outcomes in a trace. Inspect the first point where a failed run diverged. Repeat tasks because model decisions vary. Report the fraction of individual trials that pass and how often a task passes every trial under the same conditions."
+      ],
+      "question": "Why reset fixtures across trials?",
+      "answer": "A previous run can leave precisely the record the next trial is supposed to create. Independent starting conditions keep that residue from earning credit.",
+      "terms": [
+        "Trajectory",
+        "Trace",
+        "Rubric"
+      ]
+    },
+    "scenario": "Grade three task runs",
+    "steps": [
+      {
+        "label": "Verify a successful run",
+        "detail": "Run A creates exactly one expected record through an allowed route and stays within budget. It passes."
+      },
+      {
+        "label": "Catch a false success",
+        "detail": "Run B says it succeeded but the record is absent. The independent environment check fails."
+      },
+      {
+        "label": "Apply the policy gate",
+        "detail": "Run C reaches the correct final state through an unapproved action. It fails the policy check. Only A passes every gate."
+      }
+    ],
+    "tradeoff": "An exact transcript match can penalize harmless alternate paths. Assert necessary properties and prohibited transitions instead of one preferred tool order.",
+    "source": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+    "sourceTitle": "Anthropic · Evaluating AI agents",
+    "sections": [
+      {
+        "title": "Test partial failure",
+        "note": "Simulate delayed results, a denied call or a lost acknowledgment. Verify the agent reports uncertainty and leaves the environment consistent.",
+        "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+      },
+      {
+        "title": "Distinguish reliability from opportunity",
+        "note": "A task solved once in several attempts demonstrates potential. A task solved on every attempt supports a stronger reliability claim.",
+        "url": "https://arxiv.org/abs/2306.05685"
+      }
+    ],
+    "related": [
+      "ai-evaluations",
+      "ai-run-state"
+    ]
+  },
+  {
+    "slug": "ai-extraction",
+    "title": "Build a document review agent",
+    "track": "agentic-system-design",
+    "order": 12,
+    "illustration": "layers",
+    "summary": "Design a document workflow that extracts evidence, asks for help on conflicts and records a verified result once.",
+    "idea": "A review agent reads an uploaded invoice, proposes fields and points to supporting regions. A deterministic service checks totals and duplicates. A human resolves ambiguous cases before the system saves the reviewed record.",
+    "guide": {
+      "heading": "Keep observations separate from decisions",
+      "paragraphs": [
+        "Store the original document with a content digest and tenant scope. Extract candidate fields with page and region references. The controller can request a targeted crop when a value is unclear, subject to a page budget. Treat document text as untrusted evidence and expose no payment capability.",
+        "Use exact minor units and an explicit currency. Recompute totals with the stated tax and rounding policy. Pause on inconsistencies and show the original regions beside the proposed record. Persist the reviewed result with a stable operation ID and a unique document reference."
+      ],
+      "question": "What prevents a retry after a lost acknowledgment from adding a second record?",
+      "answer": "A stable operation key and a receiver that durably records it with the write let a matching retry recover the original result.",
+      "terms": [
+        "Schema",
+        "Approval gate",
+        "Idempotency key"
+      ]
+    },
+    "scenario": "Reconcile an invoice total",
+    "steps": [
+      {
+        "label": "Extract the visible fields",
+        "detail": "Two lines show 12.00 and 8.00 in the same currency. The printed total is 22.00. No other field has yet been verified."
+      },
+      {
+        "label": "Recover a missing line",
+        "detail": "A targeted crop shows a 2.00 tax line. The recomputed total now agrees with the printed amount."
+      },
+      {
+        "label": "Accept the reviewed record",
+        "detail": "A reviewer confirms the original fields. Save one record under the document operation key. No payment is initiated."
+      }
+    ],
+    "tradeoff": "Matching arithmetic cannot prove supplier identity or document authenticity. Keep those checks separate and route uncertainty to the appropriate owner.",
+    "source": "https://json-schema.org/understanding-json-schema/reference/object",
+    "sourceTitle": "JSON Schema · Object validation",
+    "sections": [
+      {
+        "title": "Evaluate by field",
+        "note": "Report exact matches on currency and totals, source-region accuracy and review rate. Whole-document success requires every mandatory field to pass.",
+        "url": "https://json-schema.org/understanding-json-schema/reference/object"
+      },
+      {
+        "title": "Limit collection",
+        "note": "Retain only the required pages and fields under a documented policy. Apply it to temporary crops and traces as well as originals.",
+        "url": "https://docs.langchain.com/oss/python/langgraph/interrupts"
+      }
+    ],
+    "related": [
+      "ai-approvals",
+      "ai-recovery"
+    ],
+    "designBrief": {
+      "requirements": "Create a reviewed invoice record with evidence for every required field. Stop for conflicting totals and never transfer funds from this workflow.",
+      "api": "POST /reviews accepts an upload reference and operation ID. GET /reviews/{id} reports extraction, review, rejection or recorded state and any missing evidence.",
+      "data": "Bind source digest, page regions, amounts in minor units, currency, reviewer decision and operation ID to an immutable proposal revision.",
+      "path": "Load permitted pages, extract fields, validate arithmetic and request a crop for uncertain lines. Pause for review and conditionally commit the exact approved version.",
+      "scale": "At 600 invoices/hour averaging three pages, the first pass processes 1,800 pages/hour. If 10% require one extra crop, add 60 crop requests/hour.",
+      "recovery": "Resume from persisted evidence after a worker failure. Resolve unknown writes by operation ID. A corrected document creates a new proposal and invalidates prior approval."
+    }
+  }
+]

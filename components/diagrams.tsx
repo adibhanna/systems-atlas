@@ -42,6 +42,7 @@ const copper: Metals = {
   inset: "#fff0dc",
 };
 const trackMetal = {
+  "agentic-system-design": cobalt,
   "ai-engineering": {
     rim: "#8d3556",
     top: "#f9d3df",

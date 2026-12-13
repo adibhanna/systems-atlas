@@ -1,12 +1,14 @@
 import type { TopicCard, Track } from "./types";
 
+// A suggested route for readers taking all seven courses. Each one also stands alone.
 export const collectionIds: Track[] = [
+  "fundamentals",
+  "design-patterns",
   "patterns",
   "reliability",
-  "fundamentals",
   "system-design",
   "ai-engineering",
-  "design-patterns",
+  "agentic-system-design",
 ];
 
 type Part = {
@@ -27,59 +29,111 @@ export const collections: Record<Track, Collection> = {
   "ai-engineering": {
     title: "AI Engineering",
     description:
-      "Learn how models work, ground answers in evidence and design agents that can recover from failure.",
+      "Start with a support queue. Learn to train, ground, evaluate and operate an assistant that can answer from current evidence.",
     introduction:
-      "Start with a prediction you can calculate by hand. Follow it through training, retrieval and deployment. Then design an agent that can use tools, ask for approval and recover after a crash.",
+      "Turn a two-person review desk into a working support assistant. Build a baseline, read a model from the inside, connect trustworthy information and prove that a release helps. Then adapt the service to voice, images and product search.",
     firstLesson: "ai-framing",
     parts: [
       {
-        title: "Learning from data",
         anchor: "learning",
+        title: "Start with a support queue",
         introduction:
-          "Choose a baseline, separate training and test examples, follow a gradient and tune a decision threshold.",
-        orders: [1, 2, 3, 4, 5],
+          "Two reviewers can handle twenty tickets before noon. Define success, collect honest examples and see what a simple model can earn at that limit.",
+        orders: [1, 2, 3, 4, 5, 6, 7, 8],
       },
       {
-        title: "Inside a language model",
         anchor: "models",
+        title: "Build a language model",
         introduction:
-          "Turn text into token IDs and vectors, mix information with attention and sample a continuation.",
-        orders: [6, 7, 8, 9, 10],
+          "The queue can prioritize a ticket. To read its contents, follow the words through tokenization, attention and prediction, then train the model and check its output.",
+        orders: [9, 10, 11, 12, 13, 14],
       },
       {
-        title: "Building with models",
         anchor: "applications",
+        title: "Choose and adapt a model",
         introduction:
-          "Select a model, design the input and output contract, budget context and decide when to adapt weights.",
-        orders: [11, 12, 13, 14, 15, 16],
+          "Select a model to draft a response, constrain the output and improve it only where a measured failure warrants the work.",
+        orders: [15, 16, 17, 18, 19, 20, 21],
       },
       {
-        title: "Retrieval and tools",
         anchor: "retrieval",
+        title: "Retrieve the policy with RAG",
         introduction:
-          "Turn a document into searchable evidence, verify a generated answer and give the model carefully scoped tools.",
-        orders: [17, 18, 19, 20, 21, 22],
+          "Drafts need current facts. Budget space, index the policy library, locate exceptions, compose the input and verify every answer against the right revision.",
+        orders: [22, 23, 24, 25, 26, 27, 28, 29],
       },
       {
-        title: "Production AI",
+        anchor: "tools",
+        title: "Connect live tools safely",
+        introduction:
+          "The handbook cannot tell us whether a package shipped. Add a constrained lookup, protect private fields and test how the assistant handles untrusted input.",
+        orders: [30, 31, 32],
+      },
+      {
+        anchor: "evaluation",
+        title: "Prove the change with evals",
+        introduction:
+          "Replay the same tickets, grade the results and the actions independently, and decide whether the evidence justifies a release.",
+        orders: [33, 34, 35],
+      },
+      {
         anchor: "production",
+        title: "Serve and operate the assistant",
         introduction:
-          "Measure regressions, protect private data, schedule inference, estimate cost and roll back a failing release.",
-        orders: [23, 24, 25, 26, 27, 28],
+          "Size inference, budget queues and review costs, version the complete system, then monitor and release a reversible change.",
+        orders: [36, 37, 38, 39, 40, 41, 42],
       },
       {
-        title: "Agentic System Design",
-        anchor: "agentic-system-design",
+        anchor: "channels",
+        title: "Extend to voice and search",
         introduction:
-          "Explore eight architectures. Follow the normal path and a failure through the controller, memory, tool gateway, approval queue and cooperating workers.",
-        orders: [29, 30, 31, 32, 33, 34, 35, 36],
+          "Customers now send photos and voice notes. Preserve their intent as you change how inputs arrive and which results the system ranks.",
+        orders: [43, 44, 45],
       },
       {
-        title: "End-to-end case studies",
         anchor: "cases",
+        title: "Put the whole system together",
         introduction:
-          "Bring the pieces together. Inspect system maps, request sequences, data contracts and recovery plans for four production scenarios.",
-        orders: [37, 38, 39, 40],
+          "Assemble three connected services for support. Check their interfaces, capacity, recovery plans and what happens when evidence changes.",
+        orders: [46, 47, 48],
+      },
+    ],
+  },
+  "agentic-system-design": {
+    title: "Agentic System Design",
+    description:
+      "Build an agent that can use tools, pause for review and recover when a reply disappears.",
+    introduction:
+      "Start with a workflow for reviewing one invoice. Give the model a limited set of decisions, build a harness around it and make the resulting job recoverable. Finish with an end-to-end review service.",
+    firstLesson: "ai-agents",
+    parts: [
+      {
+        anchor: "agent-loop",
+        title: "Choose the right runtime",
+        introduction:
+          "Compare a workflow with an agent. Define who can select a tool, how calls cross a protocol boundary and what evidence ends a run.",
+        orders: [1, 2, 3, 4],
+      },
+      {
+        anchor: "agent-state",
+        title: "Make the run durable",
+        introduction:
+          "Keep the job alive across restarts. Separate trusted state from model memory and require authority for each proposed change.",
+        orders: [5, 6, 7, 8],
+      },
+      {
+        anchor: "agent-recovery",
+        title: "Recover, coordinate and verify",
+        introduction:
+          "Reconcile uncertain writes, delegate independent checks and measure the actual effects of the run.",
+        orders: [9, 10, 11],
+      },
+      {
+        anchor: "agent-project",
+        title: "Build a review agent",
+        introduction:
+          "Put the controller, durable state and human approval path together in an end-to-end document review service.",
+        orders: [12],
       },
     ],
   },
@@ -253,19 +307,19 @@ export const collections: Record<Track, Collection> = {
       "Build an intuition for the algorithms, queues, and memory beneath everyday software.",
     introduction:
       "Use small inputs you can follow by hand. Predict the next state, move the example forward, and see which details matter when the same idea runs at a larger scale.",
-    firstLesson: "load-balancing",
+    firstLesson: "turing-machines",
     parts: [
+      {
+        title: "Build a searchable index",
+        introduction:
+          "Specify a computation and measure its growth. Choose a layout, handle collisions, avoid unnecessary lookups and retain a representative sample.",
+        orders: [4, 2, 7, 6, 5, 3],
+      },
       {
         title: "Requests in motion",
         introduction:
           "Follow a request from the balancer into a queue. See what changes when a client retries or a worker becomes unavailable.",
-        orders: [1, 8, 9, 12],
-      },
-      {
-        title: "Computing with limited space",
-        introduction:
-          "Count the work an algorithm performs, sample a stream, and see how compact representations trade exact answers for space.",
-        orders: [2, 3, 4, 5, 6, 7],
+        orders: [8, 1, 9, 12],
       },
       {
         title: "Inside model inference",
@@ -288,7 +342,11 @@ export function collectionParts(id: Track, cards: TopicCard[]) {
 }
 
 export function collectionPlate(id: Track) {
-  if (id === "ai-engineering" || id === "design-patterns")
+  if (
+    id === "ai-engineering" ||
+    id === "agentic-system-design" ||
+    id === "design-patterns"
+  )
     return "/plates/" + id + ".svg";
   return id === "system-design"
     ? "/plates/request-path.svg"

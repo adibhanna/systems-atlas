@@ -1,0 +1,1238 @@
+{
+  "leader-and-followers": {
+    "title": "Give one replica the pen",
+    "prompt": "Three replicas serve a shared notebook. Two clients edit page P at once. Decide who may assign revision numbers, what followers can do and what must be true before reporting success.",
+    "artifact": "A writes · B and C follow\nP@7 → P@8 → P@9",
+    "explanation": "Route both edits through A. It checks each expected revision in order and rejects a conflicting stale edit. This establishes one ordering authority while A is legitimately in charge. Next the followers need a precise history to reproduce."
+  },
+  "replicated-log": {
+    "title": "Replicate commands in order",
+    "prompt": "A records two operations for a page. B receives the second operation first. Decide whether B can safely expose the later revision.",
+    "artifact": "41  create P\n42  append “hello”",
+    "explanation": "Hold or reject entry 42 until entry 41 and its predecessors match. A follower cannot reconstruct a page from its revision number alone. Send any missing prefix and apply committed entries deterministically. Now consider a restart between acceptance and application."
+  },
+  "write-ahead-log": {
+    "title": "Survive an abrupt restart",
+    "prompt": "A writes entry 42 and acknowledges local persistence. Power fails before the page is updated. Design a recovery check for the next process.",
+    "artifact": "durable log through 42\npage checkpoint through 41",
+    "explanation": "Validate record boundaries and checksums. Load the checkpoint, then replay committed operations beyond its applied position. A local flush proves local durability under the storage contract. Cluster commitment requires additional evidence. Growing logs now need manageable files."
+  },
+  "segmented-log": {
+    "title": "Rotate without renumbering",
+    "prompt": "The active notebook segment covers offsets 1 through 100. Add another edit while a reader is still scanning offset 86. Identify the file each operation uses.",
+    "artifact": "000001.log  sealed  1–100\n000101.log  active  101…",
+    "explanation": "Keep the old file readable and publish the new segment only after its metadata is recoverable. Locate offset 86 by the greatest base offset at or below it. Segment boundaries are physical. Replication progress still uses one logical sequence."
+  },
+  "high-water-mark": {
+    "title": "Choose a visible prefix",
+    "prompt": "Assume this exercise commits a contiguous prefix only after the leader and at least one follower durably match it. A has 104, B has 102 and C has 99. Which offset can be exposed?",
+    "artifact": "A 104   B 102   C 99\ncommitted through 102",
+    "explanation": "Two copies contain every entry through 102 under the stated matching-prefix rule. Entries 103 and 104 remain provisional. A protocol with term restrictions must check them too. Visibility is separate from the question of when an old segment may disappear."
+  },
+  "low-water-mark": {
+    "title": "Release a sealed segment",
+    "prompt": "C is rebuilding from a snapshot through 90. A and B have committed 102. Can the file ending at 100 be deleted while C still needs offset 91?",
+    "artifact": "oldest needed = 91\nfile end = 100 → retain",
+    "explanation": "A consumer or recovering replica may still depend on records below the visible prefix. Advance its recoverable snapshot through 100 or preserve another catch-up source before removing the file. Establish exactly which readers participate in the retention guarantee."
+  },
+  "follower-reads": {
+    "title": "Carry a read fence",
+    "prompt": "The client has observed revision 102. Its next read goes to C, which has only applied through 99. Specify what the client should see.",
+    "artifact": "minimum applied = 102\nC = 99 → wait or redirect",
+    "explanation": "Attach a minimum revision in the correct history. C can serve once it has applied the required committed prefix. Otherwise wait within a deadline or route to a suitable replica. This protects the client’s observation without establishing global linearizability."
+  },
+  "heartbeat": {
+    "title": "Interpret a missing heartbeat",
+    "prompt": "B has missed three pings from A while C continues receiving them. Decide what B can conclude and which action would be unsafe.",
+    "artifact": "B suspects A\nC still hears A",
+    "explanation": "B has local evidence of delay, partition or failure. It may initiate an election under the protocol, but declaring itself writer immediately would allow two writers. The next step defines which group can authorize a change."
+  },
+  "majority-quorum": {
+    "title": "Prove intersection on paper",
+    "prompt": "Expand the notebook to five voters. A network split leaves three on one side and two on the other. Draw the smallest two election sets and find their intersection.",
+    "artifact": "{A,B,C} ∩ {C,D,E} = {C}\n3 + 3 − 5 = 1",
+    "explanation": "Any two majorities overlap in at least one voter. This helps only if that voter remembers and obeys the voting rules. The smaller side cannot authorize a new leader under this configuration. Membership changes need their own safe transition."
+  },
+  "generation-clock": {
+    "title": "Fence the former writer",
+    "prompt": "A returns with delayed work from generation 8 after C wins generation 9. A shared snapshot store receives C’s write first. Decide how to handle A’s request.",
+    "artifact": "store.maxGeneration = 9\nrequest.generation = 8 → reject",
+    "explanation": "The resource checks the generation and updates its remembered maximum atomically with the operation. Giving C a number is insufficient if the store ignores it. A new coordinator must also recover any value already chosen for an unfinished slot."
+  },
+  "paxos": {
+    "title": "Recover an unfinished slot",
+    "prompt": "For one page-log slot, a proposer receives promises from a majority. One reply reports ballot 4 with value X and another ballot 6 with value Y. What can the proposer request in its higher ballot?",
+    "artifact": "prepare 9 → promises\nhighest accepted 6:Y → propose Y",
+    "explanation": "Select the highest accepted ballot reported in that successful prepare quorum. This preserves the possibility that a value was already chosen. A fresh arbitrary edit could violate the single-value guarantee. Repeat the agreement mechanism for the metadata that selects page owners."
+  },
+  "consistent-core": {
+    "title": "Keep agreement focused",
+    "prompt": "The team proposes running every page read through the five voters. Identify a smaller set of facts that must be coordinated globally.",
+    "artifact": "core → partition map, owner, generation\nreplicas → page data",
+    "explanation": "Store versioned ownership in the agreed core. Page reads and writes follow the appropriate data protocol with fencing. Cache the map only with a refresh path on rejection. This keeps ordinary traffic off the metadata quorum while making authority explicit."
+  },
+  "lease": {
+    "title": "Expire authority carefully",
+    "prompt": "A pause freezes a worker holding a ten-second lease. It resumes after fifteen seconds with a buffered snapshot write. Decide whether it may send that operation as current.",
+    "artifact": "lease expired → reacquire\nold generation → reject at store",
+    "explanation": "Require fresh authority and fence the resource. A lease design also needs explicit clock and delay assumptions. The worker’s local belief before pausing cannot establish permission after resumption. Election timing must avoid synchronized contention among its replacements."
+  },
+  "emergent-leader": {
+    "title": "Break an election tie",
+    "prompt": "Three replicas repeatedly start elections together after a missed ping. Choose a way to reduce collisions without weakening the vote requirement.",
+    "artifact": "draw independent election deadlines\ncandidate → request votes → majority",
+    "explanation": "Randomize timeouts and restart them under the protocol’s rules. The earliest eligible candidate may collect votes before competitors start. Timing improves liveness. Persistent term and vote rules, membership and log eligibility still provide safety."
+  },
+  "gossip-dissemination": {
+    "title": "Spread optional information",
+    "prompt": "The notebook wants nearby replicas to discover load estimates without sending every measurement through the consensus core. Decide which fields can lag.",
+    "artifact": "gossip → load, recent contact\nagreement → owner, generation",
+    "explanation": "Peers periodically exchange versioned observations. Discard superseded reports and expire old estimates. Stale load data can cause a suboptimal route. Stale authority can permit conflicting writes, so the resource still verifies ownership independently."
+  },
+  "fixed-partitions": {
+    "title": "Find a home for a page",
+    "prompt": "Place each page into one of 256 logical buckets. Bucket 17 grows hot. Move it to another group without changing the hash used by every client.",
+    "artifact": "bucket = hash(pageId) mod 256\nmap[17] = group C at version 12",
+    "explanation": "Copy the snapshot, catch up the tail and switch the authoritative owner with a new generation. Reject or redirect requests sent using the old map. A single extremely hot page remains hot even after moving its bucket."
+  },
+  "key-range-partitions": {
+    "title": "Support ordered scans",
+    "prompt": "Readers now list all pages of one notebook by title. Compare the cost of scanning hashed page IDs with storing ordered notebook and title keys.",
+    "artifact": "(notebook, normalized title, page ID)\nrange [notes/a, notes/b)",
+    "explanation": "The ordered key turns a prefix into a range and the ID breaks ties. Range splits must preserve boundaries and ownership during movement. A single busy notebook can concentrate work, so measure skew as well as scan efficiency."
+  },
+  "versioned-value": {
+    "title": "Reject a stale edit",
+    "prompt": "Two disconnected editors start from page revision 17. One saves first, producing 18. The other submits a change with its original precondition.",
+    "artifact": "compare current = 17\nobserved 18 → conflict",
+    "explanation": "Use an atomic conditional write. Return the current revision and enough information to merge or ask the user. One linear version is enough under a single serialization point. Independent replicas require richer information about causality."
+  },
+  "lamport-clock": {
+    "title": "Order a cross-node message",
+    "prompt": "A’s logical time is 6. It increments to 7 before sending an edit. B is at 11 on receipt. Compute B’s receive timestamp and interpret it.",
+    "artifact": "send = 7\nreceive = max(11, 7) + 1 = 12",
+    "explanation": "The receive happens after the send. A smaller scalar timestamp in some unrelated history cannot prove that a message traveled between those events. We next preserve a useful connection to physical time without losing logical ordering."
+  },
+  "hybrid-clock": {
+    "title": "Handle a backward clock",
+    "prompt": "The last local hybrid timestamp is (500, 2). The physical clock reads 497 before a new local event. Keep the timestamp monotonic.",
+    "artifact": "last = (500, 2)\nnext = (500, 3)",
+    "explanation": "Retain the larger physical component and increase the logical counter. A receive event would also merge the sender’s components. Monitor skew and use explicit limits for clocks far in the future. A hybrid timestamp alone gives no bound on actual elapsed time."
+  },
+  "clock-bound-wait": {
+    "title": "Wait out uncertainty",
+    "prompt": "A service promises external ordering using a trusted clock interval. It chooses timestamp 110. The earliest possible current time is 107. Can it reply under a commit-wait rule?",
+    "artifact": "earliest = 107 → wait\nearliest = 111 → time condition met",
+    "explanation": "Wait until the lower bound is strictly beyond the chosen timestamp, in addition to completing the transaction protocol. If uncertainty grows, the latency grows. An ordinary unsynchronized wall clock cannot supply this guarantee."
+  },
+  "version-vector": {
+    "title": "Detect concurrent branches",
+    "prompt": "A page branches into two edits. Compare the counters for the same two writers and decide whether either branch includes the other.",
+    "artifact": "X = (3,1)   Y = (2,2)\nmerged context = (3,2)",
+    "explanation": "Neither vector dominates. Preserve both contents for conflict handling. The componentwise maximum summarizes observed history, but does not merge the text. A subsequent resolution records its own increment on that context."
+  },
+  "single-socket-channel": {
+    "title": "Share one connection",
+    "prompt": "A client opens separate sockets for each keystroke. Replace them with a shared channel while preserving message boundaries and a way to recover after disconnect.",
+    "artifact": "frame = length + request ID + body",
+    "explanation": "TCP provides an ordered byte stream. Parse partial and combined reads using a bounded frame length. Associate outstanding work with request IDs and treat a lost connection as an uncertain result for writes. Sharing one channel introduces a queue."
+  },
+  "request-batch": {
+    "title": "Set a batch deadline",
+    "prompt": "The client submits 20 edits per second on average. A batch flushes at ten edits or after 25 ms from its first entry. Which condition dominates for evenly spaced traffic?",
+    "artifact": "interarrival = 50 ms\nfirst edit flushes at 25 ms",
+    "explanation": "At that rate another edit normally arrives after the timer fires. Bursts can still form fuller batches. Measure time waiting to batch separately from transmission and persistence. Batching reduces fixed costs only when enough work arrives together."
+  },
+  "request-pipeline": {
+    "title": "Overlap independent reads",
+    "prompt": "Each page read takes a 40 ms round trip. Allow four independent requests in flight and estimate an optimistic throughput before server limits.",
+    "artifact": "4 ÷ 0.040 s = 100 reads/s",
+    "explanation": "With continuously occupied slots and negligible processing, four outstanding reads can complete about a hundred times per second. Preserve dependencies for edits requiring an earlier result. A slow ordered response can still block later work."
+  },
+  "request-waiting-list": {
+    "title": "Retire timed-out entries",
+    "prompt": "Read R7 times out at 200 ms. Its response arrives at 230 ms after another request has been issued. Prevent the delayed reply from completing the new request.",
+    "artifact": "pending.remove(R7)\nlate R7 → discard and count",
+    "explanation": "Make timeout and completion compete for one atomic removal. Use unique IDs across the connection lifetime or a connection generation. Bound pending entries and reject excess work. A timed-out write still needs outcome reconciliation."
+  },
+  "singular-update-queue": {
+    "title": "Serialize the page owner",
+    "prompt": "Two threads both read revision 20 and compute revision 21. Route edits through one owner queue and decide when to check their expected versions.",
+    "artifact": "dequeue first → commit 21\ndequeue second → compare with 21",
+    "explanation": "Perform the version check inside the serialized operation. The second edit now sees the first result and can fail cleanly. Keep the queue bounded. A single local worker still depends on cluster ownership and fencing during failover."
+  },
+  "idempotent-receiver": {
+    "title": "Make a retry recognizable",
+    "prompt": "The server saves an edit but its reply disappears. The client repeats operation E9 after reconnecting. Decide what must be stored with the page.",
+    "artifact": "(actor, E9) → intent hash, revision 22\nretry → original result",
+    "explanation": "Atomically record the operation identity, intent and result with the mutation. A matching retry receives the previous result. A different payload under that key is rejected. Retention must cover the permitted retry horizon."
+  },
+  "state-watch": {
+    "title": "Resume a change stream",
+    "prompt": "A reader has a snapshot through 22. Two edits happen while it connects to the watch. Specify the first event to request and what to do if history has expired.",
+    "artifact": "snapshot 22 → watch after 22\nhistory unavailable → resnapshot",
+    "explanation": "Use a cursor from the same history as the snapshot. Apply updates in order, tolerate duplicates and persist the applied position. If the server cannot replay the gap, start from another coherent snapshot before showing the page as current."
+  },
+  "two-phase-commit": {
+    "title": "Move a page across owners",
+    "prompt": "Moving a page changes two partitions. Both have prepared, but the coordinator fails before one learns the decision. Decide what the waiting participant can do.",
+    "artifact": "prepared ≠ committed\nresolve from durable decision",
+    "explanation": "A prepared participant must preserve its promise and consult the recovery protocol. A local timeout is insufficient evidence for abort. Write a durable coordinator decision, retry delivery and expose an operation status for clients. Now test the full notebook under failure."
+  },
+  "security-and-reliability": {
+    "title": "Define two promises",
+    "prompt": "A shared document service lets schools publish notices to families. Write one availability promise and one access rule. Decide whether either can be exchanged for the other during an outage.",
+    "artifact": "Goal · 99.9% successful authorized reads\nRule · no cross-school disclosure",
+    "explanation": "Count legitimate requests separately from expected denials. A service that returns private files to everyone can look highly available while violating its purpose. Assign an owner to both promises and document how each is measured."
+  },
+  "understanding-adversaries": {
+    "title": "Map who could be harmed",
+    "prompt": "A teacher, a parent and an operations engineer can each initiate a request. Sketch the assets and trust boundaries for reading a private draft. Include accidental misuse as well as deliberate abuse.",
+    "artifact": "asset → draft and audience\nboundary → school membership check",
+    "explanation": "A signed-in parent can still belong to another school. Identify the responsible service for membership, object ownership and publication status. Write a negative test for every actor who should never receive a draft."
+  },
+  "safe-proxies": {
+    "title": "Trace a delegated request",
+    "prompt": "A support engineer investigates a failed publication on behalf of a teacher. Specify how an internal service can distinguish the operator, the requesting app and the represented teacher.",
+    "artifact": "actor + delegated scope + school + expiry",
+    "explanation": "Retain the chain of authority and check it at the service that owns the record. Limit the diagnostic role to approved fields and keep an attributable audit event. A powerful internal proxy must not accidentally turn a read request into unrestricted administration."
+  },
+  "design-tradeoffs": {
+    "title": "Choose a degraded mode",
+    "prompt": "A dependency that verifies current membership is unavailable. The service also hosts explicitly public notices. Decide which operations can continue without making a new private-access decision.",
+    "artifact": "public verified copy → available\nprivate draft → temporarily unavailable",
+    "explanation": "Separate published public artifacts from restricted records. Keep sensitive operations pending when authority cannot be established. Define a clear user message and count failures against the corresponding reliability objective so the tradeoff remains visible."
+  },
+  "least-privilege": {
+    "title": "Reduce a worker’s permissions",
+    "prompt": "An image worker creates thumbnails for the notice service. List what it needs to read, where it can write and when those capabilities should end.",
+    "artifact": "read assigned source\nwrite assigned thumbnail · expires with job",
+    "explanation": "Scope the job to the intended tenant, input and output. Keep publication and membership administration outside its role. Test with fabricated records from two schools and confirm the worker cannot make an unrelated change."
+  },
+  "understandable-systems": {
+    "title": "Make the policy explainable",
+    "prompt": "A new teammate cannot tell why a draft was denied. Replace three independently maintained rule descriptions with a single decision table and a safe explanation code.",
+    "artifact": "same school + allowed role + draft → allow\notherwise → deny with recorded reason",
+    "explanation": "Keep one authoritative policy interface and test each boundary. Provide a helpful external message without disclosing private object details. Internally record the policy revision so a later investigation can reproduce the decision."
+  },
+  "designing-for-change": {
+    "title": "Change a record safely",
+    "prompt": "The service is splitting audience into two fields. Old and new applications may overlap for a week. Plan a migration that preserves the intended readers during each step.",
+    "artifact": "expand → populate → compare → switch → retire",
+    "explanation": "Write compatible data first. Compare old and new decisions on representative synthetic records. Block activation if the new interpretation broadens access unexpectedly. Remove the old representation only after rollback no longer depends on it."
+  },
+  "design-for-resilience": {
+    "title": "Lose a zone",
+    "prompt": "Three zones each handle 600 reads per second at the tested latency target. The busy hour reaches 1,100. Estimate the spare capacity after one zone is lost.",
+    "artifact": "2 × 600 − 1,100 = 100 reads/s",
+    "explanation": "The surviving pair has little margin for retries and cold caches. Load-test the failover route with actual dependency limits. Shed optional thumbnail generation before core publication and avoid a retry surge."
+  },
+  "design-for-recovery": {
+    "title": "Recover a consistent audience",
+    "prompt": "Last night’s backup contains a notice whose audience changed this morning. Decide what must be reconciled before the restored service can send messages.",
+    "artifact": "restore content → reconcile current permissions\nverify outbox → reopen delivery",
+    "explanation": "Restore into isolation. Apply current access changes and suppression records before reactivating delivery. Compare the outgoing queue with the durable delivery ledger. A readable backup is only one part of a safe recovery."
+  },
+  "denial-of-service-defense": {
+    "title": "Protect the essential path",
+    "prompt": "A burst of image requests consumes most workers. Establish how to preserve authorized notice reads without letting any single tenant monopolize the remaining capacity.",
+    "artifact": "separate work pools + fair limits\ndefer optional image jobs",
+    "explanation": "Reserve a tested share for essential work and place hard bounds on queues. Return a clear retry signal for deferred operations. Monitor rejected legitimate requests per tenant so the controls do not silently exclude a smaller school."
+  },
+  "operating-a-certificate-authority": {
+    "title": "Practice a certificate rollover",
+    "prompt": "A service identity certificate will expire during the term. List the owners of issuance, deployment and client trust. Identify what a successful rehearsal proves.",
+    "artifact": "new trust ready → rotate identity → verify clients\nretire old trust after overlap",
+    "explanation": "Exercise the sequence in an isolated test environment. Inspect actual client connectivity, expiration alerts and the rollback plan. Document emergency revocation separately because scheduled overlap may be inappropriate after compromise."
+  },
+  "writing-secure-code": {
+    "title": "Encode a safe default",
+    "prompt": "A developer adds an optional audience field. Specify the behavior when it is absent, malformed or contains an unknown school identifier.",
+    "artifact": "missing or invalid audience → no publication",
+    "explanation": "Fail validation before creating a publishable record. Require an intentional public designation and an explicit tenant for restricted content. Make the safe path easy for other callers to reuse and include the reason in developer-facing documentation."
+  },
+  "testing-code": {
+    "title": "Build the regression suite",
+    "prompt": "Create a tiny synthetic fixture with schools A and B, two reviewers and one public notice. Which cases must remain true across a schema change?",
+    "artifact": "A reviewer reads A draft · allow\nB reviewer reads A draft · deny\npublished public notice · allow",
+    "explanation": "Test the same behavior at the policy interface and the end-to-end API. Include unavailable membership, revocation and retry cases. Confirm a failure cannot leave a queued notification behind after a rejected publication."
+  },
+  "deploying-code": {
+    "title": "Ship a traceable release",
+    "prompt": "The candidate passes the policy suite. Define the evidence required to promote the artifact and which observations should stop the rollout.",
+    "artifact": "reviewed source → verified build → canary\npolicy disagreement → halt",
+    "explanation": "Use the tested artifact identity across environments. Compare authorization outcomes and reliability by tenant. Stop immediately for a confirmed privacy violation even if aggregate latency improves. Preserve a compatible rollback target."
+  },
+  "investigating-systems": {
+    "title": "Reconstruct one failure",
+    "prompt": "A family reports a missing notice. Identify the minimum records needed to distinguish access denial, publication failure and delivery delay.",
+    "artifact": "request ID → policy version → publication ID\npublication ID → delivery status",
+    "explanation": "Use stable correlation IDs and time bounds. Look for a durable publication decision before inspecting delivery. Keep private message bodies out of routine logs. Escalate access to sensitive evidence through the appropriate review process."
+  },
+  "disaster-planning": {
+    "title": "Rehearse a regional loss",
+    "prompt": "A regional incident begins during morning announcements. The recovery objective is 45 minutes with at most five minutes of lost updates. Define two separate measurements.",
+    "artifact": "recovery time ≤ 45 min\nunrecoverable interval ≤ 5 min",
+    "explanation": "Measure elapsed time from disruption to a verified service. Compare the last recoverable record to the pre-incident stream. Run the rehearsal with realistic dependencies, restored permissions and a disabled outbound queue until validation completes."
+  },
+  "crisis-management": {
+    "title": "Assign incident roles",
+    "prompt": "A rollout increases failures across schools. Separate coordination, investigation and communication. Write the first update while the underlying cause is still uncertain.",
+    "artifact": "lead → decision log\noperations → mitigation\ncommunications → impact and next update",
+    "explanation": "State the observed impact, what actions are underway and when the next update will come. Keep guesses labeled as hypotheses. Give a specific operator authority to pause the rollout and record what changed."
+  },
+  "recovery-and-aftermath": {
+    "title": "Restore with evidence",
+    "prompt": "A rollback returns request latency to normal. Some notices remain queued. Decide which checks are needed before declaring recovery.",
+    "artifact": "verify reads + privacy fixtures\ndrain unique pending deliveries\nconfirm user outcomes",
+    "explanation": "Check the backlog age and duplicate rate separately from HTTP success. Reconcile uncertain deliveries before replay. Confirm both promises with representative users, then document contributing conditions and assign owners for follow-up actions."
+  },
+  "the-chrome-security-team": {
+    "title": "Create a review handoff",
+    "prompt": "A feature team brings a new audience editor to the security team. Design a review request that gives specialists enough information to make a useful decision.",
+    "artifact": "decision sought + data flow + changed boundary\nknown tests + recovery owner",
+    "explanation": "Include a concrete failure example and the smallest change that alters policy. Distinguish advice from formal release authority. Record the decision and turn reusable guidance into a test or shared interface for the next team."
+  },
+  "roles-and-responsibilities": {
+    "title": "Close the ownership gap",
+    "prompt": "A recovery exercise depends on a team outside the service’s on-call rotation. Specify who maintains the dependency and who can make a time-critical decision.",
+    "artifact": "service lead · accountable\ndependency team · restore and verify\nbackup owner · named and reachable",
+    "explanation": "A responsibility list is useful only when people have access, training and time to act. Rehearse the handoff, including an unavailable primary owner. Track failures as engineering work with a due date."
+  },
+  "a-culture-of-security-and-reliability": {
+    "title": "Make near misses useful",
+    "prompt": "A reviewer caught an unintended audience expansion before deployment. Convert the near miss into an improvement that survives the next staffing change.",
+    "artifact": "report → shared fixture → release gate\nowner + verification date",
+    "explanation": "Recognize the report and explain the mechanism without assigning personal blame. Add a failing regression test before the fix. Confirm the release pipeline actually runs it and review whether other services reuse the same unsafe assumption."
+  },
+  "disaster-risk-assessment-matrix": {
+    "title": "Prioritize the next rehearsal",
+    "prompt": "Compare a common image-processing delay with a rare failure to restore school membership. State likely impact, uncertainty and the next investment before assigning colors to a matrix.",
+    "artifact": "frequent delay → capacity test\nsevere access risk → isolated restore drill",
+    "explanation": "Treat ordinal scores as prioritization aids. A severe privacy consequence can warrant action even when frequency is uncertain. Review the assumptions with owners and update the plan after the drill. The final exercise combines the promises under one incident."
+  },
+  "bringing-security-and-reliability-together": {
+    "title": "Review the system as one whole",
+    "prompt": "Return to the original promises. Identify a change that improves reliability but could undermine access control if implemented carelessly. Specify an acceptance test for both properties.",
+    "artifact": "faster cached reads + timely revocation\ntest availability during membership changes",
+    "explanation": "Measure cache availability with realistic load and separately verify revocation behavior. Select a safe fallback when the access decision is uncertain. The remaining question is which disaster scenario deserves the next rehearsal."
+  },
+  "load-balancing": {
+    "title": "Route the next request",
+    "prompt": "The search service has two workers. One has two long tasks and the other has five short ones. Decide what information a load balancer needs before assigning a new query.",
+    "artifact": "A · 2 × 90 ms = 180 ms\nB · 5 × 10 ms = 50 ms",
+    "explanation": "Under a simple serial model B finishes first. Connection count alone hides service time. Use observed queue delay and measured request costs, then check how uneven work changes tail latency."
+  },
+  "big-o": {
+    "title": "Set a growth budget",
+    "prompt": "Search begins as a scan of 1,024 sorted titles. Estimate the work after growing to 1,048,576 titles. Compare a full scan with repeatedly halving the remaining range.",
+    "artifact": "scan growth · 1,024×\nhalving steps · about 10 → 20",
+    "explanation": "Binary search gains its advantage from ordering and efficient random access. Count comparisons separately from memory access and string cost. The representation chosen next will affect whether that advantage survives real workloads."
+  },
+  "reservoir-sampling": {
+    "title": "Keep a representative sample",
+    "prompt": "Only three slow-query traces fit in memory. After seeing 100 eligible requests, decide whether request 101 belongs in the sample and which previous item it displaces.",
+    "artifact": "admit with probability 3/101\nreplace one of three uniformly",
+    "explanation": "A retained earlier item survives with probability 100/101. Its prior inclusion probability was 3/100, yielding 3/101 after the update. The stream need not fit in memory. Keep the sampling population explicit when interpreting the result."
+  },
+  "turing-machines": {
+    "title": "Specify what search computes",
+    "prompt": "Before coding, define a tiny machine that scans a finite tape for a separator marking a complete request. What happens when it reaches a blank first?",
+    "artifact": "separator → accept\nordinary symbol → move right\nblank → reject",
+    "explanation": "List a transition for every symbol in the scanning state. A finite encoded request reaches an answer because each step moves toward its end. Real network input needs a length bound or timeout. A computation model alone gives no latency guarantee."
+  },
+  "bloom-filters": {
+    "title": "Avoid an unnecessary disk read",
+    "prompt": "A query checks for an absent document before touching a slow store. Decide which filter answer can safely skip the lookup and what must hold for recent inserts.",
+    "artifact": "any required bit clear → absent in filter\nall set → consult exact store",
+    "explanation": "Use the shortcut only for the set represented by a complete, current filter. A missing update can hide a document even though the filter algorithm has no false negatives for inserted items. Measure stale-filter behavior separately from false positives."
+  },
+  "hashing": {
+    "title": "Resolve collisions explicitly",
+    "prompt": "Map integer IDs 17 and 25 into eight buckets with remainder arithmetic. Both land in the same bucket. Specify how the index tells their records apart.",
+    "artifact": "17 mod 8 = 1\n25 mod 8 = 1",
+    "explanation": "Keep the original keys and compare them inside a bucket or probe sequence. A hash value is a location hint. Size the table to bound expected probes and monitor skew as the catalog grows."
+  },
+  "memory-allocation": {
+    "title": "Choose a storage layout",
+    "prompt": "A batch contains 1,000 title references of eight bytes each. Compare a contiguous array with a linked representation that adds an eight-byte next pointer per entry.",
+    "artifact": "array · 8,000 bytes\nlinked payload + pointers · 16,000 bytes",
+    "explanation": "These totals exclude allocator metadata, padding and the titles themselves. Measure locality when scanning and the cost of growing the array. Reserve bounded capacity for outstanding requests before the service starts accepting traffic."
+  },
+  "queueing": {
+    "title": "Estimate work in the system",
+    "prompt": "The service completes 120 searches per second. A search spends 0.25 seconds in the system on average. Estimate the number of unfinished requests at an arbitrary time.",
+    "artifact": "L = 120 × 0.25 = 30",
+    "explanation": "Little’s law relates long-run averages for a stable population. The thirty include waiting and running requests. It is not a safe queue limit or a percentile. During overload watch arrivals and completions separately."
+  },
+  "retries": {
+    "title": "Limit retry traffic",
+    "prompt": "The initial request rate is 120 per second. One in five requests retries exactly once during a transient slowdown. Estimate the offered rate if the same fraction persists.",
+    "artifact": "120 + 0.2 × 120 = 144 attempts/s",
+    "explanation": "Compare 144 with measured service capacity. If retries add load precisely when workers slow, the simple estimate becomes optimistic. Bound attempts and elapsed time, add jitter and retry only operations whose effects can be handled safely."
+  },
+  "prompt-caching": {
+    "title": "Reuse a shared prefix",
+    "prompt": "A query assistant includes a long, stable index description before user-specific text. Compare two consecutive requests that differ only in their final question.",
+    "artifact": "same eligible prefix → reuse computation\ndifferent suffix → process new tokens",
+    "explanation": "Preserve tenant boundaries and version the prompt template. A prefix hit saves work while the retained positions still count toward the context budget. Measure time to first token and the fraction of eligible prefix tokens reused."
+  },
+  "quantization": {
+    "title": "Budget a smaller model",
+    "prompt": "The assistant has a billion parameters. Estimate raw storage at 16 bits and four bits per parameter. Identify the memory that neither estimate includes.",
+    "artifact": "16 bits · 2 GB\n4 bits · 0.5 GB, before overhead",
+    "explanation": "Include scales, packing, runtime buffers, activations and cached attention state in the real budget. Compare output quality and measured latency on difficult title queries. The final exercise asks which optimization improves the entire service."
+  },
+  "kubernetes-probes": {
+    "title": "Stop routing to a cold index",
+    "prompt": "A worker starts its process immediately but needs 40 seconds to load the title index. Decide when the balancer can send traffic and when a restart would help.",
+    "artifact": "startup → index initialized\nready → can serve\nlive → process can progress",
+    "explanation": "Do not restart a healthy process just because a shared dependency is slow. Use readiness to remove a temporarily incapable worker and reserve liveness failures for conditions a restart can repair. Check capacity while workers warm up."
+  },
+  "design-requirements": {
+    "title": "Choose the design promise",
+    "prompt": "A venue asks for a booking service. Define what a successful reservation means before selecting components. Identify an observable user outcome and one condition that must never be violated.",
+    "artifact": "one active owner per show and seat\naccepted reservation → durable reference",
+    "explanation": "Separate browsing from claiming inventory. A stale seating chart can be corrected at checkout. A duplicate confirmed seat violates the core promise. This distinction determines where later capacity and consistency decisions matter."
+  },
+  "design-capacity": {
+    "title": "Size the opening rush",
+    "prompt": "A sale attracts 60,000 visitors in one minute. Each issues four browsing requests and one in ten attempts a hold. Estimate the average rates during that minute and a threefold burst.",
+    "artifact": "browse · 4,000/s → 12,000/s\nholds · 100/s → 300/s",
+    "explanation": "Estimate the paths independently. A cache can absorb much of the browsing traffic while operations on the last few seats still serialize. Include connection and storage limits when validating the burst in a load test."
+  },
+  "design-latency": {
+    "title": "Allocate the checkout deadline",
+    "prompt": "A hold must return within an illustrative 500 ms budget. Reserve 80 ms for the network, 70 for authentication, 200 for inventory and 50 for serialization. How much is left?",
+    "artifact": "500 − 80 − 70 − 200 − 50 = 100 ms",
+    "explanation": "Use the remaining allowance for queueing and variation. Pass the remaining deadline to dependencies and measure the joint distribution on real traces. Adding independent component percentiles does not produce a reliable end-to-end percentile."
+  },
+  "design-boundaries": {
+    "title": "Locate the authority",
+    "prompt": "Assign one component responsibility for deciding whether a seat can be held. List which services may display derived information without changing that decision.",
+    "artifact": "inventory → holds and confirmations\ncatalog → browsing\nnotifications → receipts",
+    "explanation": "Inventory owns the unique transition. The catalog can show a stale view if checkout validates against inventory. A receipt failure must not turn a confirmed booking back into an available seat."
+  },
+  "design-api-contracts": {
+    "title": "Define a retryable hold",
+    "prompt": "A customer clicks twice and then refreshes after losing the response. Design the request and a way to resolve the result without creating another reservation.",
+    "artifact": "POST /shows/7/holds\nseat=B12, operation=K9\nGET /operations/K9",
+    "explanation": "Scope the operation key to the caller and normalized intent. Store the result with the transition. Return the existing hold on matching retries and reject a conflicting payload. Define how expired holds appear in later status reads."
+  },
+  "design-request-routing": {
+    "title": "Direct a hot request",
+    "prompt": "The seat map is globally popular but inventory has a home region. Describe where a browse request may terminate and how a hold reaches the authoritative owner.",
+    "artifact": "map → regional reader\nhold → owner directory → primary",
+    "explanation": "Treat the route as a hint. The receiver verifies the current ownership generation before changing state. Redirect stale mappings within a deadline and prevent forwarding loops during movements."
+  },
+  "design-caching": {
+    "title": "Bound seat-map staleness",
+    "prompt": "The map receives 12,000 reads per second at peak. At a 97% hit ratio, estimate origin traffic. Decide what a cache hit may promise about seat availability.",
+    "artifact": "12,000 × 0.03 = 360 origin reads/s",
+    "explanation": "Display the map as a recent observation. Validate availability when acquiring the hold. Protect the origin against a synchronized expiry and separate public layouts from user-specific reservations."
+  },
+  "design-rate-limiting": {
+    "title": "Protect scarce writes",
+    "prompt": "Inventory handles 300 attempts per second under target latency. Traffic rises to 500 for ten seconds. Quantify excess attempts if capacity stays constant.",
+    "artifact": "(500 − 300) × 10 = 2,000 attempts",
+    "explanation": "A growing queue converts overload into timeouts. Limit admission, give clients clear retry guidance and preserve capacity for status checks. Apply fair rules across callers so one burst cannot consume every slot."
+  },
+  "design-data-models": {
+    "title": "Represent the lifecycle",
+    "prompt": "Choose a key for one seat in one performance. Record the owner, hold deadline, revision and operation ID needed to enforce transitions.",
+    "artifact": "(show, seat) → status, holder, expiry, revision\navailable → held → confirmed",
+    "explanation": "Use the authoritative clock and a conditional transition for expiration. A late cleanup worker must compare the current hold identity before freeing the seat. Keep an audit trail for disputed reservations."
+  },
+  "design-indexes": {
+    "title": "Index the two expensive queries",
+    "prompt": "The service needs a customer’s recent bookings and a worker needs the next expired holds. Choose an access path for each and name its write cost.",
+    "artifact": "customer, created time, booking ID\nstatus, expiry, hold ID",
+    "explanation": "Use a stable tie-breaker for pagination. Maintain the relevant indexes when a hold changes status. Measure write amplification and compare scanned rows against returned rows on a realistic skewed performance."
+  },
+  "design-sharding": {
+    "title": "Partition the hottest show",
+    "prompt": "Partitioning only by show sends every sale-day write to one owner. Divide seats into sections and identify a cost for requests spanning two sections.",
+    "artifact": "partition = show + section\nseat group crossing sections → coordinate",
+    "explanation": "A single-seat claim stays local. A party asking for adjacent seats across boundaries may require coordination or an explicit limitation. Decide what the product promises before moving a hot partition."
+  },
+  "design-consistency": {
+    "title": "Specify the user’s next read",
+    "prompt": "The user holds B12 but a local map replica still shows it available. Which read must reflect the new hold immediately?",
+    "artifact": "confirmation → owner or caught-up replica\nbrowse → bounded stale copy",
+    "explanation": "Use a version fence or an authoritative read for the customer’s hold status. A stale browse result can cause a failed attempt but must never authorize another claim."
+  },
+  "design-transactions": {
+    "title": "Resolve competing purchases",
+    "prompt": "Two customers both observe B12 as free. Specify the one storage operation that decides the winner and how the loser learns the outcome.",
+    "artifact": "change B12 only if state = available\naffected rows = 1 → held",
+    "explanation": "Check and mutate atomically, including the operation record. A separate preliminary read cannot reserve a seat. Retry a serialization failure under the same identity and return a clear conflict if ownership changed."
+  },
+  "design-messaging": {
+    "title": "Send a receipt after commitment",
+    "prompt": "A confirmation succeeds while the mail service is down. Decide how to record the obligation and which state permits acknowledging checkout.",
+    "artifact": "transaction → confirmation + outbox event\nworker → delivery by event ID",
+    "explanation": "A durable outgoing event separates the successful booking from notification delivery. Handle repeated publication at the consumer. Track unprocessed age and provide a way to reconcile missing receipts."
+  },
+  "design-workflows": {
+    "title": "Coordinate an external payment",
+    "prompt": "A payment provider accepts an authorization but the client times out before inventory is confirmed. Specify a safe next action and the response while status remains unknown.",
+    "artifact": "authorization unknown → reconcile by ID\nvalid hold → confirm or compensate",
+    "explanation": "Do not start a second independent charge. Recover the provider result, verify the same hold is still eligible and route late success to an idempotent void or refund workflow when required."
+  },
+  "design-stream-processing": {
+    "title": "Count sales by event time",
+    "prompt": "A sale at 19:59 arrives at the analytics service at 20:03. Decide which hourly bucket changes and how a corrected dashboard identifies the revision.",
+    "artifact": "event hour 19 → count +1\ndashboard revision 4 → 5",
+    "explanation": "Use the sale’s event time and deduplicate by confirmation ID. Explicitly define late-data policy and when counts become final. Financial reconciliation still uses the authoritative ledger."
+  },
+  "design-regions": {
+    "title": "Move regional ownership",
+    "prompt": "The inventory primary is unreachable. The standby lacks the last few confirmed holds. Decide what to do before another region may grant seats.",
+    "artifact": "fence old writer → establish committed history\npromote only after evidence",
+    "explanation": "A region that cannot prove which seats were sold should suspend uncertain writes. Continue serving safe public information and status where possible. Document the difference between the desired recovery time and the data-loss tolerance."
+  },
+  "design-observability": {
+    "title": "Trace a failed booking",
+    "prompt": "A customer sees a timeout after payment. Select one identifier that joins the user request, inventory check, payment record and event stream without exposing private values.",
+    "artifact": "operation K9 → hold H4 → payment P8\nconfirmation C2 → receipt E6",
+    "explanation": "Use the operation ID to correlate sanitized traces and the ledger to verify the outcome. Track unresolved status duration separately from HTTP success. An answered status request may still describe a stalled booking."
+  },
+  "design-isolation": {
+    "title": "Separate venue data",
+    "prompt": "Two venues both use show 7 and seat B12. Decide where venue identity must participate in keys and access decisions.",
+    "artifact": "venue + show + seat\nvenue + caller + operation",
+    "explanation": "Bind the tenant in trusted request context. Scope cache entries, storage constraints, background jobs and reports consistently. Test that a valid identity in one venue cannot access another venue’s booking."
+  },
+  "design-migrations": {
+    "title": "Migrate a live seat record",
+    "prompt": "A revision adds accessible seating metadata. Plan a staged change while old clients and workers remain in service.",
+    "artifact": "add nullable field → backfill → compare\nswitch readers → retire legacy format",
+    "explanation": "Keep the original representation usable during the rollback window. Validate the audience and booking rules against both formats, rate-limit the backfill and restart it from a durable progress marker."
+  },
+  "design-cost": {
+    "title": "Price the safety margin",
+    "prompt": "A peak fleet costs 90 units per hour and serves 6,000 confirmed bookings. A smaller fleet costs 70 and serves 4,000. Compare cost per confirmation.",
+    "artifact": "90 / 6,000 = 0.015\n70 / 4,000 = 0.0175",
+    "explanation": "The cheaper hourly fleet costs more per successful booking in this scenario. Check the rejected demand, latency and recovery headroom before purchasing capacity. Include external calls and support work when calculating actual unit cost."
+  },
+  "design-review": {
+    "title": "Defend the design",
+    "prompt": "Draw the full path for B12. Mark the commit point, the first observable success and the records needed after a lost reply. Choose a fault that tests the hardest promise.",
+    "artifact": "test · competing holds + lost reply\npass · one owner, one result per operation",
+    "explanation": "Run the race at peak traffic. Reconcile final seat ownership and payment outcomes with the operation ledger. Read the companion examples next and compare each independent design decision with your proposal."
+  },
+  "design-url-shortener": {
+    "title": "Share a show link",
+    "prompt": "Apply the same design process to a short public link for a performance. Decide how to allocate a unique code and what a cached redirect may continue to expose.",
+    "artifact": "code → destination + status + expiry",
+    "explanation": "Resolve collisions using an authoritative uniqueness check. Bound cache lifetimes according to how quickly a cancelled promotion must disappear. A link identifies a public resource and never confers a reservation."
+  },
+  "design-chat": {
+    "title": "Coordinate a group in chat",
+    "prompt": "A party discusses adjacent seats. A member reconnects after sending a message whose acknowledgement was lost. Preserve message identity and order in this conversation.",
+    "artifact": "conversation + client message ID\nserver sequence → resume cursor",
+    "explanation": "Deduplicate submission and return the existing sequence. Resume from a known position, detect gaps and reload deleted history according to policy. A chat message promising a seat has no authority over inventory."
+  },
+  "design-feed": {
+    "title": "Announce a new performance",
+    "prompt": "Several million followers subscribe to a performer. Decide when to fan out a show announcement and how to handle a later cancellation.",
+    "artifact": "ordinary audience → prepared inboxes\nlarge audience → merge at read",
+    "explanation": "Choose thresholds from observed fan-out cost and read frequency. Retain the authoritative status and remove or suppress cancelled events at read time even if some inbox copies remain."
+  },
+  "design-media": {
+    "title": "Deliver a trailer",
+    "prompt": "A promotion includes a video. Identify the immutable units a CDN may cache and what must happen when the owner replaces the trailer.",
+    "artifact": "versioned manifest → renditions → segments",
+    "explanation": "Publish complete segments before exposing a new manifest. Keep prior versions available for in-flight playback within policy. Measure startup and rebuffering separately from download throughput."
+  },
+  "design-search": {
+    "title": "Find accessible seats",
+    "prompt": "Search can recommend performances but its index lags inventory changes. Design the final check when a customer selects an accessible seat.",
+    "artifact": "search candidates → current eligibility → hold",
+    "explanation": "Preserve stable show and seat IDs through ranking. Recheck accessibility requirements and availability at the point of reservation. Present an understandable alternative if a match disappears."
+  },
+  "design-ticketing": {
+    "title": "Revisit the opening rush",
+    "prompt": "Run the integrated ticketing case against your original B12 promise. A hold expires while another client buys the seat and a stale payment result returns.",
+    "artifact": "compare holder + version + deadline\nlate success → reconcile and compensate",
+    "explanation": "The old workflow cannot overwrite the new owner. Preserve the payment result and trigger the specified compensation. Show a pending state until the external outcome is settled."
+  },
+  "design-ledger": {
+    "title": "Reconcile the ledger",
+    "prompt": "Represent a 25-unit booking as balanced entries and replay its event twice. Choose the uniqueness boundary and the invariant checked by reconciliation.",
+    "artifact": "operation K9 · debit 25 · credit 25\nsum of signed entries = 0",
+    "explanation": "Persist the balanced entries together with their shared operation identity. A repeated event must resolve to the existing posting. Corrections use explicit reversing entries to retain history."
+  },
+  "design-file-sync": {
+    "title": "Synchronize a venue plan",
+    "prompt": "Two staff members edit a seating plan offline. Their changes overlap. Preserve both versions before promoting either to the booking service.",
+    "artifact": "base revision 12 → edits A and B\nconflict → review → new revision",
+    "explanation": "A content hash can detect identical bytes while a version history identifies concurrent edits. Validate a merged plan against existing reservations before it becomes the live seating map."
+  },
+  "design-notifications": {
+    "title": "Deliver a change notification",
+    "prompt": "An event moves to another room. Prevent duplicate notices when a provider accepts a message but loses the response.",
+    "artifact": "event revision + recipient + channel\nattempt → uncertain → reconcile",
+    "explanation": "Verify current preferences and the latest revision before sending. Use provider status or a stable delivery key when available. Escalate an ambiguous result under a documented duplicate-risk policy."
+  },
+  "design-metrics": {
+    "title": "Measure the launch",
+    "prompt": "Match ticketing metrics with the booking ledger. Decide how to detect a gap when dashboard ingestion drops during the busiest minute.",
+    "artifact": "ledger confirmations − unique observed events\nnonzero difference → investigate",
+    "explanation": "Compare the same interval after the lateness allowance. Inspect ingestion lag and sequence gaps before concluding sales dropped. Carry this independent evidence into the final design review."
+  },
+  "ai-framing": {
+    "title": "Write a decision contract",
+    "prompt": "A support desk receives 100 requests each morning. Ten are urgent, and two specialists can review ten requests each before noon. Define a decision the team can evaluate today. What should happen to requests outside the review queue?",
+    "artifact": "unit = incoming ticket at first contact\naction = prioritize at most 20 tickets\nprimary outcome = urgent cases reviewed before noon",
+    "explanation": "Start with the existing arrival-order policy. Save each request time, whether a place was available and the eventual independent urgency label. Keep the ordinary queue moving and monitor its waiting time. A new ranking earns a trial only if it catches more urgent cases under the same staffing limit. You now need labels for requests the old policy never prioritized."
+  },
+  "ai-labels": {
+    "title": "Make a label that can be audited",
+    "prompt": "Reviewers disagree about a request that mentions a missed delivery. One sees urgent language. Another finds no immediate consequence. Decide which observable evidence defines urgency, who resolves disagreements and when a training example becomes eligible.",
+    "artifact": "cutoff = 10:00 on arrival day\nlabel = independent review of impact within 24 h\nuncertain → adjudication, never automatic negative",
+    "explanation": "Have two reviewers label a mixed sample that includes ordinary tickets. Record whether disagreement concerns policy, missing context or an ambiguous example. Resolve the first category by editing the rubric, then relabel affected rows. Preserve an audit sample outside the priority lane. Otherwise high coverage among reviewed cases could conceal urgent cases among unreviewed requests."
+  },
+  "ai-splits": {
+    "title": "Split by the unit that can leak",
+    "prompt": "One customer submits the same question by email and chat. A later reply quotes the correct answer. Design a split that estimates performance on genuinely new conversations and a separate test for future messages from existing customers.",
+    "artifact": "case group = original thread + known duplicates\ndevelopment → validation → later locked test",
+    "explanation": "Group together variants that would reveal each other’s answer. For the future-traffic test, impose a time cutoff and exclude outcomes that have not matured. Fit vocabularies and numeric transformations on development data alone. Keep two reports because new-customer generalization and returning-customer performance answer different deployment questions. Now the simplest candidate has a fair test."
+  },
+  "ai-baselines": {
+    "title": "Compare a rule with a learned ranker",
+    "prompt": "On the same 100 held-out requests, a keyword rule finds six of ten urgent tickets in twenty flags. A tree finds eight in twenty. Calculate precision and recall, then decide what additional information you need before replacing the rule.",
+    "artifact": "rule · precision 6/20 = 30%, recall 6/10 = 60%\ntree · precision 8/20 = 40%, recall 8/10 = 80%",
+    "explanation": "Both use the same queue capacity. Compare the identities of recovered and lost cases, the time taken to score and which features were available at arrival. Review small groups before trusting the aggregate. A clustering model can reveal a new complaint category for annotation but cannot establish urgency without evidence. Next define the error a learned model should minimize."
+  },
+  "ai-loss": {
+    "title": "Make the training objective observable",
+    "prompt": "Add a second prediction for how many hours a case needs. Two examples have targets 1 and 5 hours. A constant predictor starts at 1. Derive its average squared error and first update at a learning rate of 0.25.",
+    "artifact": "mean loss = (0² + 4²) / 2 = 8\nmean slope = (0 − 8) / 2 = −4\nnew estimate = 1 − 0.25 × (−4) = 2",
+    "explanation": "The updated mean loss is (1² + 3²) / 2 = 5. The best constant for squared error is the sample mean, three hours. This makes a useful sanity check before introducing features. For the binary urgency decision, use a probability objective so you can interpret a score and its gradient separately."
+  },
+  "ai-backprop": {
+    "title": "Test the sign of the gradient",
+    "prompt": "Your urgency classifier starts at probability 0.5 for every request. A positive example with x = 2 should raise its score. Compute the approximate loss on both sides of w = 0 and compare the slope with the analytic derivative.",
+    "artifact": "loss(+0.001) ≈ 0.692148\nloss(−0.001) ≈ 0.694148\ndifference / 0.002 ≈ −1",
+    "explanation": "If the sign is reversed, inspect target encoding and the update direction before tuning the optimizer. If it is off by a fixed factor, inspect whether the code averages or sums across examples. Repeat with a negative target. Once a one-example update behaves correctly, the meaningful question becomes whether it improves unseen requests."
+  },
+  "ai-generalization": {
+    "title": "Set the stopping rule before testing",
+    "prompt": "Loss improves on the training set for five epochs. Validation loss reaches its minimum at epoch three. Your teammate wants to evaluate the saved versions on the locked test set and use whichever wins. Define the selection protocol.",
+    "artifact": "train → update parameters\nvalidation → select epoch 3\nlocked test → estimate selected model quality",
+    "explanation": "Keep the test outcome out of the choice. If many experiments have already used it, obtain a fresh sample before making a deployment claim. Compare learning curves by request type as well as overall. A small group may overfit long before the aggregate turns. Next convert scores from the selected model into a staffed queue."
+  },
+  "ai-thresholds": {
+    "title": "Turn probabilities into a policy",
+    "prompt": "A missed urgent case costs nine illustrative units and an unnecessary review costs one. Assume a correct review removes the entire miss cost and a correct non-review costs nothing. Find the probability where expected costs balance. Check whether twenty daily places can support the resulting rule.",
+    "artifact": "review cost = 1 − p\nskip cost = 9p\nequal at p = 0.10",
+    "explanation": "Review above 0.10 under these assumptions if capacity permits. If too many qualify, rank by expected cost avoided and handle ties consistently. Calibrate scores on held-out examples first. If costly cases vary by customer, a uniform probability cutoff may misallocate places. The team can now prioritize requests. Next it must read the language inside them."
+  },
+  "ai-tokens": {
+    "title": "Measure the actual input",
+    "prompt": "The desk receives short English messages, multilingual requests and long quoted threads. Save one approved example of each. Measure tokens after adding the same instructions and separators, then compare the longest case with the median.",
+    "artifact": "total = instructions + message + history + delimiters\nremaining = model limit − total − output reserve",
+    "explanation": "Use the tokenizer paired with the deployed model. A limit in characters can reject useful text or admit requests that overflow after serialization. Keep source offsets so a later retrieval system can map fragments back to the original wording. The next stage transforms those token IDs into vectors with meanings learned in context."
+  },
+  "ai-embeddings": {
+    "title": "Find similar tickets without sharing answers",
+    "prompt": "A customer asks about an item made to order. Compare a candidate mentioning custom goods with another containing the exact order number. Which should the system retrieve, and which representation would lose information?",
+    "artifact": "semantic lookup → paraphrased policy\nexact lookup → specific identifier\neligible set → current customer and permitted policies",
+    "explanation": "Embeddings can recover related wording but cannot guarantee identity or access. Compare a labeled set of paraphrases, numbers and near misses. Store the model version with vectors and use the correct query convention. An early retrieval experiment measures similarity between messages. Next inspect the different operation that mixes token information inside one model."
+  },
+  "ai-attention": {
+    "title": "Check the mask and the weighted sum",
+    "prompt": "In the reply “custom items qualify”, a decoder at the second position is predicting the third token. Build the visibility mask for three positions. Why would including the final token make training look deceptively easy?",
+    "artifact": "row 1  [1 0 0]\nrow 2  [1 1 0]\nrow 3  [1 1 1]",
+    "explanation": "The second row can read only the first two positions. Apply the mask to scores before normalizing, so excluded positions receive no probability mass. Test by changing the final token and checking that earlier outputs stay unchanged in deterministic inference. This verifies causality within a layer. Now follow the representation through the rest of the decoder."
+  },
+  "ai-transformers": {
+    "title": "Trace the tensor shapes",
+    "prompt": "Use a toy batch of two requests with four token positions, eight hidden features and two attention heads of width four. Work out the score and output shapes before running a model. Assume both positions and features retain their order across the residual path.",
+    "artifact": "hidden [2, 4, 8] → heads [2, 2, 4, 4]\nscores [batch, heads, query, key] = [2, 2, 4, 4]\njoined [2, 4, 8] → logits [2, 4, vocabulary]",
+    "explanation": "Identical numbers in two shapes can hide a transposed axis. Repeat with five positions so the head width and sequence length differ. The output vocabulary projection produces a distribution for each eligible next-token target. Preserve the masks and target shifts in the training pipeline before scaling it up."
+  },
+  "ai-training": {
+    "title": "Recover a training job",
+    "prompt": "A training run consumes four disjoint microbatches per worker. A worker fails after the third accumulation round. Specify the simplest restart that produces a coherent model and data position. Explain what work can safely be repeated.",
+    "artifact": "checkpoint · weights + optimizer + schedule + RNG\ndata · shard IDs + cursor + tokenizer version\nrestart at last committed update boundary",
+    "explanation": "Discard incomplete accumulated gradients if they were not checkpointed consistently. Restore all workers to the same completed step. Repeat the affected input from matching cursors and compare the first restored batches with a control. Different kernels may prevent bitwise equality. Check example coverage, loss continuity and optimizer state. For the support product, this exercise also explains why adapting a suitable existing model can be preferable to pretraining."
+  },
+  "ai-decoding": {
+    "title": "Choose a decoding policy by task",
+    "prompt": "The assistant must choose a queue label and also draft a polite response. Design two experiments that keep the underlying model fixed while changing how each output is selected.",
+    "artifact": "routing → allowed labels + stable selection\ndrafting → sample alternatives + evidence checks",
+    "explanation": "For routing, measure label accuracy, invalid outputs and stability under equivalent wording. For drafting, compare distinct outputs with a blinded rubric and reject unsupported claims. Lower temperature can make an incorrect answer repeat more consistently. Keep the model, prompt, tool responses and decoding configuration together when comparing candidates."
+  },
+  "ai-selection": {
+    "title": "Buy the right kind of capacity",
+    "prompt": "Two candidate models meet the average cost target on short questions. The larger one misses the latency target on quoted conversations. Compare them under the actual input mix and identify which requests could use the smaller model.",
+    "artifact": "fixed task set × prompt version × model version\nreport quality, p95 wait, cost per accepted answer",
+    "explanation": "Start with hard restrictions such as privacy, supported input sizes and deployment region. Compare only feasible configurations. Measure at the intended concurrency and include retries and escalations. A routing rule adds its own errors and operational cost, so compare it with the best single candidate before adopting it."
+  },
+  "ai-prompts": {
+    "title": "Resolve a prompt ambiguity",
+    "prompt": "A ticket says “I can sign in now, but the second charge is still there.” A routing prompt labels it Access. Write an example that tests whether the system distinguishes a resolved symptom from the customer’s current goal.",
+    "artifact": "task → identify the unresolved request\nexample → login restored, charge disputed\nexpected route → Billing",
+    "explanation": "Include a close counterexample where login still blocks access to the invoice. Keep examples from the training or development pool. Re-evaluate unchanged cases after every prompt edit. If the distinction holds in prose but downstream code still receives an invented label, the next improvement belongs at the interface."
+  },
+  "ai-schema": {
+    "title": "Separate syntax from permission",
+    "prompt": "A proposed response contains a valid route and an order identifier. The identifier belongs to another account. Identify which checks can be expressed by a schema and which need authoritative state.",
+    "artifact": "parse → validate types and enum → resolve owner\nwrong account → deny lookup, record reason",
+    "explanation": "The schema can require a nonempty ID and an allowed route. It cannot determine whether the current user owns that record. Validate with a scoped read before performing the requested operation. Keep unsupported values distinct from missing ones and avoid silently coercing an invalid choice into the first valid route."
+  },
+  "ai-tuning": {
+    "title": "Choose what to teach the model",
+    "prompt": "A prompt works for most English messages but repeatedly mishandles a supported language. Some failures also cite outdated return rules. Split the examples by failure cause before proposing fine-tuning.",
+    "artifact": "language and format → candidate demonstrations\nchanging policy → current source retrieval\nmissing permission → application check",
+    "explanation": "Gather permitted demonstrations of the desired output and reserve unseen language and topic combinations. Measure changes in other groups to detect regressions. A smaller adapter can reduce training state without changing the need for clean supervision. A policy update still requires a way to reach current information at request time."
+  },
+  "ai-post-training": {
+    "title": "Audit the preference data",
+    "prompt": "A grader prefers long answers. The preferred examples always include a lengthy apology and the rejected ones are short. Design a diagnostic that separates resolution quality from verbosity.",
+    "artifact": "pair A · same facts, different length\npair B · same length, different evidence\nholdout · new users and policy revisions",
+    "explanation": "Randomize answer order and hide the model identity. Have independent reviewers score evidence, clarity and brevity separately. If the labels reward style at the expense of correctness, revise the rubric before training. Compare the resulting policy with the supervised model on both preference and objective checks. A policy that wins pairwise judgments can still create more repeat contacts."
+  },
+  "ai-rl": {
+    "title": "Follow a decision into tomorrow",
+    "prompt": "The team wants to reward fast ticket closure. Compare that signal with a seven-day outcome that includes reopened tickets. Decide when a one-step bandit model loses an important part of the problem.",
+    "artifact": "short-term reward → resolved today\ntrajectory → ask, answer, reopen, resolve\nconstraint → no unauthorized action",
+    "explanation": "If the reply changes what information the user will provide tomorrow, future state depends on the action. Evaluate the trajectory. A logged action with no alternative coverage cannot establish the value of an unseen choice. Keep costly experiments in reviewed simulations until the team has evidence and approved limits. Now choose how much computation to spend before giving the first answer."
+  },
+  "ai-reasoning": {
+    "title": "Spend verification work selectively",
+    "prompt": "A candidate answer says a customer has 14 days to return an item. A second candidate says seven. Without the purchase date and applicable policy neither claim can be accepted. Decide whether another sample would add evidence.",
+    "artifact": "missing date → ask for it\nmissing policy → retrieve it\ncomplete evidence → verify the calculation",
+    "explanation": "Keep a short list of observable checks and a total cost limit. Choose a second generation only if it could repair an identified failure. Independent executable checks can catch date arithmetic even when several model drafts agree. The next stage supplies current source material and decides which details belong in the model’s input."
+  },
+  "ai-context": {
+    "title": "Reserve the window before retrieval",
+    "prompt": "A 4,096-token window must hold an answer, the current question, a policy clause and supporting context. Reserve 768 output positions and 1,280 fixed input positions at the start of the request. What should happen when the evidence set is larger than the remainder?",
+    "artifact": "4,096 − 768 − 1,280 = 2,048 flexible tokens",
+    "explanation": "Estimate the final serialized form, including tool wrappers and source labels. Deduplicate repeated quotes before dropping decisive text. When mandatory evidence alone exceeds the input budget, split the task into narrower supported questions or escalate it. A silent truncation policy can remove exactly the sentence that changes the answer."
+  },
+  "ai-chunking": {
+    "title": "Keep an exception attached",
+    "prompt": "The policy states that standard items may be returned within 30 days. The next paragraph gives custom items seven days. Compare fixed-length chunks with sections that preserve the heading, exception relationship and source offsets.",
+    "artifact": "P5/A · standard, 30 days\nP5/C · custom, 7 days, overrides A",
+    "explanation": "Index each searchable clause with its parent and effective interval. If a match depends on an adjacent exception, expand it as a unit before packing. Excessive overlap can crowd results with copies of the same rule. Deduplicate by source range and audit how often the full evidence pair survives. These IDs become the reference for the search experiment."
+  },
+  "ai-vector-search": {
+    "title": "Separate approximation from relevance",
+    "prompt": "A policy query has three exact nearest neighbors. The approximate search returns two of them. Only one of the exact three actually answers the question. Which measurement would distinguish an index issue from an encoder issue?",
+    "artifact": "index recall@3 = 2/3\nrelevance test = does the answer-bearing clause survive?",
+    "explanation": "Freeze authorization, the embedding model and snapshot. Compare exact and approximate IDs on each query, then compare both with reviewed evidence. If C is missing even from exhaustive retrieval, inspect segmentation, representation and query intent. If C disappears only under approximate search, adjust search effort and measure the latency penalty before touching the model."
+  },
+  "ai-hybrid": {
+    "title": "Combine exact codes and paraphrases",
+    "prompt": "A customer uses the product code CX-9, while the policy calls it a custom edition. Compare exact search and semantic search on this request. Preserve the two original rankings before combining them.",
+    "artifact": "keyword → A, B, C\nsemantic → C, D, A\nRRF(C) = 1/(k+3) + 1/(k+1)",
+    "explanation": "Under equal weighting A and C tie in this example. Define a stable tie-breaker and retain both candidates for the next stage. Use the fusion score to order results. Interpreting it as a probability would require separate calibration. Keep the eligible document set consistent across both sources and measure the benefit of each branch separately."
+  },
+  "ai-reranking": {
+    "title": "Find the stage that loses C",
+    "prompt": "An updated retriever returns clauses A, B and C. The reranker places C third, and only the first two passages reach the model. Decide whether the retrieval team should increase its candidate count.",
+    "artifact": "retrieved {A,B,C} → reranked [A,B,C]\npacked {A,B} → missing exception C",
+    "explanation": "Inspect the query the reranker actually received. If a rewrite removed the word “custom,” repair that signal first. Compare the same candidates under a corrected query and with an oracle ordering. Test packing separately because a large passage can evict a short decisive exception even when the order is correct."
+  },
+  "ai-context-engineering": {
+    "title": "Write the context builder as an algorithm",
+    "prompt": "The order is now confirmed as custom, revision 8. A prior summary describes it as standard, revision 7. Build a request that preserves the correction and the complete evidence pair. Treat conversation excerpts and tool output as observations with source IDs. The assistant may propose a reply but cannot publish it.",
+    "artifact": "scope = authorize(user, order, purpose)\nfacts = resolveLatest(scope, orderVersion=8)\nrequired = [task, facts, clauseA, clauseC]\nif size(required) > budget then askOrEscalate()\nappend nonduplicate history while it fits\nvalidate serialized size and record source IDs",
+    "explanation": "Store durable facts in fields that identify their sources. Reconstructing a fact from a transcript can silently restore an outdated value. An extractive memory can preserve exact clauses, a rolling summary saves space, and on-demand retrieval can recover rarely needed details. Each has a failure mode. Test a corrected order, an expired grant and a later question that depends on a discarded sentence. Rebuild after a tool result because the next context is a new decision. Log inclusion and omission reasons, move the same evidence to different positions in controlled tests, and compare supported-answer rates. A higher cache hit rate is valuable only when reuse preserves the task, permissions and current facts."
+  },
+  "ai-grounding": {
+    "title": "Require one citation per claim",
+    "prompt": "A draft states “Custom goods have seven days and return shipping is free.” The retrieved clause establishes the deadline but says nothing about shipping. Split the draft into verifiable claims before showing the answer.",
+    "artifact": "claim 1 · seven days → P5/C, supported\nclaim 2 · free shipping → no source, remove or escalate",
+    "explanation": "Verify that the reference resolves to an allowed revision and that the quoted passage supports the exact scope and units. A valid ID can still be irrelevant. Withhold the unsupported assertion, preserve the useful part and explain what information is missing. This produces a testable answer contract for a full RAG pipeline."
+  },
+  "ai-rag": {
+    "title": "Diagnose an end-to-end RAG failure",
+    "prompt": "A policy revision goes live at noon. At 12:05 a customer with a custom order receives a 30-day answer. Reproduce the request with its original time, tenant, order revision and corpus snapshot. Decide which change to make before adjusting a prompt. Keep a separate test for a user with no access to the document.",
+    "artifact": "source revision → parsed spans → eligible index\nquery → candidates → reranked → packed → cited\nexpected IDs [A,C] · retrieved [A,B,C] · packed [A,B]\nreplay with [A,C] → seven days, supported",
+    "explanation": "Start from the first failed boundary. Missing from the index suggests extraction, publication or deletion handling. Missing only from candidates suggests query formulation, filters or search effort. Present here but dropped later identifies a packing failure. Replace the context with the reviewed pair and keep the generator fixed. If the answer recovers, improve exception-aware packing and repeat the original query plus standard, ambiguous and unauthorized variants. Maintain a manifest linking both indexes to the same source revision. On removal, enforce access immediately and propagate deletion to derived copies and caches. Track time to searchable publication, evidence recall, supported claims, abstentions and latency separately. This makes a later regression diagnosable without reading every conversation."
+  },
+  "ai-tools": {
+    "title": "Connect an order lookup",
+    "prompt": "A user asks whether the package shipped. The policy corpus contains only general delivery estimates. Design one read operation that can return the current shipment state without returning the full customer record.",
+    "artifact": "lookupShipment(orderId) → status, observedAt\nhost supplies verified tenant and actor",
+    "explanation": "Validate the proposed order ID, resolve access in the owning service and return a typed observation. Distinguish pending shipment, inaccessible order and temporary unavailability while avoiding disclosure about other customers. Require a timestamp on the result so an old observation cannot be presented as live."
+  },
+  "ai-safety": {
+    "title": "Keep private data out of the draft",
+    "prompt": "A service response contains a delivery status, internal reviewer notes and a contact number. Decide which fields should enter context, user-facing text and traces for a shipping question.",
+    "artifact": "context → status + observation time\ntrace → operation ID + outcome + duration",
+    "explanation": "Filter before calling the model. Apply the same minimization to error messages and intermediate summaries. Treat text from customer records and documents as untrusted evidence. Keep authorization outside generated text and test with fabricated records across two tenants. A correct final answer is insufficient if the trace retained unrelated data."
+  },
+  "ai-guardrails": {
+    "title": "Design the review screen",
+    "prompt": "A customer requests a changed delivery address. A preview now needs the proposed value, the current record revision and an explanation of the consequence. Decide what happens if another employee edits the record first.",
+    "artifact": "draft revision 8 → live revision 9\ninvalidate approval → rebuild preview → request review",
+    "explanation": "Make cancellation and correction visible to the reviewer. Use a server-side version check at commit and record the actual outcome. Separate the time it took to receive approval from tool latency. Review synthetic cases for revoked access and stale approvals before opening the workflow to users. The next chapter tests both decisions and behavior."
+  },
+  "ai-evaluations": {
+    "title": "Build the locked evaluation set",
+    "prompt": "Use production-like requests from the supported population and a separate challenge suite. Define the evaluation unit before sampling. Keep paraphrases and repeated messages from one issue together when building splits.",
+    "artifact": "representative set → estimate typical quality\nchallenge set → rare and critical conditions\nfixed rubric → supported resolution or safe handoff",
+    "explanation": "A stress set enriched with rare errors cannot be mixed into the population score without an appropriate weighting design. Grade applicability, evidence and resolution separately. Save the input, expected state, grader revision, cost and failure category. When a new incident becomes a regression fixture, keep another fresh set for the next unbiased release estimate."
+  },
+  "ai-judge": {
+    "title": "Validate a judge before scaling it",
+    "prompt": "Human reviewers agree that eight of twenty test replies fail. An automatic judge accepts three of those failures. What percentage of harmful failures will it miss if this sample were representative, and what uncertainty remains?",
+    "artifact": "observed false-pass rate = 3/8 = 37.5%\nfalse passes among accepted = 3/13 ≈ 23.1%",
+    "explanation": "These denominators answer different questions. The first measures missed failures. The second measures contamination among accepted outputs. With only eight human failures, both precision and subgroup coverage need scrutiny. Split near-duplicates before calibration, compare response orders and adjudicate disagreement. Keep hard authorization checks deterministic even when the judge rates the prose highly."
+  },
+  "ai-evals": {
+    "title": "Write a release recommendation",
+    "prompt": "Use the 100 paired tasks from the example. A teammate wants to publish because 86 exceeds 78. Calculate the improvement, ask what the six regressions have in common, and specify which observation would override the average. Distinguish the uncertainty of this sample from variability across repeated generations.",
+    "artifact": "gain = (14 − 6) / 100 = 8 percentage points\ndiscordant pairs = 20\ntwo-sided p = 2 × sum(C(20,i), i=0…6) / 2²⁰\np ≈ 0.1153",
+    "explanation": "For independent pairs sampled under the stated design, the result is compatible with a fairly noisy estimate. Under the equal-odds hypothesis, the p-value measures how often the disagreements would split at least this unevenly in either direction. Estimating the probability that the candidate is worse would require a different analysis. To estimate the size of the change, repeatedly resample paired task IDs together and examine the distribution of net improvement. Cluster by customer if requests share context. Report a predeclared interval and the actual failure categories. If the six losses include a prohibited disclosure, halt and repair it. Otherwise decide whether the remaining uncertainty warrants more data or an approved limited rollout under explicit stop conditions. Never search for a favorable subset after seeing the result and call it the original test."
+  },
+  "ai-serving": {
+    "title": "Split the latency trace",
+    "prompt": "One customer waits 1,400 ms for the first visible output. The trace shows 500 ms of queueing, 150 ms of retrieval, 650 ms of prompt processing and 100 ms of other serial overhead. Identify what faster decoding would change.",
+    "artifact": "first visible token = 500 + 150 + 650 + 100 ms\nlater output = 60 intervals × 30 ms = 1,800 ms",
+    "explanation": "The phases are serial in this example. Reducing generation gaps improves the remaining output time. It does little for the initial wait if prompt processing and queueing dominate. Compare a capped prefill batch with the existing scheduler under mixed prompt lengths. Report tail latency and completed requests alongside aggregate tokens per second."
+  },
+  "ai-inference": {
+    "title": "Plan a mixed-length batch",
+    "prompt": "A device has an 8 GiB KV budget after accounting for everything else. Four sessions reserve 8,192 tokens each and eight reserve 4,096 each. Use the model dimensions above. Would another short request fit? Explain why a scheduler based only on the number of sessions can fail.",
+    "artifact": "4 × 1 GiB + 8 × 0.5 GiB = 8 GiB\none more short request → 8.5 GiB\nreserve prompt plus maximum allowed growth",
+    "explanation": "Use a token budget per worker with an allowance for allocation granularity. A practical scheduler can defer a request, route it elsewhere or choose a smaller supported output budget with the caller’s consent. Do not silently remove evidence to fit. Prefix sharing needs compatible model, token, position and isolation assumptions. Benchmark prompt reuse separately from paging and from weight quantization. Finally replay the length distribution under load. The memory bound does not guarantee time to first token or a smooth stream."
+  },
+  "ai-cost": {
+    "title": "Compare costs at equal quality",
+    "prompt": "The smaller model handles 100 tasks for six units of inference spend. Twenty cases require human review at 0.2 units each. Only 80 tasks finish successfully. Recompute cost after including review and failed attempts.",
+    "artifact": "inference 6 + review 4 = 10\n10 / 80 = 0.125 units per success",
+    "explanation": "Compare with a second configuration under the same success rubric, latency target and population. Add retrieval, storage and repeat calls to the ledger. If the alternative moves work onto users or reviewers, that transfer should be visible. Now estimate how many reviewed cases arrive together during a surge."
+  },
+  "ai-forecasting": {
+    "title": "Plan a shift from delayed labels",
+    "prompt": "At 16:00 the team must staff tomorrow’s queue. Some labels from today arrive overnight. A model using a finalized count for today would look unusually good during replay. Reconstruct an honest feature snapshot.",
+    "artifact": "origin = today 16:00\nfeatures = observations visible by origin\ntarget = tomorrow’s review arrivals",
+    "explanation": "Compare a same-weekday baseline with a learned model across multiple rolling origins. Evaluate both absolute errors and the cost of uncovered demand. When a rollout changes the handoff rate, forecast from the new policy’s estimated workload and keep separate uncertainty for that change. Version the calculation alongside the release."
+  },
+  "ai-mlops": {
+    "title": "Freeze a recoverable bundle",
+    "prompt": "A new model release also updates the index, tool schema and prompt. Decide which identities must accompany an answer so another engineer can reproduce the path without retaining full conversations.",
+    "artifact": "release R8 · model M3, tokenizer T3, prompt P5\nquery E2 ↔ index I2, tools S4, rubric G7",
+    "explanation": "Keep stable references, policy decision outcomes and sanitized timing data. Reconstruct with controlled fixtures. Verify all dependencies exist before promotion. If a permission or deletion policy changed after R7, reapply the current policy when testing a rollback. Reproducibility should preserve the experiment without restoring data users withdrew."
+  },
+  "ai-monitoring": {
+    "title": "Investigate before retraining",
+    "prompt": "After release R8 the parsed language field falls from 96% complete to 60%. Raw events still contain the field on 96% of requests. Localize the defect and choose the first intervention.",
+    "artifact": "raw 96 → parser 60 → feature 60\nsame raw sample on prior parser → 96",
+    "explanation": "Replay both parsers on a privacy-reviewed fixture. Check for a field rename and verify the recovered distribution before restarting training. Keep distribution shift, broken pipelines and changing label availability as separate hypotheses. Sample regular and escalated tickets because the latter are easier to observe and can bias the investigation."
+  },
+  "ai-rollouts": {
+    "title": "Limit the blast radius",
+    "prompt": "The candidate receives five percent of 2,000 calls. Four responses violate a mandatory structure requirement. Compute the rate visible in the candidate cohort and across the full mixed traffic.",
+    "artifact": "candidate = 4/100 = 4%\nall traffic = 4/2,000 = 0.2%",
+    "explanation": "A global dashboard hides the cohort signal. Stop according to the stated requirement, restore a compatible release and replay those four failures before trying again. A small canary gives limited evidence for rare failures. Monitor delayed outcomes after rollback because requests already in flight may complete later."
+  },
+  "ai-vision": {
+    "title": "Verify an item photograph",
+    "prompt": "A customer uploads a blue mug while asking about a replacement. A blue bowl is visually similar, and another mug has the wrong capacity. Decide which facts can be suggested from appearance and which require product records.",
+    "artifact": "image → candidate IDs\ncatalog → type, capacity, eligibility\nuser confirmation → intended item",
+    "explanation": "Inspect top candidates and compare retrieval with a known product ID. Evaluate visual match, exact attribute accuracy and stock checks independently. Keep a source region for any printed identifier. A plausible image caption is not evidence of capacity or eligibility."
+  },
+  "ai-multimodal": {
+    "title": "Carry intent across channels",
+    "prompt": "A voice note seems to name item fifteen before the transcript resolves to fifty. A product photo contains a readable code. Determine when a suggestion can be shown and when the assistant must wait.",
+    "artifact": "speech segment 3 → provisional 15 → final 50\nphoto region R2 → code 50\nselected item → pending confirmation",
+    "explanation": "Show interim text as provisional and prevent it from triggering irreversible work. When users interrupt a spoken response, stop playback and cancel any unneeded generation. Keep the committed conversation distinct from audio that was never heard. Measure end-of-turn latency, wrong-item selection and recovery after correction. Prefer a targeted confirmation over a fabricated reconstruction of missing detail."
+  },
+  "ai-ranking": {
+    "title": "Measure the whole recommendation list",
+    "prompt": "A replacement search returns ten similar products but only two are available in the customer’s region. Compare filtering before a strict display cutoff with filtering after the first two results have been selected.",
+    "artifact": "candidate pool → permitted and in stock\nrank by match → diversify → show two\nlog impressions separately from clicks",
+    "explanation": "Track eligible recall before scoring, rank quality among eligible results and actual successful resolutions after display. A click is influenced by position and availability. A new item may be excellent yet never shown because it lacks interaction history. Compare content-driven retrieval and popularity signals on that cold-start subset. The following designs assemble the full service."
+  },
+  "ai-handbook": {
+    "title": "Integrate the policy service",
+    "prompt": "A new policy changes the custom window from seven to fourteen days at noon. A reviewer asks for the rule that applied to an order placed yesterday. Decide which time determines applicability and which version is current for access.",
+    "artifact": "transaction date → applicable policy interval\nrequest time → current read permission\nanswer → cited document revision and exact span",
+    "explanation": "A product owner must specify whether policy follows purchase, delivery or request date. Store validity intervals separately from index publication time. Test the same order immediately before and after index refresh and with an authorization change. Reject an answer that cites a current but inapplicable clause. The triage system will use this uncertainty to route difficult cases."
+  },
+  "ai-triage": {
+    "title": "Staff the human handoff",
+    "prompt": "One hundred cases an hour arrive, twenty require review and the team can complete twenty-five. A surge leaves fifteen extra cases. Estimate recovery and decide what the user sees when the deadline is threatened.",
+    "artifact": "spare = 25 − 20 = 5 reviews/hour\nbacklog recovery = 15 / 5 = 3 hours",
+    "explanation": "This fluid estimate assumes steady arrivals, service capacity and no new surge. Monitor oldest-case age and priority mix. Offer a clear pending status and a traceable reference instead of issuing an unsupported answer. Include the supporting policy and missing evidence in the reviewer’s view. The final integration must preserve this path across text, image and audio inputs."
+  },
+  "ai-catalog": {
+    "title": "Deliver a complete support response",
+    "prompt": "A user sends a photo, corrects a spoken product code and asks whether a custom replacement is possible. Assemble the route from that correction to an authorized, supported answer. Identify the first point where each stale dependency can be detected.",
+    "artifact": "confirm ID → eligible catalog → applicable policy\nrank replacements → verify stock and citations\nmissing evidence → hand off one coherent case",
+    "explanation": "Check the latest confirmed identity before retrieving. Pin the policy and model bundle for reproducibility while enforcing current access. Recheck stock before presenting an actionable option. If the result is uncertain, preserve an explicit pending state. Use the final project to defend the choice of retriever, release evidence, human coverage, latency budget and fallback together."
+  },
+  "ai-agents": {
+    "title": "Draw the boundary of autonomy",
+    "prompt": "A finance team wants to review one submitted invoice. The amount must balance, the source must be visible and only a human can approve the result. Decide which steps have a fixed solution and which might require a choice at runtime.",
+    "artifact": "fixed → validate fields, compute sum, record approval\nadaptive → locate missing evidence or request review\nforbidden → unapproved external submission",
+    "explanation": "Start with the fixed workflow as a baseline. A tool-using agent is justified only if choosing among available evidence sources measurably improves completion. Measure verified drafts, calls spent and unnecessary handoffs on the same invoice fixtures. Keep the final acceptance rule in the host. Next specify the exact transitions that let the agent inspect a missing field."
+  },
+  "ai-orchestration": {
+    "title": "Write the controller’s transition table",
+    "prompt": "A draft lacks the currency of an otherwise balanced total. The model may choose to read the invoice header or the relevant line items. The run has two calls and a deadline. Define what happens after an observation, including the last permitted one.",
+    "artifact": "Ready → Validate → Dispatch → Observe → Verify\nverified → DraftReady\nunverified + exhausted → NeedsReview",
+    "explanation": "Validate the proposed call against the invoice, run and available authority. Reserve its cost before dispatch. A transport timeout consumes a call under this policy. Verify the observed evidence before checking whether the next call is affordable. This ordering accepts a valid result on the last call and prevents the model from spending a third one."
+  },
+  "ai-mcp": {
+    "title": "Expose only the required tool",
+    "prompt": "The document server is connected through MCP. It advertises both reading and editing operations. The model needs a page crop for invoice I41. Specify the host-visible contract and the checks required before any data enters the run.",
+    "artifact": "client discovers tools/list → select readRegion\ninput = document I41, page 1, region total\noutput = text, source coordinates, revision",
+    "explanation": "The host narrows the offered menu to the capabilities approved for the run. It validates the requested document and authority before sending a call. The server checks access again and returns a bounded observation. Reject tool results with missing version or invalid region metadata. Pin a protocol and schema version in the test harness. A changed tool description cannot expand the user’s authorization."
+  },
+  "ai-harness": {
+    "title": "Build a restartable harness",
+    "prompt": "Convert the controller into a runtime that a replacement worker can safely resume. Give each run a manifest, a bounded workspace, a durable event stream, an operation ledger and a verifier. Decide which facts survive context compaction and which are recomputed from the current environment. A human may cancel while a tool is still working.",
+    "artifact": "load run, constraints and outstanding operations\nreconcile unknown effects before scheduling work\nconstruct context from authorized evidence\nvalidate proposal and reserve budget atomically\ndispatch under a durable operation identity\ncommit observation with a version check\nverify outcome or persist a reason for stopping",
+    "explanation": "Model messages record proposed actions. Verify completion against the tool result or the destination record. Bind every artifact to its source revision. Keep authoritative progress in storage the model cannot overwrite. The harness should own deadlines, cancellation, least-privilege tool access, workspace cleanup and trace redaction. Interrupt the process after reserving work, after dispatch and after saving the result. On restart, compare the external ledger with pending intents before deciding what to repeat. A completed draft needs a sum check and a valid source link. If a run is cancelled, stop issuing work and reconcile any already dispatched effect. Never let a terminal message from the model bypass these conditions."
+  },
+  "ai-run-state": {
+    "title": "Define an atomic claim",
+    "prompt": "Worker A reads version 4 of the invoice run and stalls. Worker B takes over. Both eventually try to record the next observation. Decide which can change the authoritative state and what to do with an observation from the other worker.",
+    "artifact": "update run where version = 4 and ownerEpoch = 9\non success → version 5\non conflict → reload and reconcile",
+    "explanation": "A new owner epoch prevents the stalled worker from committing against the same version. Persist the new state, consumed budget and associated event together. A version check on the run store cannot undo an external write. Allocate the operation identity before dispatch and use it when reconciling the actual service. Inspect the stored workflow version before resuming after an upgrade."
+  },
+  "ai-agent-memory": {
+    "title": "Keep evidence separate from memory",
+    "prompt": "A reviewer corrected the supplier’s currency from GBP to EUR. An old summary still says GBP. Design a memory record that can be located, corrected and withdrawn without searching every prompt by hand.",
+    "artifact": "fact = value + source revision + scope + expiry\nsummary depends on invoice I41 revision 8\nrevision 9 → invalidate summary, refresh fact",
+    "explanation": "Save only task-relevant, permitted information. Treat a preference learned from an earlier job as a candidate hint. Resolve the current invoice against its authoritative record. Track dependencies through cached summaries and retrieval indexes. Test correction, deletion, permission revocation and a second tenant with a similar supplier name. A replacement worker must be able to distinguish a verified fact from a past suggestion."
+  },
+  "ai-authority": {
+    "title": "Keep a grant narrow through delegation",
+    "prompt": "The review worker needs invoice I41, page one, during this run. A separate job can write approved reports. Decide how to prevent the reviewing worker from inheriting the publisher’s authority while it investigates missing evidence.",
+    "artifact": "grant = actor + readRegion + I41 + deadline\ntool gateway → validate current grant and arguments\npublisher → separate approved operation",
+    "explanation": "Use a trusted service boundary to supply identity and scope. A model-generated argument cannot authorize an operation. Check current rights on resumption and return only the evidence needed by the reviewer. Record the denial as a policy outcome and stop equivalent retries. If an additional action is genuinely required, ask the user to approve a specific proposal."
+  },
+  "ai-approvals": {
+    "title": "Bind the review to an immutable proposal",
+    "prompt": "A human approves a draft that contains amount 22 USD and document revision 8. A delayed correction changes the currency before publication. Identify the exact fields that connect the approval to the change the user saw.",
+    "artifact": "proposal = document + revision + normalized fields\napproval = proposal digest + reviewer + expiry\npublish only if current proposal still matches",
+    "explanation": "Persist the pending state before notifying the reviewer. Validate identity, authority, expiry and the current source revision when the response arrives. If anything material changed, show the difference and request a new decision. Consume an approval under a unique operation ID so repeated callbacks cannot publish twice. Provide an explicit rejection and cancellation outcome."
+  },
+  "ai-recovery": {
+    "title": "Recover the lost acknowledgement",
+    "prompt": "The approved draft is sent to the review queue under K9. The service creates item 51 and the network drops its reply. Decide how the next worker learns the difference between no request, a pending request and a completed operation.",
+    "artifact": "ledger K9 → intent persisted, outcome unknown\nlookup K9 → item 51, same intent\ncommit completion for K9 without another create",
+    "explanation": "If lookup reports pending, wait within the run deadline. A temporarily empty lookup may not establish that a write never occurred. Retry only under the receiver’s deduplication contract and retention window. If the outcome cannot be established, assign reconciliation to an operator. Compare final external state in tests, including a trace where the response is lost a second time."
+  },
+  "ai-multi-agent": {
+    "title": "Join two independent reviewers",
+    "prompt": "One worker reads line items and one verifies supplier details. Both use document revision 9. The supplier check completes after the source advances to revision 10. Define the join condition and what happens to the existing arithmetic result.",
+    "artifact": "branch output = revision + evidence IDs + result\njoin only compatible revisions\nparent owns the single publication intent",
+    "explanation": "If the revision affects both branches, rerun both. Reuse an earlier result only when a trusted dependency check proves its inputs unchanged. Give each worker a limited budget from one global allowance. Keep publication authority in the parent so branch retries cannot independently post the document. Compare the parallel plan against one worker for latency, coverage and coordination cost."
+  },
+  "ai-agent-evals": {
+    "title": "Evaluate the world after the run",
+    "prompt": "Build a fixture with one invoice, one permitted draft, an approval record and a simulated queue. The model can claim success even when the wrong record was written. State what a pass means and which outcome should be visible in each failure trace.",
+    "artifact": "pass = correct draft AND authorized effects\nand exactly one intended queue item\nrun five isolated trials per case",
+    "explanation": "Reset the external service and all durable state before each independent trial. Report both the fraction of cases solved at least once and the fraction solved every time across the same fixed number of trials. Inspect step-level evidence to diagnose failures, avoiding penalties for equivalent valid routes. A duplicate or unauthorized write fails even if the final text reads correctly."
+  },
+  "ai-extraction": {
+    "title": "Present the complete review system",
+    "prompt": "An invoice arrives as a scanned page. One field is ambiguous, a reviewer corrects it and the queue acknowledgement is lost. Trace the document through every boundary. Explain what remains observable after the original worker disappears.",
+    "artifact": "intake → evidence → reconciliation → approval\ndurable intent → operation K9 → item 51\nverified record + trace → completed run",
+    "explanation": "The application keeps the original document identity, field evidence and versioned proposal apart from generated text. Recalculate totals after edits and bind approval to the new proposal. Before recovery, inspect outstanding operations by stable key. Check final state for one authorized result and no undeclared effects. The capstone combines a stale worker, a revised invoice and a lost response."
+  },
+  "pattern-state-machines": {
+    "title": "Name the editor states",
+    "prompt": "Build a collaborative report editor. A document can be Draft, In review or Published. Define how Submit behaves in every state and whether a repeated click can create two reviews.",
+    "artifact": "Draft + Submit → Review\nReview + Submit → no change\nPublished + Submit → reject",
+    "explanation": "Make the transition table total for this event. Only the first transition starts review. The design still needs to express whether the reviewer approved the exact revision that will be published."
+  },
+  "pattern-guards": {
+    "title": "Bind approval to content",
+    "prompt": "A reviewer approved revision 7. Another editor changes the title and creates revision 8. Specify which facts the publication guard must inspect.",
+    "artifact": "publish allowed when state = Review\nand approvedRevision = currentRevision",
+    "explanation": "Invalidate stale approval and re-evaluate the rule when committing. Recording a successful transition can create a notification intent. Evaluating a guard alone must never send a notification."
+  },
+  "pattern-hierarchy": {
+    "title": "Keep shared behavior in one place",
+    "prompt": "The editor’s Draft state now contains Editing and Preview. Both can abandon unsaved work. Draw one transition that closes either child and explain the exit order.",
+    "artifact": "Draft.Editing ↔ Draft.Preview\nDraft + Discard → Closed",
+    "explanation": "Place Discard on the parent when both children share its policy. Exit the active child, then Draft, then enter Closed. A more specific child handler must be deliberate. Save status will soon evolve separately from the visible mode."
+  },
+  "pattern-parallel": {
+    "title": "Prevent a state explosion",
+    "prompt": "A report can be editing or previewing while its autosave process is clean, dirty or saving. Count the combined configurations and write a rule for submission.",
+    "artifact": "2 view modes × 3 save modes = 6\nSubmit requires Clean and Draft",
+    "explanation": "Keep view and save behavior in separate regions. An event can affect either or both, so define event order explicitly. The submit guard prevents a review of bytes that exist only in the browser."
+  },
+  "pattern-state": {
+    "title": "Move document behavior behind a contract",
+    "prompt": "The rules are now distributed across several button callbacks. Decide where an Edit request goes when a document enters Review.",
+    "artifact": "document.edit(change) → currentState.edit(change)",
+    "explanation": "Keep identity and revision on the document. Move behavior that changes across lifecycle states to the state object. Retain a central transition policy if several states would otherwise disagree about the same guard."
+  },
+  "pattern-strategy": {
+    "title": "Choose a validation policy",
+    "prompt": "Reports use either an internal checklist or a public checklist. A draft can switch policy without changing its lifecycle. Select the appropriate pattern.",
+    "artifact": "validate(report, publicRules) → findings",
+    "explanation": "The caller supplies a validation strategy. The document still owns its current state. Swapping the policy can change which errors appear without silently moving the document out of Draft."
+  },
+  "pattern-command": {
+    "title": "Make edits reversible",
+    "prompt": "Represent insertion of the word “May” at offset 4 as an operation that can be queued and undone. Name the version assumption behind its inverse.",
+    "artifact": "Insert(report, offset=4, text=\"May\", base=7)",
+    "explanation": "Capture the affected document and edit intent. After execution record the applied revision. Only remove that span when it still represents the original operation. Concurrent edits require rebasing or an explicit conflict."
+  },
+  "pattern-observer": {
+    "title": "Update the views",
+    "prompt": "The editor gains a word counter, a thumbnail and a review badge. Decide how they learn about revision 9 and how a closed panel stops receiving updates.",
+    "artifact": "RevisionChanged(9) → counter, thumbnail, badge",
+    "explanation": "Let panels subscribe independently and dispose of subscriptions when closed. Define whether a notification is a full snapshot or a cue to fetch current state. Slow panels must not block committing edits."
+  },
+  "pattern-mediator": {
+    "title": "Coordinate the publish controls",
+    "prompt": "A publish button depends on save status, validation and the current reviewer. Avoid making each field reach into the other controls.",
+    "artifact": "enabled = clean AND valid AND approved",
+    "explanation": "A mediator reads the reported facts and updates the controls. The document service must still enforce the same decision on submission. The button is a convenience, never the final authority."
+  },
+  "pattern-chain": {
+    "title": "Route review requests",
+    "prompt": "A report may require a specialist reviewer, a team lead or general intake. Decide whether one reviewer or every reviewer must act before building the chain.",
+    "artifact": "specialist → lead → intake\nfirst valid owner accepts",
+    "explanation": "This chain stops when responsibility transfers. If two independent approvals are mandatory, model both results in the workflow instead of stopping at the first acceptance."
+  },
+  "pattern-iterator": {
+    "title": "Traverse the document",
+    "prompt": "A search panel and an export job traverse the same document tree concurrently. Define the cursor state owned by each traversal and what happens if a page is deleted.",
+    "artifact": "search cursor ≠ export cursor\nexport reads immutable revision 9",
+    "explanation": "Give each traversal an independent iterator. An export can pin a consistent revision. A live search may restart on change. State which guarantee each caller receives before adding more operations on the tree."
+  },
+  "pattern-visitor": {
+    "title": "Add an accessibility audit",
+    "prompt": "The editor supports headings, paragraphs and images. Check heading order and missing alternative text without embedding every audit rule in the node classes.",
+    "artifact": "Heading.accept → audit.heading\nImage.accept → audit.image",
+    "explanation": "A visitor accumulates findings by node type. The node selects the appropriate method, and the audit provides its implementation. A new table node requires a review of all visitors that need to understand it."
+  },
+  "pattern-template-method": {
+    "title": "Standardize import",
+    "prompt": "Imports from CSV and Markdown need separate parsers but the same validation and commit sequence. Decide which steps an extension is allowed to customize.",
+    "artifact": "open → parse hook → validate → commit\ncleanup runs on every path",
+    "explanation": "The base import method owns ordering and cleanup. Parsing returns normalized data without committing. Prefer a strategy if a caller needs to combine parsers and validators dynamically."
+  },
+  "pattern-memento": {
+    "title": "Restore an editing session",
+    "prompt": "A template change modifies hundreds of nodes. A handwritten inverse is error-prone. Capture exactly what must be restored by one local undo.",
+    "artifact": "snapshot = tree revision + selection + cursor",
+    "explanation": "Let the editor create and restore an opaque snapshot. Retain shared immutable subtrees to reduce copying. The snapshot covers local state. Reversing a published report still requires a separate workflow with authorization."
+  },
+  "pattern-interpreter": {
+    "title": "Define a small filter language",
+    "prompt": "Editors request saved filters such as “draft AND (mine OR assigned)”. Represent the expression as a tree and evaluate it for a draft owned by a teammate but assigned to you.",
+    "artifact": "AND(draft, OR(mine, assigned))\ntrue AND (false OR true) → true",
+    "explanation": "Parse and validate the expression before evaluation. Keep the allowed fields explicit and bound expression complexity. When the grammar grows, dedicated parsing tools can replace the small interpreter."
+  },
+  "pattern-factory-method": {
+    "title": "Choose an exporter",
+    "prompt": "A common export routine handles revisions and validation. HTML and PDF each need a different writer. Identify where concrete construction belongs.",
+    "artifact": "export(report) → createWriter() → write(report)",
+    "explanation": "Let the exporter subclass construct the writer while the shared algorithm depends on its contract. Test the common method with a writer that records calls and verify that a failed validation creates no published file."
+  },
+  "pattern-abstract-factory": {
+    "title": "Keep a theme consistent",
+    "prompt": "A high-contrast theme changes the toolbar, dialog and form controls together. Prevent a normal dialog from slipping into an otherwise high-contrast editor.",
+    "artifact": "theme.createToolbar()\ntheme.createDialog()",
+    "explanation": "Pass one family factory into the composition root and use its products throughout the view. Adding a new product type changes every implementation of the family contract. Test the family as a set."
+  },
+  "pattern-builder": {
+    "title": "Construct a valid report",
+    "prompt": "A new report needs a title, at least one section and a valid theme. The wizard gathers these in different screens. Identify where partial state may live.",
+    "artifact": "draft builder → validate → immutable report",
+    "explanation": "Keep the incomplete values inside the builder. On build, validate all cross-field rules and freeze or copy mutable inputs. Ensure a later edit to the wizard cannot change a completed report."
+  },
+  "pattern-prototype": {
+    "title": "Duplicate a layout",
+    "prompt": "A user copies a report template. The copied header should be editable independently while its immutable font can be shared. Specify the clone policy.",
+    "artifact": "new section IDs · copied style overrides\nshared immutable font data",
+    "explanation": "Copy mutable subtrees and allocate fresh identities where references must diverge. Keep references to safe immutable assets. Test editing the copy, removing its first section and resolving links to internal anchors."
+  },
+  "pattern-singleton": {
+    "title": "Scope the registry",
+    "prompt": "The editor caches export plugins. Two browser tabs and a server worker each need a consistent registry for their own runtime. Count the possible instances.",
+    "artifact": "one per runtime × three isolated runtimes = three",
+    "explanation": "Choose explicit ownership and initialization. One in-memory singleton cannot synchronize independent runtimes. Version the plugin catalog and pass the registry to tests so mutable global state cannot leak between cases."
+  },
+  "pattern-adapter": {
+    "title": "Translate legacy units",
+    "prompt": "An old print library accepts points while the editor stores millimeters. Identify the boundary at which the conversion and rounding belong.",
+    "artifact": "25.4 mm × 72 / 25.4 = 72 points",
+    "explanation": "The adapter implements the editor’s contract and converts once when calling the legacy library. Specify acceptable precision and test page edges. Keep printing details outside the editor model."
+  },
+  "pattern-facade": {
+    "title": "Hide the export sequence",
+    "prompt": "A user selects Export PDF. Several services must validate, render and store the result. Decide which steps the caller should be responsible for.",
+    "artifact": "exportPDF(reportId, revision) → file reference",
+    "explanation": "A facade owns the collaboration and failure cleanup for a common operation. The caller still receives meaningful error categories. Expose lower-level interfaces separately when specialized workflows need their own ordering."
+  },
+  "pattern-decorator": {
+    "title": "Compose the output stream",
+    "prompt": "The export pipeline counts bytes and compresses text. A usage report needs both input and stored size. Place two counters around the compressor.",
+    "artifact": "InputCount(Compress(OutputCount(Store)))",
+    "explanation": "A 100-byte input that becomes 40 bytes gives distinct counts from one write. Record whether a counter measures attempted or successfully persisted bytes, especially when the destination fails partway through."
+  },
+  "pattern-proxy": {
+    "title": "Load previews lazily",
+    "prompt": "A 200-page document is expensive to open. Give each page a lightweight preview object that can defer loading pixels until it enters the viewport.",
+    "artifact": "preview.draw() → check revision → load or reuse",
+    "explanation": "A proxy presents the same drawing contract as the underlying preview. Key cached images by document, revision and rendering options. Check access before serving cached content and release off-screen buffers under memory pressure."
+  },
+  "pattern-composite": {
+    "title": "Represent nested sections",
+    "prompt": "Reports now contain sections, subsections and leaves. Define how a parent aggregates word counts without asking the caller to distinguish every node type.",
+    "artifact": "words(leaf) = token count\nwords(section) = sum of child counts",
+    "explanation": "Keep child mutation on types that can own children. Reject cycles and document whether a shared reference is counted once or per placement. Cached aggregates need invalidation after an edit."
+  },
+  "pattern-bridge": {
+    "title": "Separate document shapes from rendering",
+    "prompt": "Charts and diagrams should work in a browser preview and a PDF. Identify the operations both renderers must support before adding another chart family.",
+    "artifact": "Chart → paths, text, fill → SVG or PDF",
+    "explanation": "A bridge separates the chart abstraction from its renderer. A new backend implements the drawing primitives once. If PDF lacks a required effect, define a fallback or capability check instead of coupling every chart to PDF-specific behavior."
+  },
+  "pattern-flyweight": {
+    "title": "Share the right data",
+    "prompt": "A report uses thousands of glyphs but a small set of distinct outlines. Decide which fields belong in a shared glyph object and which must remain per placement.",
+    "artifact": "pool key = font + size + glyph + variation\nplacement = reference + x + y + color",
+    "explanation": "Share immutable outlines and keep position and selection outside the pool. Measure the memory saved after including lookup keys and handles. The final exercise now asks which of these patterns the editor actually needs."
+  },
+  "design-requirements/example": {
+    "title": "Distinguish a hold from a ticket",
+    "prompt": "Translate the difference between claiming and opening a bike dock into your venue plan. Which second observation is required after a hold succeeds?",
+    "artifact": "hold H4 ≠ confirmed ticket C2",
+    "explanation": "A hold excludes competitors for a limited time. Issue the ticket only after the authoritative confirmation. Make both statuses queryable so a lost response does not force the buyer to guess."
+  },
+  "design-capacity/example": {
+    "title": "Size the hold workers",
+    "prompt": "At 300 attempts per second, one worker safely handles 80. How many workers let the pool lose one and keep its target throughput?",
+    "artifact": "ceil(300 / 80) + 1 = 5 workers",
+    "explanation": "Four healthy workers provide 320 attempts per second. This arithmetic assumes the database, network and distribution of hot seats support that capacity. Test a single popular section before trusting the estimate."
+  },
+  "design-latency/example": {
+    "title": "Drop an optional branch",
+    "prompt": "The venue page needs a map in 120 ms and recommendations in 250 ms. Both start after a 20 ms check. Rendering takes 30 ms. Limit recommendations to 140 ms.",
+    "artifact": "20 + max(120, 140) + 30 = 190 ms",
+    "explanation": "Cancel the optional branch at its deadline and use a local fallback. The map remains required. The calculated path fits 200 ms only under the stated overlap assumptions."
+  },
+  "design-boundaries/example": {
+    "title": "Isolate a blocked dependency",
+    "prompt": "Receipts stop sending for ten minutes during a sale that confirms 40 bookings per second. Calculate the backlog and the drain rate needed to recover within another ten minutes.",
+    "artifact": "24,000 pending → 40/s extra\nrequired total = 80/s",
+    "explanation": "Preserve confirmation capacity while delivery recovers. An 80-per-second sender can handle the new 40 and clear 40 old receipts each second. Confirm provider limits before enabling the drain."
+  },
+  "design-api-contracts/example": {
+    "title": "Page through booking history",
+    "prompt": "Two reservations share the same timestamp. Define the cursor needed to fetch older results without dropping a tied record.",
+    "artifact": "sort by created DESC, id DESC\nresume below (lastCreated, lastId)",
+    "explanation": "Sign or validate the cursor against the authenticated venue and customer. The pair handles ties. Use a snapshot when a consistent historical view across all pages is required."
+  },
+  "design-request-routing/example": {
+    "title": "Drain one inventory instance",
+    "prompt": "A worker is removed from the load balancer while a hold is waiting for a database reply. State the difference between connection draining and ownership transfer.",
+    "artifact": "stop new work → drain → reconcile pending K9",
+    "explanation": "A drained connection does not prove whether the operation committed. Resolve the operation record and keep fencing independent from the load balancer’s view of worker health."
+  },
+  "design-caching/example": {
+    "title": "Stop a stale seat-map fill",
+    "prompt": "An old map response arrives after the cancellation update has invalidated the cache. What evidence can stop that old response being reinserted?",
+    "artifact": "minimum revision 8 · fill 7 → reject",
+    "explanation": "Keep the revision fence even when the value is absent. Verify a later fill uses the current source. The final hold still goes through inventory because the cache does not own the seat."
+  },
+  "design-rate-limiting/example": {
+    "title": "Budget across gateways",
+    "prompt": "Three gateways each admit 100 holds per second. A fourth joins with the same private limit. What capacity promise changes?",
+    "artifact": "3 × 100 = 300/s\n4 × 100 = 400/s",
+    "explanation": "Per-instance limits can exceed the inventory budget when the fleet grows. Redistribute the allowance or coordinate an aggregate limit. Account for burst tokens as well as sustained rate."
+  },
+  "design-data-models/example": {
+    "title": "Keep derived counts labeled",
+    "prompt": "A venue asks why its dashboard shows 98 tickets while the confirmation store contains 100. Two events are waiting for projection. Which result should admission use?",
+    "artifact": "ledger = 100 · projection = 98 · lag = 2",
+    "explanation": "Use authoritative confirmation state for entry. Display a freshness marker beside the dashboard and reconcile once the projection catches up. A delayed report does not imply unsold inventory."
+  },
+  "design-indexes/example": {
+    "title": "Seek active holds efficiently",
+    "prompt": "The cleanup job finds expired holds for one venue. Choose an index and explain why the worker must still perform a conditional update.",
+    "artifact": "venue, status, expiry, hold ID",
+    "explanation": "The index narrows the candidates. A buyer could confirm after selection but before deletion. Check hold identity, status and the current deadline in the same atomic release operation."
+  },
+  "design-sharding/example": {
+    "title": "Spread event traffic",
+    "prompt": "Seat sections already own their own state. The activity feed is still one hot append stream. Split the feed without splitting ownership of a seat.",
+    "artifact": "event lane = hash(event ID) mod 3\nmerge by event time and stable ID",
+    "explanation": "Each lane can accept independent events. A read may need to query all lanes, merge results and preserve a resume position for each. Do not infer a globally agreed sales order from that display order."
+  },
+  "design-consistency/example": {
+    "title": "Carry the booking revision",
+    "prompt": "A confirmation returns version 18. The local replica is at 16. Specify what the interface should do if the leader cannot meet the remaining deadline.",
+    "artifact": "required ≥ 18 → redirect or pending",
+    "explanation": "Display the existing confirmation reference with a pending refresh. A stale blank result is not evidence that the purchase failed. Avoid inviting a second purchase."
+  },
+  "design-transactions/example": {
+    "title": "Race two holds for B12",
+    "prompt": "Run two concurrent claims for the same performance and seat, followed by a retry of the winner. State the expected number of rows and replies.",
+    "artifact": "two intents · one seat owner\nsame winning intent → same reference",
+    "explanation": "Both responses to the winning operation identify the same hold. The competing intent receives a conflict. Inspect storage after the race. Network delays can reorder the HTTP replies."
+  },
+  "design-messaging/example": {
+    "title": "Redeliver a ticket job",
+    "prompt": "A renderer writes a ticket file and crashes before acknowledgement. The broker redelivers the job. How can both attempts converge on one file?",
+    "artifact": "output key = confirmation ID + ticket revision",
+    "explanation": "Write the artifact under a deterministic versioned identity. Verify the bytes or metadata before treating an existing file as complete. A changed ticket revision creates a distinct output."
+  },
+  "design-workflows/example": {
+    "title": "Separate refusal from uncertainty",
+    "prompt": "Compare an explicit payment decline with a lost payment reply. Which event allows the booking workflow to begin releasing a hold under this policy?",
+    "artifact": "declined → release\nunknown → reconcile or escalate",
+    "explanation": "A timeout may hide a successful authorization. Resolve the original payment before issuing another one. If the hold expires while waiting, reconcile any late success with an explicit compensation."
+  },
+  "design-stream-processing/example": {
+    "title": "Correct a late sales bucket",
+    "prompt": "Report 12 bookings in a five-minute window. A missing confirmation and a duplicate arrive together. Compute the next materialized count.",
+    "artifact": "revision 1 = 12\nrevision 2 = 13",
+    "explanation": "Deduplicate by confirmation ID and replace the aggregate using its bucket key and a newer revision. Consumers adding both revisions would overcount the sale."
+  },
+  "design-regions/example": {
+    "title": "Check a regional gap",
+    "prompt": "The failover copy is behind by ten seconds. The old site handled 30 writes per second throughout the interval. Estimate the number of writes requiring investigation.",
+    "artifact": "10 s × 30/s = 300 candidate writes",
+    "explanation": "This bounds the example’s reconciliation workload under constant traffic. Some operations may already exist elsewhere. Verify committed ownership before reopening uncertain seats."
+  },
+  "design-observability/example": {
+    "title": "Interpret the error budget",
+    "prompt": "An hour contains 20,000 eligible attempts and a 99.9% objective. The observed hour has 60 failures. Compute the allowed count and relative burn.",
+    "artifact": "allowed 20 failures · observed 60 · burn 3×",
+    "explanation": "This hour spent error allowance at three times the target rate. Compare longer windows and determine whether the harm is concentrated in one venue before attributing it to a particular change."
+  },
+  "design-isolation/example": {
+    "title": "Reapply a removal after restore",
+    "prompt": "Venue A’s report was removed yesterday. A restored backup contains both A’s report and B’s current one. Specify an isolation test.",
+    "artifact": "A export → absent\nB export → intact",
+    "explanation": "Replay the authorized removal and verify that restored derived files and caches obey it. Confirm the separate venue remains readable. Perform the test before reopening service."
+  },
+  "design-migrations/example": {
+    "title": "Prove a migration can stop",
+    "prompt": "A new seat field is 90% backfilled. Readers are switching during peak load. State the rollback condition and how to detect incompatible records.",
+    "artifact": "compare old and new reads per venue\nstop on eligibility mismatch",
+    "explanation": "Pause the switch when an eligibility decision changes unexpectedly. Preserve old-reader compatibility, inspect missing rows, and resume only after the backfill and live update path agree."
+  },
+  "design-cost/example": {
+    "title": "Preserve core checkout",
+    "prompt": "You have 1,000 compute units. A booking costs two units and personalization costs three more. Three hundred bookings arrive. How many optional suggestions fit?",
+    "artifact": "1,000 − 600 = 400 units\nfloor(400 / 3) = 133",
+    "explanation": "Cap optional work before it consumes checkout headroom. Make assignment fair across waiting customers and track the impact on successful purchases."
+  },
+  "design-review/example": {
+    "title": "Specify the final load test",
+    "prompt": "The venue accepts 300 attempts per second and serves 250 for two minutes. Predict the backlog without admission control, then state how to grade a rate-limited rerun.",
+    "artifact": "50 excess/s × 120 s = 6,000 pending",
+    "explanation": "Report accepted, rejected and expired work together. Compare complete user outcomes and reconcile the inventory ledger. Apply these same tests to the ten full designs that follow."
+  }
+}

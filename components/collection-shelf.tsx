@@ -12,14 +12,14 @@ export function CollectionShelf() {
       aria-labelledby="collections-title"
     >
       <div className="section-head">
-        <h2 id="collections-title">Explore the collections</h2>
+        <h2 id="collections-title">Explore the courses</h2>
         <span className="collection-total">
           <BookOpen size={15} />{" "}
           {collectionIds.reduce((n, id) => n + collectionCounts[id], 0)} lessons
         </span>
       </div>
       <div className="collection-grid">
-        {collectionIds.map((id) => {
+        {collectionIds.map((id, index) => {
           const collection = collections[id];
           return (
             <Link
@@ -38,6 +38,7 @@ export function CollectionShelf() {
               <div className="collection-copy">
                 <div className="collection-meta">
                   <i aria-hidden="true" />
+                  Course {String(index + 1).padStart(2, "0")} ·{" "}
                   {collectionCounts[id]} lessons
                 </div>
                 <h3>{collection.title}</h3>

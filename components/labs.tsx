@@ -7,6 +7,7 @@ import { ArrowRight, Check, SlidersHorizontal, X } from "lucide-react";
 import { Reset } from "./lab-controls";
 import { agentLabs } from "./agent-labs";
 import { aiLabs } from "./ai-labs";
+import { advancedLabs } from "./advanced-labs";
 import { patternLabs } from "./pattern-labs";
 
 function QuorumLab() {
@@ -616,6 +617,7 @@ function CacheLoadLab() {
 const experiments: Record<ExperimentId, React.ComponentType> = {
   ...agentLabs,
   ...aiLabs,
+  ...advancedLabs,
   ...patternLabs,
   "leader-and-followers": ReplicationLab,
   "majority-quorum": QuorumLab,

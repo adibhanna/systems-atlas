@@ -1,0 +1,491 @@
+.project-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(220px, 1fr);
+  align-items: center;
+  gap: 20px clamp(26px, 5vw, 80px);
+  padding: 26px 0;
+  border-bottom: 1px solid var(--line);
+}
+.project-overview h2,
+.final-project h2 {
+  font: 400 clamp(34px, 3.2vw, 50px)/1.08 var(--serif);
+  letter-spacing: -0.02em;
+  margin: 6px 0 9px;
+}
+.project-overview p,
+.final-project p,
+.chapter-check p,
+.final-project ol {
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.65;
+  max-width: 70ch;
+}
+:is(.project-overview, .chapter-check, .final-project) summary,
+.course-progress a,
+.course-footer a,
+.next-course,
+.mark-progress button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 620;
+  color: var(--track-color);
+  line-height: 1.4;
+}
+:is(.project-overview, .chapter-check, .final-project) summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 11px 0 3px;
+}
+:is(.project-overview, .chapter-check, .final-project)
+  summary::-webkit-details-marker {
+  display: none;
+}
+:is(.project-overview, .chapter-check, .final-project)
+  details[open]
+  summary
+  svg {
+  transform: rotate(180deg);
+}
+:is(.project-overview, .chapter-check, .final-project) summary:hover,
+.course-progress a:hover,
+.course-footer a:hover,
+.next-course:hover,
+.project-task a:hover,
+.next-lesson:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.course-progress {
+  padding: 20px 22px;
+  border-radius: 7px;
+  background: var(--track-wash);
+}
+.course-progress strong,
+.course-progress span,
+.mark-progress span {
+  display: block;
+}
+.course-progress span,
+.mark-progress span {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+.course-progress progress {
+  width: 100%;
+  display: block;
+  margin: 15px 0;
+  height: 6px;
+  border: 0;
+  background: var(--surface);
+  border-radius: 5px;
+  overflow: hidden;
+  accent-color: var(--track-color);
+}
+.course-progress progress::-webkit-progress-bar {
+  background: var(--surface);
+}
+.course-progress progress::-webkit-progress-value {
+  background: var(--track-color);
+}
+.course-progress progress::-moz-progress-bar {
+  background: var(--track-color);
+}
+.course-progress a {
+  display: flex;
+  justify-content: space-between;
+}
+:is(.course-progress, .course-footer, .project-task, .next-lesson, .next-course)
+  svg {
+  flex: none;
+}
+.project-task {
+  border-top: 1px solid var(--line);
+  padding-top: 27px;
+}
+.project-task a.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  line-height: 1.5;
+  font-size: 11px;
+}
+.project-task h2 {
+  margin-top: 9px;
+}
+.project-task pre {
+  margin: 18px 0;
+  padding: 17px clamp(12px, 2vw, 23px);
+  border-left: 3px solid var(--track-color);
+  background: var(--track-wash);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 400 14px/1.75 var(--mono);
+  color: var(--ink);
+}
+.project-task code {
+  font: inherit;
+}
+.chapter-check {
+  background: var(--track-wash);
+  margin: 20px 0;
+  padding: 22px;
+  border-radius: 6px;
+}
+.chapter-check p {
+  color: var(--ink);
+  margin-top: 8px;
+}
+.chapter-check > p {
+  font-weight: 550;
+}
+.course-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px 25px;
+  margin: 24px 0;
+  flex-wrap: wrap;
+}
+.course-footer a {
+  min-width: 0;
+}
+.mark-progress {
+  text-align: center;
+}
+.mark-progress button {
+  padding: 10px 14px;
+  background: var(--surface);
+  border: 1px solid var(--track-color);
+  border-radius: 5px;
+}
+.mark-progress button:hover {
+  background: var(--track-wash);
+}
+.mark-progress button[aria-pressed="true"] {
+  background: var(--track-color);
+  color: white;
+}
+.mark-progress span:empty {
+  display: none;
+}
+.next-task {
+  display: block;
+  font-size: 14px;
+  color: var(--muted);
+  margin-top: 5px;
+}
+.final-project {
+  padding: clamp(18px, 3vw, 38px);
+  margin-top: 36px;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--track-color);
+  background: var(--surface);
+  border-radius: 6px;
+}
+.final-project ol {
+  padding-left: 1.35em;
+  color: var(--ink);
+}
+.final-project li {
+  padding: 4px 0 4px 6px;
+}
+.final-project li::marker {
+  color: var(--track-color);
+  font: 400 14px var(--mono);
+}
+.final-project details {
+  border-block: 1px solid var(--line);
+  padding: 5px 0 14px;
+}
+.final-project h3 {
+  font: 600 18px/1.4 var(--sans);
+  margin: 16px 0 6px;
+  max-width: 66ch;
+}
+.final-project .course-footer {
+  margin-bottom: 0;
+}
+.next-course {
+  margin-top: 22px;
+  color: var(--track-color);
+}
+@media (min-width: 591px) {
+  .collection-grid > .collection-card:last-child:nth-child(7) {
+    grid-column: 1/-1;
+    flex-direction: row;
+  }
+  .collection-grid > .collection-card:last-child .collection-plate {
+    width: clamp(240px, 33%, 460px);
+    flex: none;
+    border-bottom: 0;
+    border-right: 1px solid var(--line);
+  }
+  .collection-grid > .collection-card:last-child .collection-copy {
+    align-self: center;
+  }
+  .collection-grid > .collection-card:last-child p {
+    max-width: 61ch;
+  }
+}
+@media (max-width: 760px) {
+  .project-overview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .course-progress,
+  .chapter-check {
+    padding: 16px;
+  }
+  .project-task pre {
+    font-size: 13px;
+  }
+  .course-footer {
+    align-items: start;
+    flex-direction: column;
+  }
+}
+.course-toggles {
+  display: grid;
+  gap: 8px;
+  margin: 15px 0;
+}
+.lab-panel .design-toggle input {
+  flex: none;
+}
+.budget-figure {
+  margin: 20px 0;
+}
+.budget-figure > div {
+  display: flex;
+  position: relative;
+  height: 24px;
+  background: var(--soft);
+  border-radius: 4px;
+}
+.budget-figure i {
+  display: block;
+}
+.budget-figure b {
+  position: absolute;
+  top: -5px;
+  bottom: -5px;
+  width: 2px;
+  background: var(--ink);
+  transform: translateX(-1px);
+}
+.budget-figure figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 15px;
+  margin-top: 13px;
+  font-size: 13px;
+}
+.budget-figure span {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.budget-figure span::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+}
+.budget-figure :is(i, span):first-child,
+.budget-figure span:first-child::before {
+  --key: #395689;
+}
+.budget-figure :is(i, span):nth-child(2) {
+  --key: var(--track-color);
+}
+.budget-figure :is(i, span):nth-child(3) {
+  --key: #4c927d;
+}
+.budget-figure :is(i, span):nth-child(4) {
+  --key: #bd742f;
+}
+.budget-figure i,
+.budget-figure span::before {
+  background: var(--key);
+}
+.budget-figure span:last-child::before {
+  background: var(--ink);
+  width: 2px;
+  height: 15px;
+}
+.passage-flow,
+.run-ledger {
+  padding: 0;
+  margin: 15px 0;
+  display: grid;
+  gap: 6px;
+}
+.passage-flow li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.passage-flow span {
+  width: 82px;
+  font-weight: 550;
+  font-size: 14px;
+}
+.passage-flow b {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 32px;
+  border-radius: 4px;
+  background: var(--track-wash);
+  border: 1px solid var(--track-color);
+  color: var(--track-color);
+  font: 14px var(--mono);
+}
+.passage-flow .distractor {
+  background: var(--soft);
+  border-color: var(--faint);
+  color: var(--muted);
+  border-style: dashed;
+}
+.run-ledger {
+  grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+}
+.run-ledger div {
+  background: var(--track-wash);
+  padding: 10px;
+  border-radius: 4px;
+}
+.run-ledger dt {
+  font-size: 13px;
+  color: var(--muted);
+}
+.run-ledger dd {
+  font: 14px var(--mono);
+  margin: 5px 0 0;
+  color: var(--track-color);
+}
+.chapter-brief {
+  border-bottom: 1px solid var(--line);
+  padding: 14px 0;
+}
+.chapter-brief summary,
+.chapter-brief a {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 14px;
+  font-weight: 620;
+  color: var(--track-color);
+  cursor: pointer;
+}
+.chapter-brief summary {
+  list-style: none;
+}
+.chapter-brief summary::-webkit-details-marker {
+  display: none;
+}
+.chapter-brief summary svg:last-child {
+  margin-left: auto;
+}
+.chapter-brief[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+.chapter-brief svg {
+  flex: none;
+}
+.chapter-brief p {
+  max-width: 76ch;
+  font-size: 16px;
+  line-height: 1.68;
+  margin: 10px 0;
+  color: #394348;
+}
+.chapter-brief a {
+  width: fit-content;
+  padding-bottom: 5px;
+}
+.chapter-brief a:hover,
+.chapter-brief summary:hover span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.final-trace {
+  margin: 16px 0 25px;
+  padding: 22px clamp(12px, 2vw, 26px) 6px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.final-trace h3 {
+  font: 400 clamp(29px, 2.5vw, 38px)/1.05 var(--serif);
+  margin: 0;
+}
+.final-trace ol {
+  margin: 21px 0 0;
+  padding: 0;
+  max-width: none;
+  list-style: none;
+}
+.final-trace li {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) minmax(0, 2.7fr);
+  gap: 7px 24px;
+  padding: 0 0 21px 23px;
+}
+.final-trace li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  width: 1px;
+  background: var(--line);
+  top: 15px;
+  left: 5px;
+  bottom: -6px;
+}
+.final-trace li::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 2px solid var(--track-color);
+  background: var(--track-wash);
+}
+.final-trace li:last-child::before {
+  background: var(--track-color);
+}
+.final-trace code {
+  display: block;
+  color: var(--track-color);
+  font: 13px/1.6 var(--mono);
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+}
+.final-trace p {
+  font-size: 15px;
+}
+.final-trace a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--track-color);
+  margin-top: 6px;
+}
+.final-trace a:hover {
+  text-decoration: underline;
+}
+.final-trace a svg {
+  flex: none;
+}
+@media (max-width: 820px) {
+  .final-trace li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

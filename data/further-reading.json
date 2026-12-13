@@ -378,5 +378,85 @@
   "pattern-flyweight": {
     "title": "Refactoring.Guru · Prototype",
     "url": "https://refactoring.guru/design-patterns/prototype"
+  },
+  "ai-labels": {
+    "title": "Google · Monitoring pipelines",
+    "url": "https://developers.google.com/machine-learning/crash-course/production-ml-systems/monitoring"
+  },
+  "ai-baselines": {
+    "title": "scikit-learn · Clustering",
+    "url": "https://scikit-learn.org/stable/modules/clustering.html"
+  },
+  "ai-backprop": {
+    "title": "Google · ML fundamentals",
+    "url": "https://developers.google.com/machine-learning/crash-course"
+  },
+  "ai-training": {
+    "title": "Rajbhandari et al. · ZeRO",
+    "url": "https://arxiv.org/abs/1910.02054"
+  },
+  "ai-post-training": {
+    "title": "Hu et al. · LoRA",
+    "url": "https://arxiv.org/abs/2106.09685"
+  },
+  "ai-rl": {
+    "title": "Vowpal Wabbit · Contextual bandits",
+    "url": "https://vowpalwabbit.org/docs/vowpal_wabbit/python/latest/tutorials/python_Contextual_bandits_and_Vowpal_Wabbit.html"
+  },
+  "ai-reasoning": {
+    "title": "Anthropic · Evaluating AI agents",
+    "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+  },
+  "ai-vector-search": {
+    "title": "Sentence Transformers · Semantic similarity",
+    "url": "https://sbert.net/docs/sentence_transformer/usage/semantic_textual_similarity.html"
+  },
+  "ai-context-engineering": {
+    "title": "Liu et al. · Lost in the Middle",
+    "url": "https://arxiv.org/abs/2307.03172"
+  },
+  "ai-rag": {
+    "title": "Sentence Transformers · Retrieve and re-rank",
+    "url": "https://sbert.net/examples/sentence_transformer/applications/retrieve_rerank/README.html"
+  },
+  "ai-guardrails": {
+    "title": "Google PAIR · People + AI Guidebook",
+    "url": "https://pair.withgoogle.com/guidebook/"
+  },
+  "ai-judge": {
+    "title": "Liang et al. · Holistic Evaluation of Language Models",
+    "url": "https://arxiv.org/abs/2211.09110"
+  },
+  "ai-evals": {
+    "title": "statsmodels · Exact McNemar test",
+    "url": "https://www.statsmodels.org/stable/generated/statsmodels.stats.contingency_tables.mcnemar.html"
+  },
+  "ai-inference": {
+    "title": "Kwon et al. · PagedAttention",
+    "url": "https://arxiv.org/abs/2309.06180"
+  },
+  "ai-forecasting": {
+    "title": "scikit-learn · Mean absolute error",
+    "url": "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.mean_absolute_error.html"
+  },
+  "ai-mlops": {
+    "title": "Mitchell et al. · Model cards",
+    "url": "https://arxiv.org/abs/1810.03993"
+  },
+  "ai-multimodal": {
+    "title": "Ho et al. · Diffusion",
+    "url": "https://arxiv.org/abs/2006.11239"
+  },
+  "ai-ranking": {
+    "title": "Sentence Transformers · Retrieve and re-rank",
+    "url": "https://sbert.net/examples/sentence_transformer/applications/retrieve_rerank/README.html"
+  },
+  "ai-mcp": {
+    "title": "MCP · Tool specification",
+    "url": "https://modelcontextprotocol.io/specification/2025-11-25/server/tools"
+  },
+  "ai-harness": {
+    "title": "LangGraph · Durable execution",
+    "url": "https://docs.langchain.com/oss/python/langgraph/durable-execution"
   }
 }

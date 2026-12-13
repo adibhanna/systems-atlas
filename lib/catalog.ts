@@ -1,8 +1,11 @@
+import tasks from "@/data/course-steps.json";
+import projects from "@/data/course-projects.json";
 import patterns from "@/data/patterns.json";
 import reliability from "@/data/reliability.json";
 import fundamentals from "@/data/fundamentals.json";
 import systemDesign from "@/data/system-design.json";
 import aiEngineering from "@/data/ai-engineering.json";
+import agenticDesign from "@/data/agentic-system-design.json";
 import designPatterns from "@/data/design-patterns.json";
 import archive from "@/data/archive.json";
 import blogs from "@/data/blogs.json";
@@ -32,6 +35,7 @@ export const lessons = [
   ...fundamentals,
   ...systemDesign,
   ...aiEngineering,
+  ...agenticDesign,
   ...designPatterns,
 ] as Lesson[];
 const highlighted = [
@@ -62,7 +66,7 @@ export const topicCards: TopicCard[] = orderedLessons.map(
     illustration,
     summary,
     order,
-    ...(track === "ai-engineering" &&
+    ...((track === "ai-engineering" || track === "agentic-system-design") &&
       designBrief && { format: "Case study" as const }),
     ...(track === "system-design" && {
       format: designBrief ? ("Case study" as const) : ("Fundamental" as const),
@@ -93,11 +97,17 @@ export const collectionCounts = {
   fundamentals: fundamentals.length,
   "system-design": systemDesign.length,
   "ai-engineering": aiEngineering.length,
+  "agentic-system-design": agenticDesign.length,
   "design-patterns": designPatterns.length,
   blogs: blogs.length,
   archive: archive.length,
 };
 export const sources = {
+  "agentic-system-design": {
+    name: "Agentic System Design reading list",
+    author: "Systems Atlas",
+    url: "/sources#agentic-references",
+  },
   "ai-engineering": {
     name: "AI Engineering reading list",
     author: "Systems Atlas",
@@ -136,7 +146,25 @@ export const sources = {
 };
 
 const aliases: Record<string, string[]> = {
-  "ai-grounding": ["RAG", "grounded generation"],
+  "ai-rag": ["rag", "retrieval augmented generation"],
+  "ai-grounding": ["grounded generation"],
+  "ai-evals": ["evals", "eval", "evaluation", "evaluation engineering"],
+  "ai-context-engineering": [
+    "context eng",
+    "context engineering",
+    "context management",
+  ],
+  "ai-harness": [
+    "harness",
+    "agent harness",
+    "harness engineering",
+    "agent runtime",
+  ],
+  "ai-mcp": ["mcp", "model context protocol"],
+  "ai-rl": ["rl", "bandits"],
+  "ai-inference": ["kv cache", "inference optimization", "gqa"],
+  "ai-vector-search": ["hnsw", "ann", "vector search"],
+  "ai-post-training": ["dpo", "rlhf"],
   "ai-attention": ["self attention", "QKV", "scaled dot product"],
   "ai-orchestration": ["agentic system design", "agent loop", "tool use"],
   "ai-multi-agent": [
@@ -224,14 +252,13 @@ const aliases: Record<string, string[]> = {
 export function searchIndex(): SearchEntry[] {
   const entries: SearchEntry[] = [
     ...collectionIds.flatMap((id) =>
-      collections[id].parts
-        .filter((part) => part.anchor)
-        .map((part) => ({
-          title: part.title,
-          detail: collections[id].title + " · " + part.introduction,
-          href: "/collections/" + id + "#" + part.anchor,
-          type: "Collection" as const,
-        })),
+      collections[id].parts.map((part, index) => ({
+        title: part.title,
+        detail: collections[id].title + " · " + part.introduction,
+        href:
+          "/collections/" + id + "#" + (part.anchor ?? "part-" + (index + 1)),
+        type: "Collection" as const,
+      })),
     ),
     ...collectionIds.map((id) => ({
       title: collections[id].title,
@@ -266,10 +293,32 @@ export function searchIndex(): SearchEntry[] {
       type: "Collection",
     },
   ];
+  for (const track of collectionIds) {
+    const project = projects[track];
+    entries.push({
+      title: project.exam,
+      detail: collections[track].title + " · Final project",
+      terms: project.title + " " + project.brief,
+      href: "/collections/" + track + "#final-project",
+      type: "Section",
+    });
+  }
   for (const lesson of orderedLessons) {
     const url = "/learn/" + lesson.slug;
     const foundation = getFoundation(lesson.slug);
     const appliedUrl = foundation ? exampleHref(lesson.slug) : url;
+    for (const key of foundation
+      ? [lesson.slug, lesson.slug + "/example"]
+      : [lesson.slug]) {
+      const task = tasks[key as keyof typeof tasks];
+      entries.push({
+        title: task.title,
+        detail: projects[lesson.track].title + " · Course project",
+        terms: task.prompt + " " + task.explanation,
+        href: "/learn/" + key + "#course-project",
+        type: "Section",
+      });
+    }
     if (isExperiment(lesson.slug)) {
       entries.push({
         title: experimentTitles[lesson.slug],

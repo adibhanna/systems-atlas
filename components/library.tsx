@@ -7,18 +7,14 @@ import {
   ArrowDown,
   ArrowRight,
   ArrowUpRight,
-  Blocks,
-  DraftingCompass,
-  BrainCircuit,
-  Shapes,
   BookOpen,
   Bookmark,
   Grid2X2,
   List,
-  Network,
-  ShieldCheck,
 } from "lucide-react";
+import { collections, collectionIds } from "@/lib/collections";
 import { tracks, type TopicCard, type Track } from "@/lib/types";
+import { collectionIcons } from "./course-icons";
 import { TopicDiagram } from "./diagrams";
 import { BookmarkButton, useBookmarks } from "./bookmarks";
 
@@ -27,12 +23,11 @@ const LessonPreview = dynamic(() => import("./lesson-preview"));
 
 const filters: { id: Track | "all"; label: string; icon: typeof Grid2X2 }[] = [
   { id: "all", label: "All topics", icon: Grid2X2 },
-  { id: "patterns", label: "Distributed systems", icon: Network },
-  { id: "reliability", label: "Security & reliability", icon: ShieldCheck },
-  { id: "fundamentals", label: "Fundamentals", icon: Blocks },
-  { id: "system-design", label: "System Design", icon: DraftingCompass },
-  { id: "ai-engineering", label: "AI Engineering", icon: BrainCircuit },
-  { id: "design-patterns", label: "Design Patterns", icon: Shapes },
+  ...collectionIds.map((id) => ({
+    id,
+    label: tracks[id].short,
+    icon: collectionIcons[id],
+  })),
 ];
 
 export function LessonCard({
@@ -84,12 +79,16 @@ export function Library({
     dedicated ? "grid" : "list",
   );
   const [limit, setLimit] = useState(9);
+  const order =
+    filter === "all"
+      ? []
+      : collections[filter].parts.flatMap((part) => part.orders);
   const items =
     filter === "all"
       ? cards
       : cards
           .filter((c) => c.track === filter)
-          .sort((a, b) => a.order - b.order);
+          .sort((a, b) => order.indexOf(a.order) - order.indexOf(b.order));
   function select(id: Track | "all") {
     setFilter(id);
     setLimit(9);
@@ -147,7 +146,7 @@ export function Library({
           </button>
         ))}
       </div>
-      {(filter === "ai-engineering" || filter === "design-patterns") && (
+      {filter !== "all" && filter !== "system-design" && (
         <Link href={"/collections/" + filter} className="library-course-link">
           Explore the {tracks[filter].name} syllabus <ArrowRight size={14} />
         </Link>

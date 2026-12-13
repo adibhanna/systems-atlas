@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Fragment,
   useCallback,
   useEffect,
   useMemo,
@@ -16,19 +15,13 @@ import {
   ArrowUp,
   ArrowUpRight,
   ChevronRight,
-  Cpu,
   Files,
   Home,
   Library,
   List,
   Menu,
   Network,
-  DraftingCompass,
-  BrainCircuit,
-  Bot,
-  Shapes,
   Newspaper,
-  ShieldCheck,
   X,
   BookOpen,
   BookOpenText,
@@ -38,8 +31,10 @@ import {
   LibraryBig,
   Search,
 } from "lucide-react";
+import { collectionIcons } from "./course-icons";
 import { BrandMark } from "./diagrams";
 import { useBookmarks } from "./bookmarks";
+import { collectionIds } from "@/lib/collections";
 import { tracks, type SearchEntry, type Track } from "@/lib/types";
 
 let loaded: Promise<SearchEntry[]> | undefined;
@@ -264,15 +259,6 @@ function SearchDialog({ dismiss: onDismiss }: { dismiss: () => void }) {
 }
 
 type CurrentLesson = { slug: string; title: string; track: Track };
-const collectionIcons = {
-  patterns: Network,
-  reliability: ShieldCheck,
-  fundamentals: Cpu,
-  "system-design": DraftingCompass,
-  "ai-engineering": BrainCircuit,
-  "design-patterns": Shapes,
-};
-const trackNames = Object.keys(tracks) as Track[];
 
 function Brand() {
   return (
@@ -330,36 +316,25 @@ function HandbookNavigation({
         {main.map(navLink)}
       </div>
       <div className="nav-group">
-        <p>Collections</p>
-        {trackNames.map((id) => {
+        <p>Courses</p>
+        {collectionIds.map((id) => {
           const Icon = collectionIcons[id];
           const active = currentTrack === id;
           return (
-            <Fragment key={id}>
-              <Link
-                className={
-                  "side-link track-side " + id + (active ? " active" : "")
-                }
-                href={"/collections/" + id}
-                aria-current={
-                  pathname === "/collections/" + id ? "page" : undefined
-                }
-                onClick={close}
-              >
-                <Icon size={17} aria-hidden="true" />
-                <span>{tracks[id].short}</span>
-              </Link>
-              {id === "ai-engineering" && (
-                <Link
-                  className="side-link track-side agent-path"
-                  onClick={close}
-                  href="/collections/ai-engineering#agentic-system-design"
-                >
-                  <Bot size={17} aria-hidden="true" />
-                  <span>Agentic System Design</span>
-                </Link>
-              )}
-            </Fragment>
+            <Link
+              key={id}
+              className={
+                "side-link track-side " + id + (active ? " active" : "")
+              }
+              href={"/collections/" + id}
+              aria-current={
+                pathname === "/collections/" + id ? "page" : undefined
+              }
+              onClick={close}
+            >
+              <Icon size={17} aria-hidden="true" />
+              <span>{tracks[id].short}</span>
+            </Link>
           );
         })}
       </div>

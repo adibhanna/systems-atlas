@@ -10,14 +10,15 @@ import {
   List,
   MessageCircleQuestion,
 } from "lucide-react";
+import { getLesson, orderedLessons, sources, vocabulary } from "@/lib/catalog";
+import { courseLocation, projectStep } from "@/lib/course-paths";
+import projects from "@/data/course-projects.json";
 import {
-  getLesson,
-  orderedLessons,
-  sources,
-  topicCards,
-  vocabulary,
-} from "@/lib/catalog";
-import { collectionParts, collections } from "@/lib/collections";
+  ChapterBrief,
+  ChapterCheck,
+  CourseFooter,
+  ProjectTask,
+} from "@/components/course-project";
 import { tracks, type Lesson } from "@/lib/types";
 import {
   designCollection,
@@ -44,21 +45,6 @@ import traces from "@/data/traces.json";
 import furtherReading from "@/data/further-reading.json";
 import "@/app/architecture.css";
 
-function nextCollectionLesson({ track, slug }: Lesson) {
-  const sequence = collectionParts(track, topicCards).flatMap(
-    (part) => part.lessons,
-  );
-  const next =
-    sequence[sequence.findIndex((lesson) => lesson.slug === slug) + 1];
-  return (
-    next && {
-      title: next.title,
-      href: "/learn/" + next.slug,
-      nextLabel: "Next lesson",
-    }
-  );
-}
-
 export function LessonReader({
   lesson,
   example = false,
@@ -69,10 +55,13 @@ export function LessonReader({
   const { slug, track, sections, guide, designBrief } = lesson;
   const design = track === "system-design";
   const technical =
-    design || track === "ai-engineering" || track === "design-patterns";
-  const part = collections[track].parts.find(
-    (p) => p.anchor && p.orders.includes(lesson.order),
-  );
+    design ||
+    track === "ai-engineering" ||
+    track === "agentic-system-design" ||
+    track === "design-patterns";
+  const readingKey = example ? slug + "/example" : slug;
+  const path = courseLocation(track, readingKey);
+  const { next, part } = path;
   const course = design ? designPosition(slug, example) : undefined;
   const foundation = !example && design ? getFoundation(slug) : undefined;
   const title = example ? lesson.scenario : lesson.title;
@@ -90,7 +79,6 @@ export function LessonReader({
             Number(a.illustration === lesson.illustration),
         )
         .slice(0, 3);
-  const next = course ? course.next : nextCollectionLesson(lesson);
   const outlineTitle =
     track === "reliability" ? "Inside the chapter" : "Explore the concepts";
   const pageLinks = [
@@ -108,6 +96,7 @@ export function LessonReader({
         ]
       : []),
     ...(experiment && !foundation ? [["experiment", "Try it yourself"]] : []),
+    ["course-project", "Course project"],
     ["tradeoffs", "What to watch for"],
     ["checkpoint", "Check your understanding"],
     ...(sections.length && !foundation ? [["outline", outlineTitle]] : []),
@@ -125,9 +114,16 @@ export function LessonReader({
           <div className="reader-label">
             <Link href={"/collections/" + track}>{tracks[track].name}</Link>
             <span>/</span>
-            {part && (
+            {!design && (
               <>
-                <Link href={"/collections/" + track + "#" + part.anchor}>
+                <Link
+                  href={
+                    "/collections/" +
+                    track +
+                    "#" +
+                    (part.anchor ?? "part-" + (path.current.part + 1))
+                  }
+                >
                   {part.title}
                 </Link>
                 <span>/</span>
@@ -148,7 +144,9 @@ export function LessonReader({
                 {course.current.count}
               </>
             ) : (
-              <>Lesson {String(lesson.order).padStart(2, "0")}</>
+              <>
+                Lesson {String(path.position).padStart(2, "0")} of {path.total}
+              </>
             )}
           </div>
           <h1>{title}</h1>
@@ -159,11 +157,7 @@ export function LessonReader({
               {source.author}
             </span>
             <span aria-hidden="true">·</span>
-            <BookmarkButton
-              slug={example ? slug + "/example" : slug}
-              title={title}
-              full
-            />
+            <BookmarkButton slug={readingKey} title={title} full />
           </div>
         </div>
         {design ? null : slug === "leader-and-followers" ? (
@@ -181,6 +175,12 @@ export function LessonReader({
           </a>
         )}
       </header>
+      <ChapterBrief
+        key={readingKey}
+        track={track}
+        path={path}
+        example={example}
+      />
       {foundation && (
         <LegacyExampleLinks
           slug={slug}
@@ -301,6 +301,7 @@ export function LessonReader({
             />
           )}
           {!foundation && experiment && <Lab slug={slug} />}
+          <ProjectTask track={track} slug={readingKey} />
           <section id="tradeoffs" className="takeaway">
             <Lightbulb size={20} />
             <div>
@@ -362,15 +363,26 @@ export function LessonReader({
               </div>
             )}
           </section>
+          {path.checkpoint && <ChapterCheck {...path.checkpoint} />}
+          <CourseFooter
+            track={track}
+            slug={readingKey}
+            previous={path.previous}
+          />
           <Link
-            href={next?.href ?? "/collections/" + track}
+            href={next?.href ?? "/collections/" + track + "#final-project"}
             className="next-lesson"
           >
             <span>
               <small className="eyebrow">
-                {next?.nextLabel ?? "Back to the collection"}
+                {next?.nextLabel ?? "Final project"}
               </small>
-              <strong>{next ? next.title : collections[track].title}</strong>
+              <strong>{next ? next.title : projects[track].exam}</strong>
+              {next && (
+                <span className="next-task">
+                  {projectStep(next.slug).title}
+                </span>
+              )}
             </span>
             <ArrowRight size={21} />
           </Link>

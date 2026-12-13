@@ -21,6 +21,7 @@ const [patterns, book, essays, systemDesign, archive, blogs, traces] =
     ].map(read),
   );
 const ai = await read("ai-engineering");
+const agents = await read("agentic-system-design");
 const designPatterns = await read("design-patterns");
 const lessons = [
   ...patterns,
@@ -28,6 +29,7 @@ const lessons = [
   ...essays,
   ...systemDesign,
   ...ai,
+  ...agents,
   ...designPatterns,
 ];
 const vocabulary = await read("vocabulary");
@@ -36,7 +38,8 @@ const furtherReading = await read("further-reading");
 const lessonSlugs = new Set(lessons.map((lesson) => lesson.slug));
 const usedTerms = new Set();
 for (const [track, group, count] of [
-  ["ai-engineering", ai, 40],
+  ["ai-engineering", ai, 48],
+  ["agentic-system-design", agents, 12],
   ["design-patterns", designPatterns, 27],
 ]) {
   assert.equal(group.length, count);
@@ -49,7 +52,8 @@ for (const [track, group, count] of [
       assert(slug !== l.slug && lessonSlugs.has(slug), slug);
   });
 }
-assert.equal(ai.filter((l) => l.designBrief).length, 4);
+assert.equal(ai.filter((l) => l.designBrief).length, 3);
+assert.equal(agents.filter((l) => l.designBrief).length, 1);
 
 function allSections(sections) {
   return sections.flatMap((section) => [
@@ -218,7 +222,15 @@ for (const { slug, scenario } of concepts) {
   }
 }
 const architectures = await read("architectures");
-const mappedLessons = [...systemDesign, ...ai.filter((l) => l.order >= 29)];
+const mappedLessons = [
+  ...systemDesign,
+  ...ai.filter(
+    (l) =>
+      l.designBrief ||
+      ["ai-context-engineering", "ai-rag", "ai-evals"].includes(l.slug),
+  ),
+  ...agents,
+];
 assert.deepEqual(
   Object.keys(architectures).sort(),
   mappedLessons.map((l) => l.slug).sort(),
@@ -339,6 +351,66 @@ for (const blog of blogs) {
   if (blog.feed) webUrl(blog.feed);
 }
 assert.equal(blogs.filter((blog) => blog.feed).length, 422);
+const projects = await read("course-projects");
+const steps = await read("course-steps");
+const chapters = {
+  patterns: 4,
+  reliability: 5,
+  fundamentals: 3,
+  "system-design": 7,
+  "ai-engineering": 9,
+  "agentic-system-design": 4,
+  "design-patterns": 4,
+};
+assert.deepEqual(
+  new Set(Object.keys(projects)),
+  new Set(lessons.map((l) => l.track)),
+);
+for (const [track, project] of Object.entries(projects)) {
+  assert(
+    project.title &&
+      project.prep &&
+      project.goal &&
+      project.exam &&
+      project.brief,
+    track,
+  );
+  assert.equal(project.checks.length, chapters[track], track);
+  assert.equal(project.solution.length, 3, track);
+  assert(
+    project.walkthrough.heading && project.walkthrough.entries.length >= 3,
+    track,
+  );
+  for (const step of project.walkthrough.entries) {
+    const slug = step.review.replace(/\/example$/, "");
+    assert(
+      step.event &&
+        step.result &&
+        step.reason &&
+        lessons.some((l) => l.track === track && l.slug === slug),
+      track + " lacks a linked project review",
+    );
+    if (step.review !== slug) assert(foundations[slug], step.review);
+  }
+  for (const chapter of project.checks)
+    assert(chapter.opening?.trim(), track + " lacks a chapter opening");
+  for (const item of [...project.checks, ...project.solution])
+    assert(item.question && item.answer, track);
+}
+const expectedReadings = [
+  ...lessonSlugs,
+  ...concepts.map((c) => c.slug + "/example"),
+];
+assert.deepEqual(Object.keys(steps).sort(), expectedReadings.sort());
+for (const field of ["title", "prompt", "artifact", "explanation"]) {
+  const values = Object.values(steps).map((step) => step[field]?.trim());
+  assert(values.every(Boolean), field);
+  assert.equal(
+    new Set(values).size,
+    expectedReadings.length,
+    "Repeated project task " + field,
+  );
+}
 console.log(
-  `Verified ${lessons.length} lessons, traces and predictions, ${usedTerms.size} terms, ${archive.length} archive entries, and ${blogs.length} blog listings.`,
+  `Verified ${Object.keys(projects).length} courses, ${expectedReadings.length} project tasks, ${mappedLessons.length} architecture maps, ${lessons.length} lessons, traces and predictions, ${usedTerms.size} terms, ${archive.length} archive entries, and ${blogs.length} blog listings.`,
 );

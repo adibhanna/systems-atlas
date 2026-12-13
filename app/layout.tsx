@@ -8,6 +8,7 @@ import { topicCards } from "@/lib/catalog";
 import "./globals.css";
 import "./reader.css";
 import "./collections.css";
+import "./course.css";
 
 export const metadata: Metadata = {
   title: {

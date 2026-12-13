@@ -3934,5 +3934,485 @@
         "5"
       ]
     ]
+  },
+  "ai-labels": {
+    "labels": [
+      "Decision time",
+      "Visible inputs",
+      "Target"
+    ],
+    "states": [
+      [
+        "10:00",
+        "Subject",
+        "Pending"
+      ],
+      [
+        "10:00",
+        "Subject",
+        "Pending"
+      ],
+      [
+        "10:00",
+        "Subject",
+        "Positive"
+      ]
+    ]
+  },
+  "ai-baselines": {
+    "labels": [
+      "Prior contacts",
+      "Logit",
+      "Score"
+    ],
+    "states": [
+      [
+        "0",
+        "−2",
+        "0.119"
+      ],
+      [
+        "1",
+        "−0.5",
+        "0.378"
+      ],
+      [
+        "2",
+        "1",
+        "0.731"
+      ]
+    ]
+  },
+  "ai-backprop": {
+    "labels": [
+      "Weight",
+      "Probability",
+      "Loss"
+    ],
+    "states": [
+      [
+        "0",
+        "0.500",
+        "0.693"
+      ],
+      [
+        "0",
+        "0.500",
+        "0.693"
+      ],
+      [
+        "0.1",
+        "0.550",
+        "0.598"
+      ]
+    ]
+  },
+  "ai-training": {
+    "labels": [
+      "Workers",
+      "Examples seen",
+      "Updates"
+    ],
+    "states": [
+      [
+        "4",
+        "8",
+        "0"
+      ],
+      [
+        "4",
+        "32",
+        "0"
+      ],
+      [
+        "4",
+        "32",
+        "1"
+      ]
+    ]
+  },
+  "ai-post-training": {
+    "labels": [
+      "Chosen log ratio",
+      "Rejected log ratio",
+      "Margin"
+    ],
+    "states": [
+      [
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "0.4",
+        "−0.2",
+        "0.6"
+      ],
+      [
+        "0.4",
+        "−0.2",
+        "0.6"
+      ]
+    ]
+  },
+  "ai-rl": {
+    "labels": [
+      "Immediate",
+      "Tomorrow",
+      "Return"
+    ],
+    "states": [
+      [
+        "+2",
+        "−4",
+        "Pending"
+      ],
+      [
+        "+2",
+        "−4",
+        "−1"
+      ],
+      [
+        "0",
+        "+2",
+        "1.5"
+      ]
+    ]
+  },
+  "ai-reasoning": {
+    "labels": [
+      "Candidates left",
+      "Evidence",
+      "Decision"
+    ],
+    "states": [
+      [
+        "3",
+        "Items and tax",
+        "Open"
+      ],
+      [
+        "2",
+        "Total 22",
+        "Open"
+      ],
+      [
+        "1",
+        "22 USD",
+        "Verified"
+      ]
+    ]
+  },
+  "ai-vector-search": {
+    "labels": [
+      "Reference",
+      "Returned",
+      "Overlap"
+    ],
+    "states": [
+      [
+        "A B C",
+        "None",
+        "Pending"
+      ],
+      [
+        "A B C",
+        "A B D",
+        "2/3"
+      ],
+      [
+        "A B C",
+        "A B C",
+        "3/3"
+      ]
+    ]
+  },
+  "ai-context-engineering": {
+    "labels": [
+      "Item",
+      "Used",
+      "Remaining"
+    ],
+    "states": [
+      [
+        "Fixed + reply",
+        "2,048",
+        "2,048"
+      ],
+      [
+        "Raw history",
+        "3,584",
+        "512"
+      ],
+      [
+        "State + pair",
+        "3,072",
+        "1,024"
+      ]
+    ]
+  },
+  "ai-rag": {
+    "labels": [
+      "Relevant found",
+      "Relevant packed",
+      "Answer"
+    ],
+    "states": [
+      [
+        "Pending",
+        "Pending",
+        "Unknown"
+      ],
+      [
+        "2/2",
+        "1/2",
+        "Unsupported"
+      ],
+      [
+        "2/2",
+        "2/2",
+        "7 days"
+      ]
+    ]
+  },
+  "ai-guardrails": {
+    "labels": [
+      "Evidence",
+      "Review",
+      "Writes"
+    ],
+    "states": [
+      [
+        "Current",
+        "Pending",
+        "0"
+      ],
+      [
+        "Stale",
+        "Expired",
+        "0"
+      ],
+      [
+        "Current",
+        "Approved",
+        "1"
+      ]
+    ]
+  },
+  "ai-judge": {
+    "labels": [
+      "Human pass",
+      "Human fail",
+      "Agreement"
+    ],
+    "states": [
+      [
+        "12",
+        "8",
+        "Pending"
+      ],
+      [
+        "10 accepted",
+        "3 accepted",
+        "15/20"
+      ],
+      [
+        "2 rejected",
+        "5 rejected",
+        "75%"
+      ]
+    ]
+  },
+  "ai-evals": {
+    "labels": [
+      "Baseline",
+      "Candidate",
+      "Disagreements"
+    ],
+    "states": [
+      [
+        "72 shared",
+        "72 shared",
+        "20"
+      ],
+      [
+        "78/100",
+        "86/100",
+        "14 to 6"
+      ],
+      [
+        "78%",
+        "86%",
+        "p ≈ 0.115"
+      ]
+    ]
+  },
+  "ai-inference": {
+    "labels": [
+      "Tokens per run",
+      "KV per run",
+      "Total KV"
+    ],
+    "states": [
+      [
+        "1",
+        "128 KiB",
+        "128 KiB"
+      ],
+      [
+        "8,192",
+        "1 GiB",
+        "1 GiB"
+      ],
+      [
+        "8,192",
+        "1 GiB",
+        "8 GiB"
+      ]
+    ]
+  },
+  "ai-forecasting": {
+    "labels": [
+      "Forecast",
+      "Actual",
+      "Absolute error"
+    ],
+    "states": [
+      [
+        "80",
+        "100",
+        "20"
+      ],
+      [
+        "120",
+        "110",
+        "10"
+      ],
+      [
+        "100",
+        "100",
+        "0"
+      ]
+    ]
+  },
+  "ai-mlops": {
+    "labels": [
+      "Query encoder",
+      "Index encoder",
+      "Result"
+    ],
+    "states": [
+      [
+        "A",
+        "A",
+        "Match"
+      ],
+      [
+        "B",
+        "A",
+        "Miss"
+      ],
+      [
+        "A",
+        "A",
+        "Match"
+      ]
+    ]
+  },
+  "ai-multimodal": {
+    "labels": [
+      "Audio state",
+      "Candidate",
+      "Action"
+    ],
+    "states": [
+      [
+        "Partial",
+        "15",
+        "Wait"
+      ],
+      [
+        "Final",
+        "50",
+        "Compare"
+      ],
+      [
+        "Final",
+        "50",
+        "Confirm"
+      ]
+    ]
+  },
+  "ai-ranking": {
+    "labels": [
+      "Candidates",
+      "Eligible",
+      "Displayed"
+    ],
+    "states": [
+      [
+        "3",
+        "Pending",
+        "None"
+      ],
+      [
+        "3",
+        "2",
+        "None"
+      ],
+      [
+        "3",
+        "2",
+        "B and C"
+      ]
+    ]
+  },
+  "ai-mcp": {
+    "labels": [
+      "Exchange",
+      "Available",
+      "Effect"
+    ],
+    "states": [
+      [
+        "Initialize",
+        "Tools",
+        "None"
+      ],
+      [
+        "List",
+        "lookup",
+        "None"
+      ],
+      [
+        "Call",
+        "lookup",
+        "Read S7"
+      ]
+    ]
+  },
+  "ai-harness": {
+    "labels": [
+      "Checkpoint",
+      "Budget left",
+      "Evidence"
+    ],
+    "states": [
+      [
+        "v1",
+        "2",
+        "None"
+      ],
+      [
+        "v2",
+        "1",
+        "Amount"
+      ],
+      [
+        "v3",
+        "0",
+        "Both"
+      ]
+    ]
   }
 }

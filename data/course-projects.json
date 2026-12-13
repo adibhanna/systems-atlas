@@ -1,0 +1,588 @@
+{
+  "patterns": {
+    "title": "Build a replicated notebook",
+    "goal": "Start with one writer and an ordered file. Add replicas, elect a replacement, partition pages and make client retries safe.",
+    "prep": "You should be comfortable reading a sequence of events. No consensus background is required.",
+    "exam": "Recover a notebook during a partition",
+    "brief": "Five replicas store page P. Edit E9 was committed on A, B and C. The reply was lost. A and B are now isolated, C is elected with D and E, and a client retries E9 through D. A delayed request from A reaches the snapshot store. A watch has fallen behind retention.",
+    "solution": [
+      {
+        "question": "Where can an edit commit?",
+        "answer": "Only the side with a voting majority can establish authority in this configuration. Elect through a protocol that preserves the committed prefix and requires the new leader to recover E9. A reachable majority alone is insufficient if its election protocol can discard a chosen entry."
+      },
+      {
+        "question": "What happens to the retry and delayed write?",
+        "answer": "D routes the retry to C. Replicate the operation identity and result with the original mutation so the retry returns the same revision. Require the snapshot resource to recognize the current ownership generation and reject stale operations after the new fence is established."
+      },
+      {
+        "question": "How does the reader recover?",
+        "answer": "Return a consistent snapshot with a resume cursor. Start a watch after that position and tolerate duplicate events. Compare the rebuilt page and last applied revision with the authoritative history before declaring recovery."
+      }
+    ],
+    "checks": [
+      {
+        "opening": "Two people open the same page at revision 7, type different titles and press Save. A single machine can decide which edit came first. Add two replicas and the three machines can observe the same network requests in different orders. Start a table with one row per edit and one column per replica. Mark when an edit is received, when it survives a restart and when it becomes safe to show. Keep these marks separate. At the end of the chapter, stop the writer at any mark and predict what each reader can see.",
+        "question": "Which prefix can a lagging reader trust?",
+        "answer": "Choose the committed matching prefix the reader has actually applied. Keep a recoverable path for every supported reader before deleting older segments."
+      },
+      {
+        "opening": "The notebook now has a history, but the machine assigning positions to edits has gone quiet. Draw two executions that look identical from a follower. In one the writer has crashed. In the other its messages are delayed and it can still reach some users. A timeout occurs in both. To replace the writer safely, track which members can vote, what each voter remembers and which old commands a storage service will reject. Test your rule by delivering one message from the old writer after a new one takes over.",
+        "question": "Why do heartbeats need a voting protocol?",
+        "answer": "A timeout means silence from one observer. Voting, durable promises and a safe election rule prevent two groups from independently granting conflicting authority."
+      },
+      {
+        "opening": "A single group can agree on a page. Storing every page in that group eventually overloads it. Split the notebook between two owners and move a busy page while a browser is offline. When the browser reconnects, a higher local counter at one owner may tell you little about the edits at the other. Draw arrows from reads to the updates they influence. Record the data needed to route a request separately from the evidence needed to compare two versions of its contents.",
+        "question": "How should concurrent page edits survive a move?",
+        "answer": "Fence the old owner, move version history with the snapshot and preserve concurrent branches until a defined merge resolves them. A later wall-clock reading does not prove causality."
+      },
+      {
+        "opening": "Your owners can order edits, but a browser sees only the request and its reply. Suppose the browser sends edit E9, the service commits it and the connection closes. Sketch a second history in which the connection closes before E9 arrives. The user sees the same timeout both times. Follow the request through a shared socket and a queue. Decide where a stable identity must survive a retry, how a reader can reconnect and which participant remembers the outcome when an edit spans two owners.",
+        "question": "Which state must survive a reply that disappears?",
+        "answer": "Store the operation identity and result with the mutation. Keep the watch cursor separately. A cross-owner change also needs a recoverable transaction decision."
+      }
+    ],
+    "walkthrough": {
+      "heading": "Recovery log for page P",
+      "entries": [
+        {
+          "event": "E9 committed",
+          "result": "A · B · C → P@9",
+          "reason": "Suppose the prior version is P@8. Replicate the ID of the editor, the request key E9 and the resulting version as one decision. Drop the reply after the commit. A reader can now observe P@9 while its author is still waiting.",
+          "review": "replicated-log"
+        },
+        {
+          "event": "Partition",
+          "result": "A B  |  C D E",
+          "reason": "The majority side has three voters. A safe election preserves the entry through C. Bring D and E up to date before relying on their copies. A can still accept network connections, so connectivity alone cannot establish permission to write.",
+          "review": "majority-quorum"
+        },
+        {
+          "event": "Ownership change",
+          "result": "epoch 4 → 5",
+          "reason": "Have the snapshot service durably record generation 5 before accepting writes from the new owner. Inject a delayed generation-4 update after that point. It must fail even if its payload looks valid. Test this after restarting the snapshot service too.",
+          "review": "generation-clock"
+        },
+        {
+          "event": "Lost reply",
+          "result": "retry E9 → P@9",
+          "reason": "The retry reaches the current writer. Its lookup returns the committed result. Count applied edits and look for a second change to P. The count should stay at one. Reject reuse of the same request identity for a different edit.",
+          "review": "idempotent-receiver"
+        },
+        {
+          "event": "Watch restart",
+          "result": "snapshot @120 → 121…",
+          "reason": "Use a cursor in the change stream, separate from the revision of one page. For example, read a snapshot through position 120 and request changes strictly after it. Insert an update at 121 while the snapshot is transferring and check that it reaches the rebuilt view.",
+          "review": "state-watch"
+        }
+      ]
+    }
+  },
+  "reliability": {
+    "title": "Run a school notice service",
+    "goal": "Carry privacy and availability promises from a design review through release, incident command and a tested restore.",
+    "prep": "Start with the idea of a user, a request and a stored document. All exercises use fictional schools and records.",
+    "exam": "Restore notices without widening access",
+    "brief": "A regional failure interrupts morning announcements during an audience migration. A restore point is four minutes old. One teacher’s access was revoked two minutes ago. The mail provider may have accepted the last batch before reporting a timeout. The service target is a verified recovery within 45 minutes.",
+    "solution": [
+      {
+        "question": "What can users see during recovery?",
+        "answer": "Serve independently verified public material if it remains current. Hold private reads and sends where current permission cannot be established. Assign an incident lead and publish the observed impact and next update time."
+      },
+      {
+        "question": "What must be repaired before sending resumes?",
+        "answer": "Restore in isolation, reapply the revocation from a current authority, compare audience decisions across schema versions and reconcile the ambiguous delivery batch by its identity. Test both allowed and denied reads with synthetic accounts."
+      },
+      {
+        "question": "What proves success?",
+        "answer": "Check representative user outcomes, oldest pending delivery, duplicate rate, current permissions and data continuity. Record actual recovery time and data loss separately. Assign follow-up work and rehearse the missing dependency again."
+      }
+    ],
+    "checks": [
+      {
+        "opening": "At 7:50 a teacher posts a school closure. By 8:00 families need the notice, and a neighboring school must never see the private recipient list. Write down how a teacher, an administrator and a parent should each experience that morning. Follow one request through the school portal and its service account. Mark where the school identity comes from, who can change an audience and what evidence would reveal a mistake. Use these promises throughout the course, including during outages.",
+        "question": "Which boundary must hold even when a trusted proxy is involved?",
+        "answer": "Validate the represented user, the calling service and the target school at the resource boundary. Record the delegated action and limit its lifetime."
+      },
+      {
+        "opening": "The school boundary is clear on paper. Now a zone disappears while teachers are editing notices, and the remaining service has yesterday’s cached audience. For every component, write down its smallest useful set of permissions, its dependencies and its behavior when one dependency is unavailable. Separate viewing an already verified public notice from sending a private message to a class. Aim for an explicit decision about which work continues, which work waits and how you recover the missing state.",
+        "question": "How do you preserve both promises during a zone loss?",
+        "answer": "Separate optional work, measure surviving capacity and continue private operations only with trustworthy permission checks. Rehearse the recovery route with actual dependencies."
+      },
+      {
+        "opening": "The design allows a worker to send only a notice with a verified audience. Turn that promise into a property a release can demonstrate. Trace the audience identifier from the request through validation, storage and delivery. Imagine a developer adding a second caller that omits the school identifier. At which boundary does the operation stop? Prepare one expected success and one expected refusal, then connect the test result to the exact artifact that operators can deploy or roll back.",
+        "question": "What evidence should accompany a release?",
+        "answer": "Keep an artifact identity, approval record, tested audience fixtures, canary results and a compatible rollback target. Stop for a confirmed disclosure."
+      },
+      {
+        "opening": "A new release is serving traffic. The dashboard shows normal request latency, but parents report duplicate notices and one district sees no updates. Begin a timeline with separate columns for observations, hypotheses and decisions. Request success, provider acceptance and a family seeing the notice are different events. Choose the first reversible action that limits harm, name the person coordinating it and state what evidence would let you resume delivery. Use the same timeline to rehearse a regional failure.",
+        "question": "When can incident command close the incident?",
+        "answer": "After current access, request success, backlog, duplicate handling and user impact have been checked. A green process health check alone leaves too much unverified."
+      },
+      {
+        "opening": "The notices service is running again. Two teams each assumed the other checked restored audience permissions, and a teacher caught the problem by chance. Follow that near miss from the initial report to a change someone can verify. Assign an owner, give them a way to test the fix and pick a date for the next exercise. Compare the likely impact and recovery difficulty of this failure against the other risks the school faces before deciding what to rehearse first.",
+        "question": "How do you make the next response better?",
+        "answer": "Name an owner for each failed assumption. Add the incident case to the appropriate test or rehearsal and schedule a verification of the resulting change."
+      }
+    ],
+    "walkthrough": {
+      "heading": "An example recovery timeline",
+      "entries": [
+        {
+          "event": "Minute 0",
+          "result": "Delivery paused",
+          "reason": "Record the last verified publication and stop sending private notices whose audience is in doubt. Start the recovery clock at the observed interruption. Assign one person to coordinate decisions and one to report impact to schools.",
+          "review": "crisis-management"
+        },
+        {
+          "event": "Minute 8",
+          "result": "Restore isolated",
+          "reason": "The snapshot predates the outage by four minutes. The revocation happened two minutes before the outage, so the restored database still permits the former teacher. Keep restored workers disconnected from the live delivery queue.",
+          "review": "design-for-recovery"
+        },
+        {
+          "event": "Minute 19",
+          "result": "Revocation reapplied",
+          "reason": "Reconcile against a current permission source. Test an authorized teacher, the revoked teacher and an account in a different school. Compare both schema versions with the same test identities. Keep private delivery paused if current access cannot be established.",
+          "review": "least-privilege"
+        },
+        {
+          "event": "Minute 31",
+          "result": "Batch reconciled",
+          "reason": "Query the provider using the original batch reference. In this run the provider confirms acceptance. Record that fact, suppress duplicate dispatch and separately inspect any undelivered recipients. If the provider cannot resolve the outcome, retain the unknown state for review.",
+          "review": "investigating-systems"
+        },
+        {
+          "event": "Minute 42",
+          "result": "3 minutes remaining",
+          "reason": "Resume a small cohort, validate the family-facing result and expand only if it holds. Compare the 42-minute recovery with the 45-minute target. Identify missing writes through independent history before claiming any actual data loss. Repeat this drill without the permission source.",
+          "review": "recovery-and-aftermath"
+        }
+      ]
+    }
+  },
+  "fundamentals": {
+    "title": "Build a searchable catalog",
+    "goal": "Specify a search, choose its representation, make it fast under load and fit an optional model into memory.",
+    "prep": "Basic arithmetic is enough. Work out the small examples first and use their units to check every estimate.",
+    "exam": "Keep a catalog responsive on a tight budget",
+    "brief": "A stable service completes 120 searches per second with 250 ms mean residence time. A slowdown makes one in five requests retry once. The tested limit is 135 attempts per second. A new worker needs 40 seconds to load the index, and a proposed assistant has one billion weights.",
+    "solution": [
+      {
+        "question": "What is the normal amount of unfinished work?",
+        "answer": "At steady state, 120 × 0.25 gives 30 unfinished requests on average. This includes running and waiting work. It does not set an appropriate queue bound by itself."
+      },
+      {
+        "question": "What happens during the slowdown?",
+        "answer": "The illustrative offered load becomes 144 attempts per second. At a fixed 135 completions, backlog grows by nine per second, potentially 360 requests during warm-up. Bound retries, apply admission control and keep the cold worker out of rotation until ready."
+      },
+      {
+        "question": "Which optimization would you test first?",
+        "answer": "Profile the measured bottleneck. A current Bloom filter can avoid confirmed negative lookups. Prefix reuse can reduce repeated work. Four-bit weights have a raw size of about 0.5 GB but require measured overhead and a task-quality check before release."
+      }
+    ],
+    "checks": [
+      {
+        "opening": "Imagine a library with a list of titles and a single search box. For a small catalog you could inspect every title, but first decide exactly what constitutes a request, what counts as a match and when the search should stop. Write down an input that succeeds and one that must fail. As the catalog grows, count the comparisons and bytes your implementation needs. Distinguish looking up a known document ID from ruling out an absent one. Those questions call for different pieces of the index.",
+        "question": "Which structure answers an exact lookup?",
+        "answer": "The exact index compares the original key, including after a collision. A complete Bloom filter can cheaply rule out some misses. A sample estimates properties of the stream."
+      },
+      {
+        "opening": "The index fits in memory and handles one query quickly. At lunchtime 120 searches arrive every second. A worker can be busy with a slow search even when its queue looks short. Follow a single request from arrival to response and account for time spent waiting as well as working. Then add a retry and a worker loading a new index. Compare the number of user searches with the number of attempts that actually compete for capacity.",
+        "question": "Why can retries harm a healthy worker?",
+        "answer": "They amplify offered work while capacity is limited. Measure attempt rate, queue age and successful user outcomes. Separate readiness from liveness when adding capacity."
+      },
+      {
+        "opening": "The catalog now returns matching documents. A new feature offers a short answer based on the results. Every request includes the same catalog instructions followed by a different question. Write a memory inventory for the model weights, the reusable prompt prefix and each new request. Then compare two proposals. One reuses work from earlier requests and the other changes how numbers are stored. Measure the savings in the right units and decide how to test whether the answer quality changed.",
+        "question": "What do a cache hit and smaller weights actually save?",
+        "answer": "Prefix reuse can avoid repeated computation for compatible inputs. Quantization changes representation size. Neither guarantees acceptable end-to-end latency or correct output."
+      }
+    ],
+    "walkthrough": {
+      "heading": "Capacity worksheet",
+      "entries": [
+        {
+          "event": "Healthy interval",
+          "result": "120/s × 0.25 s = 30",
+          "reason": "Draw a box around the whole search service. Count requests when they enter and leave that box. With stable throughput and no retries, Little’s law gives the average population inside, including both queued and executing searches.",
+          "review": "queueing"
+        },
+        {
+          "event": "Slow interval",
+          "result": "120 + 24 = 144/s",
+          "reason": "Each second a fifth of 120 original searches creates an extra attempt. At 135 completed attempts per second and no cancellations, each second adds nine unfinished attempts. Distinguish a retried search from a new user request.",
+          "review": "retries"
+        },
+        {
+          "event": "Cold start",
+          "result": "9/s × 40 s = 360",
+          "reason": "One extra worker will become ready in forty seconds. If nothing else changes, 360 more attempts accumulate during that time. Loading the index is part of readiness. Verify a representative lookup before allowing traffic.",
+          "review": "kubernetes-probes"
+        },
+        {
+          "event": "Drain",
+          "result": "360 ÷ (162 − 144) = 20 s",
+          "reason": "Suppose the warmed fleet sustains 162 attempts per second under this mix. Only eighteen per second are free to drain the extra work. A second warm-up problem would remove that margin. Try the calculation again with a bounded retry budget.",
+          "review": "load-balancing"
+        },
+        {
+          "event": "Model budget",
+          "result": "2 GB → 0.5 GB raw",
+          "reason": "Multiply one billion weights by sixteen bits or four bits, then divide by eight for decimal bytes. Include extra storage for scales, activations and retained context before accepting the smaller configuration. Compare results on rare catalog codes and spelling variants.",
+          "review": "quantization"
+        }
+      ]
+    }
+  },
+  "system-design": {
+    "title": "Design a ticketing platform",
+    "goal": "Establish booking guarantees, validate them against 22 worked examples and combine them in ten complete service designs.",
+    "prep": "Start with the illustrated primer. Keep one evolving architecture sketch and a list of assumptions with units.",
+    "exam": "Defend opening night",
+    "brief": "The launch reaches 12,000 map reads and 300 hold attempts per second. Map hits reach 97%. Workers sustain 80 holds per second each. Two customers claim B12, an authorization reply disappears and the receipt service fails for ten minutes. The service averages 40 confirmed bookings each second. The recovered sender can deliver 80 receipts per second.",
+    "solution": [
+      {
+        "question": "Size the paths and protect the hard promise.",
+        "answer": "Plan for 360 origin reads per second at the stated hit rate and for cold-cache bursts. Five hold workers leave four at failure, or 320 attempts per second, assuming storage keeps up. Grant B12 through one conditional transition at the authoritative owner."
+      },
+      {
+        "question": "Draw the uncertain payment path.",
+        "answer": "Persist one operation identity, reconcile the lost reply, recheck the hold version and expiry, then confirm or compensate. Persist the booking and outgoing event together. Give the buyer a status reference while waiting."
+      },
+      {
+        "question": "Design the recovery test.",
+        "answer": "At 40 confirmed bookings per second a ten-minute receipt outage leaves 24,000 events. Drain at 80 per second to clear them in another ten minutes with new arrivals continuing at 40. Check unique delivery, balanced postings and one valid ticket for B12."
+      }
+    ],
+    "checks": [
+      {
+        "opening": "A venue is opening ticket sales. Before drawing boxes, sit with the person at the door. What proof lets one customer enter? What happens if two people can present the same seat? Write one successful exchange and one impossible outcome. Estimate how many requests arrive during the first minute and allocate a time budget across the steps of a purchase. Your first diagram needs a clear owner for each decision and a reason for every boundary.",
+        "question": "What is the first binding success signal?",
+        "answer": "The service must distinguish holding inventory, authorizing payment and confirming a booking. Name a durable record and customer-visible status for each."
+      },
+      {
+        "opening": "Your first sketch distinguishes exploring the seating map from holding a seat. Put a browser at one end and the authority for seat B12 at the other. Sketch a map read, then send a hold request twice because the first reply was lost. Annotate each hop with the identity it carries, the work it may reuse and the limit it applies. By the end, a busy map should be cheap to display while a hold still reaches the component that can make a binding decision.",
+        "question": "Where may stale data be tolerated?",
+        "answer": "A recent map is a hint. Check current ownership and eligibility during the authoritative mutation. Preserve retry identities and enforce an admission budget at peak."
+      },
+      {
+        "opening": "The request reaches the right service. Two customers now ask for B12 before either sees a response. Write the rows each transaction reads and changes. Interleave those operations on paper so both customers observe an available seat. What would prevent both from committing? Revisit the same race after adding a read replica, an index and multiple partitions. Record the smallest condition storage must enforce and what a buyer should see on the first refresh after success.",
+        "question": "Which invariant belongs in storage?",
+        "answer": "One current owner per performance and seat. Enforce this with a conditional write or a database constraint. Two separate read-then-write operations can both observe the same availability."
+      },
+      {
+        "opening": "A customer has a durable hold. You still need payment authorization, a ticket, a receipt and a sales count. List those effects in order, then put a crash between each pair. A remote provider may have accepted a request even when its reply never arrived. Decide which facts belong in a local transaction, how another service learns about them and what to do if a late success arrives after a hold expires. Keep the event time of the sale distinct from when the reporting job sees it.",
+        "question": "How do you reconcile inconsistent systems?",
+        "answer": "Choose a durable operation identity, record the next obligation in the same commit where possible and represent unknown external outcomes explicitly until verified."
+      },
+      {
+        "opening": "The booking path works in one region under a normal load. Prepare a launch review that includes a regional outage, a schema change during peak traffic and a cost limit. For each event, identify the user-visible symptom, the metric that would detect it and the action the on-call engineer can reverse. Keep your original seat-ownership guarantee visible. A successful load test should include evidence about correctness after recovery as well as a requests-per-second figure.",
+        "question": "Which evidence justifies launch?",
+        "answer": "Test loss of a worker, a stale cache fill, a regional gap, hot keys and uncertain payments. Check user-visible outcomes, remaining capacity and data integrity together."
+      },
+      {
+        "opening": "You have tested individual decisions against small examples. Now connect the systems a customer uses before checkout. A shared link leads to a show page, friends discuss seats in chat, a feed announces an extra night, a trailer plays and search returns accessible seating. Draw each service separately. Mark how a late update affects the customer in that particular service. Decide where a cached answer is harmless and where the next request must check current inventory.",
+        "question": "Which design choices transfer to media and feeds?",
+        "answer": "Keep public versions explicit, identify the authority behind cached material and bound how long changes may be invisible. Choose fan-out and delivery strategies from measured demand."
+      },
+      {
+        "opening": "Discovery has brought thousands of customers to the same performance. Trace one accepted hold through a payment ledger, a revised venue plan, a notification and a launch dashboard. Put the same booking reference on every sketch. Now lose the authorization reply, deliver a notification twice and delay a metric. For each symptom identify the record that resolves the uncertainty. Your final review must explain what the customer owns even if every derived view is temporarily wrong.",
+        "question": "What do ticketing, ledgers and notification systems share?",
+        "answer": "A repeated request must converge on an identifiable outcome. The evidence differs for each system, so trace the state of the resource and its external effects independently."
+      }
+    ],
+    "walkthrough": {
+      "heading": "Opening night ledger",
+      "entries": [
+        {
+          "event": "Browsing",
+          "result": "12,000 × 0.03 = 360/s",
+          "reason": "Under the measured hit rate, three out of a hundred map reads reach the origin. Force a cache miss for the popular show and check whether a burst of simultaneous refreshes collapses to one request per key. Map freshness still cannot grant B12.",
+          "review": "design-caching"
+        },
+        {
+          "event": "Hold admission",
+          "result": "(5 − 1) × 80 = 320/s",
+          "reason": "Five workers preserve twenty attempts per second of nominal headroom after losing one. Repeat with the busiest performance on a single shard. A fleet-wide total can hide an overloaded seat owner.",
+          "review": "design-capacity/example"
+        },
+        {
+          "event": "Seat decision",
+          "result": "B12 available → held by H4",
+          "reason": "Issue two simultaneous conditional writes against B12. One creates hold H4 and the other returns a conflict. Route a retry with the same identity back to H4. Check the authoritative record after the test even if the replies arrive in reverse order.",
+          "review": "design-ticketing"
+        },
+        {
+          "event": "Payment decision",
+          "result": "H4 → unknown → confirmed",
+          "reason": "The provider confirms authorization when queried by the original operation key. If the hold still matches and is valid, atomically record the booking and outgoing event. If ownership has changed, reconcile the authorization through the provider’s reversal process.",
+          "review": "design-workflows"
+        },
+        {
+          "event": "Receipts",
+          "result": "24,000 ÷ 40/s = 600 s",
+          "reason": "At forty bookings per second for six hundred seconds the outage generates 24,000 pending receipts. Eighty deliveries per second minus forty new ones leaves forty per second for recovery. Inject duplicate events and verify one logical receipt per confirmed booking.",
+          "review": "design-notifications"
+        }
+      ]
+    }
+  },
+  "ai-engineering": {
+    "title": "Build a support assistant",
+    "goal": "Begin with a two-person review desk. End with a measured, grounded assistant that handles text, images and speech and can decline an unsupported answer.",
+    "prep": "Basic algebra and familiarity with requests and responses are helpful. Every lab uses local examples and requires no API key.",
+    "exam": "Decide whether to launch",
+    "brief": "A new assistant improves from 78 to 86 passes on 100 paired tickets. Fourteen previous errors are fixed and six prior passes regress. One custom-order answer quotes 30 days despite a seven-day exception. The model reserves 128 KiB per token. The device has 8 GiB for KV storage and 12 users want sessions of 8,192 tokens.",
+    "solution": [
+      {
+        "question": "Locate the first failed evidence boundary.",
+        "answer": "Freeze the request, authorization and source revisions. Compare extracted, indexed, retrieved, packed and cited spans. Replay with the reviewed exception included. If that fixes the answer, repair the earliest losing stage and test standard, custom, missing and unauthorized records."
+      },
+      {
+        "question": "Interpret the paired result.",
+        "answer": "The gain is eight percentage points. There are twenty disagreements. The exact two-sided McNemar p-value is about 0.115 under the specified independent-pair assumptions. Inspect all six regressions, assess practical effect and block any hard-policy failure regardless of the mean. Plan more evidence before a claim of superiority."
+      },
+      {
+        "question": "Set the operating envelope.",
+        "answer": "At 128 KiB per token one reservation consumes 1 GiB. Eight fit in the model before additional slack. Queue or route the remaining sessions, test latency under mixed load and include review costs. Publish a compatible release bundle with a rollback procedure and a monitored human fallback."
+      }
+    ],
+    "checks": [
+      {
+        "opening": "Two specialists have time to review two tickets at once and twenty before noon. On a typical morning a hundred requests arrive. Work the four-ticket example by hand first. Then keep the daily limit fixed and ask which policy gets the most urgent cases to a human in time. Record what the desk knew at arrival separately from what a reviewer learned later. Your first deliverable is a reproducible comparison between the current queue, a simple rule and a learned score.",
+        "question": "Which table can measure a new triage policy?",
+        "answer": "Use matured outcomes for examples reconstructed at decision time, separate related tickets across evaluation units and hold review capacity fixed when comparing policies."
+      },
+      {
+        "opening": "The desk has a way to rank requests. It now needs to recognize that “made to order” and “custom” can describe the same product. Follow a short request through a language model, keeping track of the shape of the data at every step. Which numbers identify tokens? Which depend on earlier words? When the model predicts a next token, compare the work needed to change its weights with the work needed to choose a reply from fixed weights.",
+        "question": "What must a one-step training test prove?",
+        "answer": "Verify the target shift, causal mask, gradient sign and first update. Save enough data and optimizer state to reproduce the next batch after restoration."
+      },
+      {
+        "opening": "The model can produce text, but routing a ticket requires a valid queue, a reason and sometimes a request for clarification. Collect three failures from a small trial. Separate a missing instruction, a recurring language error and a missing current fact. Pick the cheapest intervention that could address each one. Keep the existing baseline and test inputs fixed. You will use those comparisons to decide when prompting, adaptation, extra reasoning or access to an external source is worth the cost.",
+        "question": "How do you choose an intervention?",
+        "answer": "Isolate prompt ambiguity, invalid structure, missing evidence and inconsistent learned behavior. Compare each targeted intervention with the simplest viable baseline on unchanged cases."
+      },
+      {
+        "opening": "A customer asks whether a custom order can be returned on day ten. The general policy says thirty days. An exception allows seven. Retrieval-augmented generation, or RAG, puts selected source material into the request so a model can use the policy that applies today. Give the two clauses stable identifiers. Trace both from the original document to the final answer. When the answer is wrong, replace one stage at a time with a known-good result to find the first place evidence was lost.",
+        "question": "Where can an exception disappear even with perfect retrieval recall?",
+        "answer": "Reranking, packing or truncation can remove it. Inspect the exact ordered IDs that reach the model. Evaluate explicit claim support separately from relevance."
+      },
+      {
+        "opening": "The assistant can explain the return policy. Now the customer asks whether their particular shipment left the warehouse. A policy passage cannot establish that fact. Draw the boundary between proposing a lookup and allowing the application to perform it. Follow one read through identity checks and result filtering, then change it into a request to edit the delivery address. Decide what the customer must confirm, what the application must verify and how to report an uncertain outcome.",
+        "question": "What belongs outside the model?",
+        "answer": "Identity, authorization, typed validation, irreversible actions and durable approvals need independent enforcement. Give users a correction and escalation path."
+      },
+      {
+        "opening": "You have a candidate assistant with retrieval and tools. The old version passes 78 of 100 tasks and the candidate passes 86. Before making a release decision, ask which tasks changed, how they were graded and whether the sample represents tomorrow’s customers. Separate cases that can be checked by code from judgments that need a rubric. Build a short release report that identifies the size of the gain, the uncertainty around it and failures that would block launch regardless of the average.",
+        "question": "Why preserve per-ticket outcomes?",
+        "answer": "They distinguish improvements, regressions and ties. Review severity, estimate uncertainty with the right independent unit and use a separate challenge suite."
+      },
+      {
+        "opening": "The launch review gives the assistant a quality target. The desk also needs answers during morning bursts. Follow one request from the queue through prompt processing and token generation. Budget time and memory separately, then convert the workload to cost per successfully resolved ticket. Save the exact model, prompt and index versions with the release. When a later metric shifts, you will need to distinguish a change in traffic from a bad artifact or an overloaded worker.",
+        "question": "Which signals separate a bad model from a bad rollout?",
+        "answer": "Compare release manifests, inputs before and after parsing, serving latency by phase and delayed outcomes by cohort. Restore compatible artifacts if necessary."
+      },
+      {
+        "opening": "The support queue now accepts a photograph of an item and a spoken request for an exchange. A fluent transcript can still contain the wrong product code. Trace the item identifier from pixels and audio to a ranked catalog result. Record which step introduced each uncertainty. Compare a visually similar but incompatible product with one that satisfies the customer’s constraints. Define when the assistant should show choices or ask a question before it answers.",
+        "question": "How do you prevent a plausible but wrong item match?",
+        "answer": "Preserve the final transcript, region identifiers and confirmed product code. Recheck eligibility after ranking and ask the user to resolve conflicting evidence."
+      },
+      {
+        "opening": "Bring the desk’s earlier decisions together. A customer sends a photo of a custom item, asks for the return window and needs a human to resolve an exception. Treat the handbook, ticket queue and catalog as separate services with different evidence and failure modes. Follow the same case through all three. Keep the customer’s permissions, product revision and source references visible. Finish by deciding what you can safely release on the evaluation set and hardware budget you already measured.",
+        "question": "What makes the three services one product?",
+        "answer": "They share a decision contract, source provenance, current authorization and a human fallback. A supported resolution is the outcome, regardless of how many internal components succeeded."
+      }
+    ],
+    "walkthrough": {
+      "heading": "Release review for the support desk",
+      "entries": [
+        {
+          "event": "Evidence audit",
+          "result": "A B C → A B → 30 days",
+          "reason": "Reproduce the answer on the original product and policy revisions. Suppose the retriever found all three passages, but the prompt contains the default and an unrelated clause. Coverage falls from two required passages out of two to one. Keep generation fixed while changing the packing step.",
+          "review": "ai-rag"
+        },
+        {
+          "event": "Counterfactual",
+          "result": "C A → 7 days",
+          "reason": "Replay with the exception and general rule together. Verify both citations and repeat for a standard product. A corrected answer on this case identifies a promising fix. The repaired system still needs a fresh test on unseen cases.",
+          "review": "ai-context-engineering"
+        },
+        {
+          "event": "Paired evidence",
+          "result": "72 both pass · 8 both fail",
+          "reason": "Adding the six regressions to 72 recovers the original 78 passes. Adding the fourteen fixes gives 86. Under equal odds, exactly twenty discordant pairs enter the test. Group repeated tickets by customer if independence is questionable and use an analysis appropriate to those groups.",
+          "review": "ai-evals"
+        },
+        {
+          "event": "Serving limit",
+          "result": "12 requested · 8 fit · 4 wait",
+          "reason": "Each request reserves 8,192 × 128 KiB, or 1 GiB. Test the waiting time of the last four sessions along with memory headroom, shorter requests and the cost of fallback. Recompute the budget if the evidence fix lengthens the retained context.",
+          "review": "ai-inference"
+        },
+        {
+          "event": "Decision",
+          "result": "Hold broad rollout",
+          "reason": "Keep the existing service and a human review route while correcting the custom-order failure. Log the candidate’s model, evidence index, prompt and test versions. Define which policy error will stop a future trial and rehearse a rollback of that entire set.",
+          "review": "ai-rollouts"
+        }
+      ]
+    }
+  },
+  "agentic-system-design": {
+    "title": "Build a durable invoice review agent",
+    "goal": "Move from a bounded workflow to a runtime that can recover, coordinate tools and request a user’s approval before a change.",
+    "prep": "Understand a model request and an API call. The examples use a fictional invoice, a read tool and a review queue.",
+    "exam": "Recover one authorized submission",
+    "brief": "Worker A proposes a 22 USD invoice at revision 8. The reviewer approves it. A correction creates revision 9 before dispatch. Worker B takes over, obtains fresh approval and submits K9. The queue commits item 51, but the reply disappears and A wakes up.",
+    "solution": [
+      {
+        "question": "What prevents the old proposal from running?",
+        "answer": "Compare the reviewed digest and revision with current state. Reject revision 8 and require a fresh decision. Fence worker A with the current ownership epoch. The tool gateway checks authorization again before dispatch."
+      },
+      {
+        "question": "How does B recover without duplicating the task?",
+        "answer": "Persist the intended operation and budget reservation. Look up K9 at the queue and verify both identity and intent. Record item 51 under the current run version. Leave an unresolved operation pending if the service cannot establish its status."
+      },
+      {
+        "question": "Which tests establish completion?",
+        "answer": "Recreate each interruption with isolated fixtures. Verify one queue item, current source references, a matching approval, no forbidden effects and a durable terminal state. Check the loss of the final acknowledgment and cancellation separately."
+      }
+    ],
+    "checks": [
+      {
+        "opening": "An invoice arrives with line items, a printed total and a missing source reference. Adding numbers has a fixed procedure. Finding the missing evidence may require choosing what to read next. Start by separating those decisions. The model can propose a lookup. The surrounding program owns the budget, the allowed tools and the test for a completed draft. By the end of this chapter you should be able to stop a worker midway through review and explain what a replacement needs to resume.",
+        "question": "Does a tool proposal imply the host should execute it?",
+        "answer": "No. The harness checks state, policy, arguments, remaining budget and deadline. Only verified evidence can satisfy the completion rule."
+      },
+      {
+        "opening": "The review harness can run a loop. Now suppose a worker is paused for an hour while an approver is away. The source changes, an earlier permission expires and a second worker picks up the run. List what a fresh worker must load from storage before it trusts anything in the conversation. Trace the approved fields back to one invoice revision and decide which changes invalidate the reviewer’s decision. Keep a correction in the record even when the model receives a short summary.",
+        "question": "Which state survives context compaction?",
+        "answer": "The authoritative run version, operation intents, approvals, budgets, artifact revisions and outstanding work belong in durable storage. Rebuild a limited context from that record."
+      },
+      {
+        "opening": "The reviewer has approved a draft. The submission call times out just as the queue creates an item. Sketch the two possible outcomes and identify the lookup that can distinguish them. Then split the work between workers reading line items and supplier records. Decide which fields must agree before joining their results. Test the whole execution against an external record of effects so a helpful final message cannot hide a duplicate submission.",
+        "question": "How should a failed branch affect the result?",
+        "answer": "If the branch supplies mandatory evidence, keep the job pending or hand it off. A successful sibling cannot replace the missing evidence. Verify the joined revision and actual external effects."
+      },
+      {
+        "opening": "Put the pieces together with a scanned invoice. One digit is ambiguous, a reviewer corrects the draft and the submission service loses a reply. Draw the run from ingestion to reconciliation. At each boundary write the actor, the input revision, the permitted action and the durable fact produced. Interrupt the run once before an approval and once after dispatch. Your design should explain which work can resume, which decision must be repeated and how a reviewer can verify the final queue entry.",
+        "question": "What is the final acceptance test?",
+        "answer": "One approved submission for the current revision with a correct amount, a resolvable source and a recoverable operation record. The model’s prose is insufficient evidence of completion."
+      }
+    ],
+    "walkthrough": {
+      "heading": "One invoice through two workers",
+      "entries": [
+        {
+          "event": "Proposed",
+          "result": "worker A · source r8",
+          "reason": "Freeze the normalized amount, currency, document ID and destination. Bind the reviewer’s decision to those values and revision 8. The approval authorizes only the action displayed to the reviewer.",
+          "review": "ai-approvals"
+        },
+        {
+          "event": "Superseded",
+          "result": "r8 → r9",
+          "reason": "A corrected source arrives. Mark the earlier proposal obsolete. The replacement worker claims the run with a new ownership version, recomputes the fields from revision 9 and asks for a fresh decision. A delayed save from A must fail the version check.",
+          "review": "ai-run-state"
+        },
+        {
+          "event": "Dispatched",
+          "result": "K9 → item 51",
+          "reason": "After fresh approval, reserve the submission identity durably before sending the request. Stop the worker just after the queue commits item 51. Verify that the checkpoint still records an operation whose outcome needs reconciliation.",
+          "review": "ai-harness"
+        },
+        {
+          "event": "Reconciled",
+          "result": "lookup K9 → item 51",
+          "reason": "Use the original operation identity to query the queue. Verify the destination and payload match before storing the receipt. If a result is still unknown, preserve it for review or use a documented idempotent retry within the provider’s retention window.",
+          "review": "ai-recovery"
+        },
+        {
+          "event": "Audited",
+          "result": "one item · no stale writes",
+          "reason": "Wake A and replay its delayed proposal. Check both the run store and the external queue after the rejection. A passing run has one authorized item, the matching receipt, no revision-8 submission and a terminal state visible to the reviewer.",
+          "review": "ai-agent-evals"
+        }
+      ]
+    }
+  },
+  "design-patterns": {
+    "title": "Build a collaborative report editor",
+    "goal": "Model the editor’s lifecycle, make edits reversible, construct reports and add export formats without tangling the document with rendering details.",
+    "prep": "Basic functions, objects and event handlers are enough. Trace a transition before choosing a class structure.",
+    "exam": "Review the editor design",
+    "brief": "Two authors edit a report. A reviewer approved revision 7, but a late edit creates revision 8. The user requests undo, a high-contrast preview and a compressed PDF with both original and stored byte counts. The editor must remain usable without turning every operation into a separate class.",
+    "solution": [
+      {
+        "question": "Which state can be published?",
+        "answer": "Invalidate the outdated approval and evaluate the guard against the exact committed revision. Keep view mode independent of save status. Permit publication only when the current content has been saved, validated and reviewed."
+      },
+      {
+        "question": "Which patterns earn their place?",
+        "answer": "Use commands for ordinary edits and an opaque snapshot for a broad local restore. Check the base revision before undo. Use a theme factory for related controls and a renderer abstraction only when multiple outputs justify it."
+      },
+      {
+        "question": "How do you test composition?",
+        "answer": "Wrap the compressor with an input counter and place an output counter before storage. For a 100-byte input compressed to 40 bytes assert both values. Exercise a failing writer and define which counters represent attempted versus durable output."
+      }
+    ],
+    "checks": [
+      {
+        "opening": "Start with a report and three actions a user can see. Someone writes a draft, sends it for review and publishes the approved revision. Sketch each possible state and label the arrows with events. Can an edit arrive during review? What if an upload finishes at the same time? Extend the diagram with conditions, shared behavior and independent regions. Keep a concrete event sequence for every rule so you can check the implementation against the drawing.",
+        "question": "How can a transition be valid without changing the visible mode?",
+        "answer": "A self-loop may record a denial or return a coin. A guarded action can be rejected. Write expected outputs separately from the next state for each input."
+      },
+      {
+        "opening": "The report now has an explicit lifecycle. A toolbar, a keyboard shortcut and a collaborator can each request the same edit. Follow a single change from the event handler through validation, history and the visible preview. Mark where the rules vary with document state, where a user chooses a policy and where several views need a notification. Try a plain function first. Introduce a separate object when it gives you a useful way to replace, test, record or undo behavior.",
+        "question": "When would State be the wrong abstraction?",
+        "answer": "When the task stays the same and a caller selects an interchangeable algorithm, a Strategy or simple function often suffices. State is useful when events change the lifecycle itself."
+      },
+      {
+        "opening": "An editor session can now change a report safely. A new export feature must create coordinated fonts, page settings and renderers for different targets. Start with a constructor that takes every choice and try to create an invalid combination. Decide whether to centralize a single creation decision, build a family of compatible objects, assemble a report in stages or copy a starting layout. Be explicit about which mutable objects two open editor sessions may share.",
+        "question": "Who owns a valid construction?",
+        "answer": "A builder can enforce cross-field validity. A factory chooses a product or family. A prototype defines what is copied and shared. Each solves a different construction decision."
+      },
+      {
+        "opening": "The editor creates a valid report and export configuration. Now it must include a legacy chart, render the same document to a preview and a PDF, and optionally compress the file. Draw a small tree of document elements. Beside it, draw the independent sequence of operations applied to the output bytes. Compare what each wrapper sees when you swap two neighbors. Finish by separating shared immutable style data from the selections and edits that belong to one user.",
+        "question": "Can two objects with the same interface serve different purposes?",
+        "answer": "Yes. A proxy controls access, a decorator composes behavior and an adapter reconciles contracts. Select the role by the problem and test that role explicitly."
+      }
+    ],
+    "walkthrough": {
+      "heading": "Trace a publish request",
+      "entries": [
+        {
+          "event": "Late edit",
+          "result": "reviewed r7 → draft r8",
+          "reason": "Submit a publish event carrying revision 7 after the edit commits. Check the state and revision in the same update. A stale approval leaves revision 8 unpublished even if the toolbar still displays the old approval badge.",
+          "review": "pattern-guards"
+        },
+        {
+          "event": "Undo",
+          "result": "inverse edit → r9",
+          "reason": "Assume the last edit is reversible and its expected base still matches. Apply its inverse as a new change. Preserve revision history and require a new review. If a collaborator has since changed the same text, show a conflict instead of overwriting their work.",
+          "review": "pattern-command"
+        },
+        {
+          "event": "Preview",
+          "result": "high contrast · document r9",
+          "reason": "Construct a coherent family of accessible preview controls. Change the theme while saving a draft and assert that only the view changes. The saved revision and approval state should be identical before and after the switch.",
+          "review": "pattern-abstract-factory"
+        },
+        {
+          "event": "Output",
+          "result": "document → PDF renderer",
+          "reason": "After a fresh approval, render a fixed snapshot of revision 9. Keep the document structure independent from the output target so a preview renderer can use the same document. Compare headings and section order across both renderers.",
+          "review": "pattern-bridge"
+        },
+        {
+          "event": "Storage",
+          "result": "100 B → compress → 40 B",
+          "reason": "Place one counter where bytes enter the compressor and another where they leave. Close the stream so the final compressed block is counted. A failed destination may accept some bytes and commit none. Report durable storage only when the destination confirms it.",
+          "review": "pattern-decorator"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 280" fill="none">
+<title>A controller checks a plan, calls a tool and saves its progress</title>
+<defs>
+<pattern id="dots" patternUnits="userSpaceOnUse" width="14" height="14"><circle cx="7" cy="7" r="1.15" fill="#245082" opacity=".2"/></pattern>
+<marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" stroke="#245082" stroke-width="1.4"/></marker>
+</defs>
+<rect width="540" height="280" fill="#e1ecfa"/><rect width="540" height="280" fill="url(#dots)"/>
+<g stroke="#245082" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+<g marker-end="url(#arrow)">
+<path d="M127 140h67"/><path d="M338 120h24q12 0 12-12V88q0-12 12-12h28"/>
+<path d="M338 167h24q12 0 12 12v18q0 12 12 12h28"/>
+<path stroke-dasharray="5 6" d="M454 118v33q0 12-12 12h-31M441 163H374"/>
+<path d="M218 202a84 84 0 0 0 116-6"/><path d="M329 77a84 84 0 0 0-121 8"/>
+</g>
+<path d="M257 91V77h-15" stroke-width="4"/><circle cx="237" cy="77" r="5" fill="#f3af68"/>
+<rect x="203" y="111" width="134" height="56" rx="12" fill="#588ed4"/>
+<rect x="215" y="97" width="110" height="90" rx="20" fill="#85afe6"/>
+<rect x="215" y="91" width="110" height="88" rx="20" fill="#fffefa"/>
+<rect x="228" y="109" width="84" height="43" rx="13" fill="#245082"/>
+<path d="M250 124v13m40-13v13" stroke="#e1ecfa" stroke-width="7"/><path d="M261 163h18"/>
+<rect x="60" y="99" width="65" height="88" rx="7" fill="#85afe6"/><rect x="54" y="93" width="65" height="88" rx="7" fill="#fffefa"/>
+<path d="M67 112l4 4 7-9m8 6h19m-38 22 4 4 7-9m8 6h19m-19 23h19"/><circle cx="72" cy="159" r="5" fill="#f3af68"/>
+<circle cx="454" cy="76" r="33" fill="#fffefa"/>
+<path d="M444 66l-10 10 10 10m20-20 10 10-10 10m-6-27-8 34" stroke-width="3"/>
+<path d="M421 194v28a33 12 0 0 0 66 0v-28" fill="#85afe6"/><ellipse cx="454" cy="194" rx="33" ry="12" fill="#fffefa"/><path d="M421 208a33 12 0 0 0 66 0"/>
+<circle cx="478" cy="226" r="13" fill="#f5c78b"/><path d="M472 226l4 4 8-9"/>
+</g></svg>
